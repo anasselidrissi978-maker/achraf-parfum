@@ -1,0 +1,250 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useMemo } from "react";
+import { crossSell, getProduct } from "@/lib/catalog";
+import { SITE } from "@/lib/nav";
+import { COUPONS, useCart, useUI } from "@/lib/store";
+import { cx, formatPrice } from "@/lib/utils";
+import { ButtonLink } from "@/components/ui/Button";
+import { IconBag, IconClose } from "@/components/ui/Icons";
+import { Drawer } from "@/components/ui/Overlay";
+import { EmptyState } from "@/components/ui/misc";
+
+export function useCartTotals() {
+  const lines = useCart((s) => s.lines);
+  const coupon = useCart((s) => s.coupon);
+
+  return useMemo(() => {
+    const items = lines
+      .map((l) => ({ line: l, product: getProduct(l.slug)! }))
+      .filter((x) => x.product);
+    const subtotal = items.reduce((n, x) => n + x.product.price * x.line.qty, 0);
+    const saved = items.reduce(
+      (n, x) => n + (x.product.compareAt ? (x.product.compareAt - x.product.price) * x.line.qty : 0),
+      0,
+    );
+    const pct = coupon ? (COUPONS[coupon]?.pct ?? 0) : 0;
+    const couponValue = Math.round((subtotal * pct) / 100);
+    const afterCoupon = subtotal - couponValue;
+    const shipping =
+      items.length === 0 ? 0 : afterCoupon >= SITE.freeShippingFrom ? 0 : SITE.shippingFlat;
+    return {
+      items,
+      count: items.reduce((n, x) => n + x.line.qty, 0),
+      subtotal,
+      saved,
+      couponValue,
+      pct,
+      shipping,
+      total: afterCoupon + shipping,
+      missingForFree: Math.max(0, SITE.freeShippingFrom - afterCoupon),
+    };
+  }, [lines, coupon]);
+}
+
+export function CartDrawer() {
+  const open = useUI((s) => s.cartOpen);
+  const close = useUI((s) => s.closeCart);
+  const setQty = useCart((s) => s.setQty);
+  const remove = useCart((s) => s.remove);
+  const add = useCart((s) => s.add);
+  const t = useCartTotals();
+
+  const suggestions = useMemo(() => {
+    const first = t.items[0]?.product;
+    if (!first) return [];
+    return crossSell(first, 4).filter((p) => !t.items.some((i) => i.product.slug === p.slug));
+  }, [t.items]);
+
+  const progress = Math.min(100, ((SITE.freeShippingFrom - t.missingForFree) / SITE.freeShippingFrom) * 100);
+
+  return (
+    <Drawer
+      open={open}
+      onClose={close}
+      title={`Panier${t.count ? ` (${t.count})` : ""}`}
+      footer={
+        t.count > 0 ? (
+          <div className="space-y-4">
+            <dl className="space-y-1.5 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-muted">Sous-total</dt>
+                <dd className="tnum">{formatPrice(t.subtotal)}</dd>
+              </div>
+              {t.couponValue > 0 && (
+                <div className="flex justify-between text-success">
+                  <dt>Code promo (−{t.pct}%)</dt>
+                  <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <dt className="text-muted">Livraison</dt>
+                <dd className="tnum">
+                  {t.shipping === 0 ? (
+                    <span className="text-success">Offerte</span>
+                  ) : (
+                    formatPrice(t.shipping)
+                  )}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between border-t border-forest/10 pt-3 text-base">
+                <dt className="font-display text-[1.25rem] font-light">Total</dt>
+                <dd className="tnum text-[1.25rem]">{formatPrice(t.total)}</dd>
+              </div>
+            </dl>
+            <ButtonLink href="/commande" block size="lg">
+              Passer commande
+            </ButtonLink>
+            <button
+              onClick={close}
+              className="block w-full text-center text-2xs uppercase tracking-[0.16em] text-muted link-underline"
+            >
+              Continuer mes achats
+            </button>
+          </div>
+        ) : undefined
+      }
+    >
+      {t.count === 0 ? (
+        <EmptyState
+          icon={<IconBag width={38} height={38} strokeWidth={0.9} />}
+          title="Votre panier est vide"
+          body="Laissez-vous guider : nos meilleures ventes sont un excellent point de départ."
+          action={
+            <ButtonLink href="/boutique" onClick={close} variant="outline">
+              Découvrir la boutique
+            </ButtonLink>
+          }
+        />
+      ) : (
+        <div className="pb-6">
+          {/* Progression livraison offerte */}
+          <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
+            <p className="text-2xs text-forest">
+              {t.missingForFree > 0 ? (
+                <>
+                  Plus que <strong className="tnum">{formatPrice(t.missingForFree)}</strong> pour
+                  la livraison offerte
+                </>
+              ) : (
+                <>Livraison offerte débloquée ✦</>
+              )}
+            </p>
+            <div className="mt-2.5 h-px w-full bg-forest/15">
+              <div
+                className="h-px bg-gold transition-[width] duration-1000 ease-[var(--ease-expo)]"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+
+          <ul className="divide-y divide-forest/8">
+            {t.items.map(({ line, product: p }) => (
+              <li key={p.slug} className="flex gap-4 px-6 py-5">
+                <Link
+                  href={`/parfum/${p.slug}`}
+                  onClick={close}
+                  className="shrink-0 overflow-hidden bg-cream"
+                >
+                  <Image
+                    src={p.images.card}
+                    alt={p.name}
+                    width={200}
+                    height={250}
+                    className="h-[6.5rem] w-[5.2rem] object-cover"
+                  />
+                </Link>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[0.65rem] uppercase tracking-[0.16em] text-gold-dark">
+                        {p.house.replace(/-/g, " ")}
+                      </p>
+                      <Link
+                        href={`/parfum/${p.slug}`}
+                        onClick={close}
+                        className="mt-0.5 block truncate font-display text-[1.15rem] font-light"
+                      >
+                        {p.name}
+                      </Link>
+                      <p className="text-2xs text-muted">
+                        {p.concentrationLabel} · {p.size} ml
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => remove(p.slug)}
+                      aria-label={`Retirer ${p.name}`}
+                      className="shrink-0 text-faint transition-colors hover:text-danger"
+                    >
+                      <IconClose width={15} height={15} />
+                    </button>
+                  </div>
+
+                  <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+                    <div className="inline-flex h-8 items-center border border-forest/15">
+                      <button
+                        onClick={() => setQty(p.slug, line.qty - 1)}
+                        aria-label="Diminuer"
+                        className="grid h-full w-8 place-items-center text-ink-soft transition-colors hover:text-forest"
+                      >
+                        −
+                      </button>
+                      <span className="tnum w-6 text-center text-2xs">{line.qty}</span>
+                      <button
+                        onClick={() => setQty(p.slug, Math.min(10, line.qty + 1))}
+                        aria-label="Augmenter"
+                        className="grid h-full w-8 place-items-center text-ink-soft transition-colors hover:text-forest"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <span className={cx("tnum text-sm", p.compareAt && "text-wine")}>
+                      {formatPrice(p.price * line.qty)}
+                    </span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {suggestions.length > 0 && (
+            <section className="mt-2 border-t border-forest/10 px-6 py-6">
+              <p className="eyebrow">Cela se porte bien avec</p>
+              <ul className="mt-4 space-y-3">
+                {suggestions.slice(0, 2).map((p) => (
+                  <li key={p.slug} className="flex items-center gap-3.5">
+                    <Image
+                      src={p.images.card}
+                      alt=""
+                      width={120}
+                      height={150}
+                      className="h-14 w-12 shrink-0 object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/parfum/${p.slug}`}
+                        onClick={close}
+                        className="block truncate text-sm text-forest-deep link-underline"
+                      >
+                        {p.name}
+                      </Link>
+                      <span className="tnum text-2xs text-muted">{formatPrice(p.price)}</span>
+                    </div>
+                    <button
+                      onClick={() => add(p.slug)}
+                      className="shrink-0 border border-forest/20 px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-forest transition-colors hover:bg-forest hover:text-cream"
+                    >
+                      Ajouter
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+    </Drawer>
+  );
+}

@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+/* ============================================================
+   ACHRAF PARFUM — DESIGN TOKENS
+   Quiet Luxury · Ivoire · Vert Forêt · Or Champagne
+   ============================================================ */
+
+@theme {
+  /* ---- Couleurs de marque ---- */
+  --color-ink: #17201b;
+  --color-ink-soft: #3d443e;
+  --color-muted: #6f736c;
+  --color-faint: #9a9d96;
+
+  --color-forest: #13392c;
+  --color-forest-deep: #0b241c;
+  --color-forest-soft: #2a5344;
+  --color-forest-tint: #eaefe9;
+
+  --color-sage: #97a891;
+  --color-sage-light: #c9d2c3;
+  --color-sage-tint: #f0f3ee;
+
+  --color-stone: #e4dccf;
+  --color-cream: #f3eee4;
+  --color-ivory: #faf8f3;
+  --color-paper: #ffffff;
+
+  --color-gold: #be9f60;
+  --color-gold-light: #e0cb99;
+  --color-gold-pale: #f2e9d5;
+  --color-gold-dark: #96793f;
+
+  --color-wine: #6d2233;
+  --color-danger: #9b2c2c;
+  --color-success: #2f6b4f;
+
+  /* ---- Typographie ---- */
+  --font-display: var(--font-cormorant), "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+
+  /* Échelle d'affichage fluide */
+  --text-d1: clamp(2.75rem, 1.6rem + 5.4vw, 7.5rem);
+  --text-d2: clamp(2.25rem, 1.5rem + 3.6vw, 5rem);
+  --text-d3: clamp(1.875rem, 1.35rem + 2.4vw, 3.5rem);
+  --text-d4: clamp(1.5rem, 1.2rem + 1.4vw, 2.5rem);
+  --text-d5: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+
+  /* ---- Rythme ---- */
+  --spacing-section: clamp(4.5rem, 3rem + 7vw, 10rem);
+  --spacing-gutter: clamp(1.25rem, 0.5rem + 3vw, 4.5rem);
+
+  /* ---- Rayons (luxe = arêtes nettes) ---- */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-pill: 999px;
+
+  /* ---- Ombres ---- */
+  --shadow-whisper: 0 1px 2px rgb(23 32 27 / 0.04), 0 2px 8px rgb(23 32 27 / 0.03);
+  --shadow-soft: 0 2px 6px rgb(23 32 27 / 0.05), 0 12px 32px -8px rgb(23 32 27 / 0.08);
+  --shadow-lift: 0 4px 12px rgb(23 32 27 / 0.06), 0 24px 56px -16px rgb(23 32 27 / 0.14);
+  --shadow-deep: 0 32px 80px -24px rgb(11 36 28 / 0.32);
+
+  /* ---- Courbes & durées ---- */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ---- Conteneurs ---- */
+  --container-shell: 96rem;
+  --container-prose: 44rem;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.65;
+    font-feature-settings: "kern", "liga", "calt";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    margin: 0;
+    color: var(--color-forest-deep);
+    text-wrap: balance;
+  }
+
+  p { margin: 0; text-wrap: pretty; }
+
+  a { color: inherit; text-decoration: none; }
+
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+  img, svg, video { display: block; max-width: 100%; }
+
+  ::selection { background: var(--color-forest); color: var(--color-gold-light); }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-cream); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-sage);
+    border: 3px solid var(--color-cream);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-forest-soft); }
+}
+
+/* ============================================================
+   UTILITAIRES DE MARQUE
+   ============================================================ */
+
+@layer utilities {
+  .shell {
+    width: 100%;
+    max-width: var(--container-shell);
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .shell-wide {
+    width: 100%;
+    max-width: 120rem;
+    margin-inline: auto;
+    padding-inline: var(--spacing-gutter);
+  }
+
+  .section { padding-block: var(--spacing-section); }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-gold-dark);
+  }
+
+  .rule-gold {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold) 18%, var(--color-gold) 82%, transparent);
+    opacity: 0.55;
+  }
+
+  .display-italic { font-style: italic; font-weight: 300; }
+
+  .grain { position: relative; isolation: isolate; }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.55s var(--ease-expo);
+    padding-bottom: 2px;
+  }
+  .link-underline:hover { background-size: 100% 1px; }
+
+  .link-underline-out {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: 100% 100%;
+    transition: background-size 0.55s var(--ease-expo);
+    padding-bottom: 2px;
+  }
+  .link-underline-out:hover { background-size: 0% 1px; }
+
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .ratio-bottle { aspect-ratio: 4 / 5; }
+  .ratio-editorial { aspect-ratio: 3 / 4; }
+  .ratio-square { aspect-ratio: 1 / 1; }
+  .ratio-wide { aspect-ratio: 16 / 9; }
+  .ratio-cinema { aspect-ratio: 21 / 9; }
+
+  .rail {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  .text-balance { text-wrap: balance; }
+}
+
+/* ============================================================
+   AMBIANCE PAR MAISON
+   ============================================================ */
+
+[data-ambience] {
+  --amb-bg: var(--color-ivory);
+  --amb-surface: var(--color-cream);
+  --amb-fg: var(--color-forest-deep);
+  --amb-accent: var(--color-gold);
+  --amb-accent-soft: var(--color-gold-light);
+  --amb-muted: color-mix(in oklab, var(--amb-fg) 62%, transparent);
+  --amb-line: color-mix(in oklab, var(--amb-fg) 14%, transparent);
+}
+
+.ambience { background: var(--amb-bg); color: var(--amb-fg); }
+.ambience h1, .ambience h2, .ambience h3, .ambience h4 { color: var(--amb-fg); }
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+
+@keyframes ap-fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ap-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes ap-shimmer {
+  0% { background-position: -180% 0; }
+  100% { background-position: 180% 0; }
+}
+
+@keyframes ap-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes ap-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 0.85; }
+}
+
+@keyframes ap-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -12px, 0); }
+}
+
+.animate-marquee { animation: ap-marquee 46s linear infinite; }
+.animate-breathe { animation: ap-breathe 6s var(--ease-inout) infinite; }
+.animate-drift { animation: ap-drift 9s var(--ease-inout) infinite; }
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-stone) 20%,
+    color-mix(in oklab, var(--color-stone) 45%, white) 40%,
+    var(--color-stone) 60%
+  );
+  background-size: 220% 100%;
+  animation: ap-shimmer 1.7s ease-in-out infinite;
+}
+
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: ap-fade 0.24s var(--ease-soft) reverse; }
+::view-transition-new(root) { animation: ap-fade 0.4s var(--ease-soft); }

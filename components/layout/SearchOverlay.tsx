@@ -1,0 +1,327 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { designers, houses, products } from "@/lib/catalog";
+import { useUI } from "@/lib/store";
+import { cx, fold, formatPrice } from "@/lib/utils";
+import { IconClose, IconSearch } from "@/components/ui/Icons";
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+const SUGGESTIONS = [
+  "Baccarat Rouge 540",
+  "Oud",
+  "Sauvage",
+  "Vanille gourmande",
+  "Parfum femme été",
+  "Creed Aventus",
+];
+
+/* Index de recherche pré-calculé — nom, maison, famille, notes, inspiration. */
+const index = products.map((p) => ({
+  p,
+  hay: fold(
+    [
+      p.name,
+      p.house,
+      p.familyLabel,
+      p.gender,
+      p.inspiredBy ?? "",
+      p.inspiredHouse ?? "",
+      p.concentrationLabel,
+      ...p.notes.top,
+      ...p.notes.heart,
+      ...p.notes.base,
+      ...p.seasons,
+    ].join(" "),
+  ),
+  name: fold(p.name),
+  insp: fold(`${p.inspiredBy ?? ""} ${p.inspiredHouse ?? ""}`),
+}));
+
+function search(q: string) {
+  const needle = fold(q.trim());
+  if (needle.length < 2) return [];
+  const terms = needle.split(/\s+/);
+  return index
+    .map((e) => {
+      let score = 0;
+      for (const t of terms) {
+        if (!e.hay.includes(t)) return null;
+        if (e.name.startsWith(t)) score += 12;
+        else if (e.name.includes(t)) score += 8;
+        if (e.insp.includes(t)) score += 6;
+        score += 1;
+      }
+      score += e.p.rating - 4;
+      if (e.p.isBestSeller) score += 1.5;
+      return { p: e.p, score };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b!.score - a!.score)
+    .slice(0, 8)
+    .map((x) => x!.p);
+}
+
+export function SearchOverlay() {
+  const open = useUI((s) => s.searchOpen);
+  const close = useUI((s) => s.closeSearch);
+  const [q, setQ] = useState("");
+  const [cursor, setCursor] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+
+  const results = useMemo(() => search(q), [q]);
+
+  const matchedHouses = useMemo(() => {
+    if (q.trim().length < 2) return [];
+    return houses.filter((h) => fold(h.name).includes(fold(q))).slice(0, 3);
+  }, [q]);
+
+  const matchedDesigners = useMemo(() => {
+    if (q.trim().length < 2) return [];
+    return designers.filter((d) => fold(d.name).includes(fold(q))).slice(0, 4);
+  }, [q]);
+
+  useEffect(() => {
+    if (open) {
+      setTimeout(() => inputRef.current?.focus(), 120);
+    } else {
+      setQ("");
+      setCursor(0);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setCursor((c) => Math.min(results.length - 1, c + 1));
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setCursor((c) => Math.max(0, c - 1));
+      }
+      if (e.key === "Enter" && results[cursor]) {
+        close();
+        router.push(`/parfum/${results[cursor].slug}`);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, close, results, cursor, router]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            onClick={close}
+            className="fixed inset-0 z-100 bg-forest-deep/40 backdrop-blur-[3px]"
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Recherche"
+            initial={{ y: "-100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "-100%" }}
+            transition={{ duration: 0.62, ease: EASE }}
+            className="fixed inset-x-0 top-0 z-110 max-h-[88dvh] overflow-y-auto bg-ivory shadow-deep"
+          >
+            <div className="shell py-6 sm:py-8">
+              <div className="flex items-center gap-4 border-b border-forest/15 pb-4 focus-within:border-gold">
+                <IconSearch className="shrink-0 text-gold-dark" width={22} height={22} />
+                <input
+                  ref={inputRef}
+                  value={q}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setCursor(0);
+                  }}
+                  type="search"
+                  placeholder="Rechercher un parfum, une note, une marque…"
+                  aria-label="Rechercher"
+                  className="w-full bg-transparent font-display text-[1.5rem] font-light text-forest-deep placeholder:text-faint/70 focus:outline-none sm:text-[2rem]"
+                />
+                <button
+                  onClick={close}
+                  aria-label="Fermer la recherche"
+                  className="grid size-10 shrink-0 place-items-center text-ink-soft transition-colors hover:text-forest"
+                >
+                  <IconClose />
+                </button>
+              </div>
+
+              {q.trim().length < 2 ? (
+                <div className="grid gap-10 py-8 sm:grid-cols-2">
+                  <div>
+                    <p className="eyebrow">Recherches fréquentes</p>
+                    <ul className="mt-4 flex flex-wrap gap-2">
+                      {SUGGESTIONS.map((s) => (
+                        <li key={s}>
+                          <button
+                            onClick={() => setQ(s)}
+                            className="inline-flex h-8 items-center rounded-pill border border-forest/15 px-3.5 text-2xs text-ink-soft transition-colors hover:border-forest hover:bg-forest hover:text-cream"
+                          >
+                            {s}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="eyebrow">Accès rapide</p>
+                    <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+                      {[
+                        ["Nouveautés", "/nouveautes"],
+                        ["Promotions", "/promotions"],
+                        ["Coffrets cadeaux", "/coffrets"],
+                        ["Bientôt disponible", "/bientot-disponible"],
+                        ["Quiz olfactif", "/quiz"],
+                        ["Toutes les maisons", "/maisons"],
+                      ].map(([label, href]) => (
+                        <li key={href}>
+                          <Link
+                            href={href}
+                            onClick={close}
+                            className="block py-1 text-ink-soft transition-colors hover:text-gold-dark"
+                          >
+                            {label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid gap-10 py-8 lg:grid-cols-[1fr_18rem]">
+                  <div>
+                    <p className="eyebrow">
+                      {results.length} parfum{results.length > 1 ? "s" : ""}
+                    </p>
+                    {results.length === 0 ? (
+                      <p className="mt-6 text-sm text-muted">
+                        Aucun résultat pour « {q} ». Essayez une note (oud, vanille), une
+                        maison ou un parfum de créateur.
+                      </p>
+                    ) : (
+                      <ul className="mt-4 divide-y divide-forest/8">
+                        {results.map((p, i) => (
+                          <li key={p.slug}>
+                            <Link
+                              href={`/parfum/${p.slug}`}
+                              onClick={close}
+                              onMouseEnter={() => setCursor(i)}
+                              className={cx(
+                                "flex items-center gap-4 px-2 py-3 transition-colors",
+                                i === cursor ? "bg-cream" : "hover:bg-cream/60",
+                              )}
+                            >
+                              <Image
+                                src={p.images.card}
+                                alt=""
+                                width={120}
+                                height={150}
+                                className="h-16 w-[3.25rem] shrink-0 object-cover"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-[0.65rem] uppercase tracking-[0.16em] text-gold-dark">
+                                  {p.house.replace(/-/g, " ")}
+                                </p>
+                                <p className="truncate font-display text-[1.2rem] font-light text-forest-deep">
+                                  {p.name}
+                                </p>
+                                <p className="truncate text-2xs text-muted">
+                                  {p.familyLabel}
+                                  {p.inspiredBy && ` · dans l'esprit de ${p.inspiredBy}`}
+                                </p>
+                              </div>
+                              <span className="tnum shrink-0 text-sm">
+                                {formatPrice(p.price)}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {results.length > 0 && (
+                      <Link
+                        href={`/boutique?q=${encodeURIComponent(q)}`}
+                        onClick={close}
+                        className="mt-6 inline-block text-2xs uppercase tracking-[0.18em] text-gold-dark link-underline"
+                      >
+                        Voir tous les résultats →
+                      </Link>
+                    )}
+                  </div>
+
+                  {(matchedHouses.length > 0 || matchedDesigners.length > 0) && (
+                    <aside className="space-y-8 border-forest/8 lg:border-l lg:pl-8">
+                      {matchedHouses.length > 0 && (
+                        <div>
+                          <p className="eyebrow">Maisons</p>
+                          <ul className="mt-3 space-y-1.5 text-sm">
+                            {matchedHouses.map((h) => (
+                              <li key={h.slug}>
+                                <Link
+                                  href={`/maisons/${h.slug}`}
+                                  onClick={close}
+                                  className="text-ink-soft transition-colors hover:text-gold-dark"
+                                >
+                                  {h.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {matchedDesigners.length > 0 && (
+                        <div>
+                          <p className="eyebrow">Marques de créateurs</p>
+                          <ul className="mt-3 space-y-1.5 text-sm">
+                            {matchedDesigners.map((d) => (
+                              <li key={d.slug}>
+                                <Link
+                                  href={`/inspirations/${d.slug}`}
+                                  onClick={close}
+                                  className="text-ink-soft transition-colors hover:text-gold-dark"
+                                >
+                                  {d.name}{" "}
+                                  <span className="text-faint">({d.count})</span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </aside>
+                  )}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+}

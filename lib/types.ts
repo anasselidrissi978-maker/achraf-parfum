@@ -1,0 +1,98 @@
+export type Gender = "homme" | "femme" | "mixte";
+export type Status = "in" | "low" | "soon";
+export type Concentration = "extrait" | "edp" | "edt";
+
+export interface Notes {
+  top: string[];
+  heart: string[];
+  base: string[];
+}
+
+export interface ProductImages {
+  card: string;
+  hero: string;
+  compare: string;
+}
+
+export interface Product {
+  slug: string;
+  name: string;
+  house: string;
+  inspiredBy: string | null;
+  inspiredHouse: string | null;
+  inspiredSlug: string | null;
+  gender: Gender;
+  family: string;
+  familyLabel: string;
+  familyDesc: string;
+  notes: Notes;
+  concentration: Concentration;
+  concentrationLabel: string;
+  size: number;
+  price: number;
+  compareAt: number | null;
+  rating: number;
+  reviewCount: number;
+  stock: number;
+  status: Status;
+  seasons: string[];
+  occasions: string[];
+  intensity: number;
+  longevity: number;
+  sillage: number;
+  colors: string[];
+  isNew: boolean;
+  isBestSeller: boolean;
+  images: ProductImages;
+}
+
+export interface Ambience {
+  bg: string;
+  surface: string;
+  fg: string;
+  accent: string;
+  accentSoft: string;
+  dark: boolean;
+}
+
+export interface House {
+  slug: string;
+  name: string;
+  origin: string;
+  founded: string;
+  tagline: string;
+  short: string;
+  story: string;
+  signature: string;
+  ambience: Ambience;
+  hero: string | null;
+}
+
+export interface Designer {
+  slug: string;
+  name: string;
+  count: number;
+  products: string[];
+}
+
+export interface Family {
+  slug: string;
+  label: string;
+  desc: string;
+}
+
+export interface CartLine {
+  slug: string;
+  qty: number;
+}
+
+export interface Review {
+  id: string;
+  author: string;
+  city: string;
+  rating: number;
+  date: string;
+  title: string;
+  body: string;
+  verified: boolean;
+}
