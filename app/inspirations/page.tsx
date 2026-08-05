@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { designers, getProduct, products } from "@/lib/catalog";
 import { SITE } from "@/lib/nav";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
+import { localePath } from "@/lib/locale";
+import { pageLocale } from "@/lib/server-locale";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/misc";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 
@@ -21,7 +24,8 @@ const schema = {
   url: `${SITE.url}/inspirations`,
 };
 
-export default function InspirationsPage() {
+export default async function InspirationsPage() {
+  const locale = await pageLocale();
   const withInspiration = products.filter((p) => p.inspiredSlug).length;
 
   return (
@@ -82,7 +86,7 @@ export default function InspirationsPage() {
               return (
                 <StaggerItem key={d.slug}>
                   <Link
-                    href={`/inspirations/${d.slug}`}
+                    href={localePath(locale, `/inspirations/${d.slug}`)}
                     className="group relative flex h-full min-h-[13rem] flex-col justify-between overflow-hidden bg-ivory p-7"
                   >
                     {sample && (
@@ -106,7 +110,9 @@ export default function InspirationsPage() {
                       <p className="text-sm text-muted">
                         {d.count} interprétation{d.count > 1 ? "s" : ""}
                       </p>
-                      <p className="tnum text-2xs text-faint">dès {formatPrice(min)}</p>
+                      {PRICES_PUBLISHED && (
+                        <p className="tnum text-2xs text-faint">dès {formatPrice(min)}</p>
+                      )}
                     </div>
                   </Link>
                 </StaggerItem>

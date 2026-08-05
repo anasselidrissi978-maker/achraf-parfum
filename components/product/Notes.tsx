@@ -1,7 +1,11 @@
 "use client";
 
 import { motion } from "motion/react";
+import { usePathname } from "next/navigation";
 import type { Product } from "@/lib/types";
+import { getLocaleFromPathname } from "@/lib/locale";
+import { term, terms } from "@/lib/i18n/scent";
+import { translations } from "@/lib/translation";
 import { Meter } from "@/components/ui/primitives";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -9,25 +13,28 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const TIERS = [
   {
     key: "top" as const,
-    label: "Notes de tête",
-    hint: "Les 15 premières minutes",
+    label: "top" as const,
+    hint: "topHint" as const,
     tint: "var(--color-gold-light)",
   },
   {
     key: "heart" as const,
-    label: "Notes de cœur",
-    hint: "De 1 à 4 heures",
+    label: "heart" as const,
+    hint: "heartHint" as const,
     tint: "var(--color-sage)",
   },
   {
     key: "base" as const,
-    label: "Notes de fond",
-    hint: "Jusqu'à la fin du sillage",
+    label: "base" as const,
+    hint: "baseHint" as const,
     tint: "var(--color-forest-soft)",
   },
 ];
 
 export function NotesPyramid({ product: p }: { product: Product }) {
+  const locale = getLocaleFromPathname(usePathname());
+  const l = translations.scent;
+
   return (
     <div className="space-y-8">
       {TIERS.map((t, i) => (
@@ -37,25 +44,25 @@ export function NotesPyramid({ product: p }: { product: Product }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-10%" }}
           transition={{ duration: 0.8, delay: i * 0.12, ease: EASE }}
-          className="relative pl-7"
+          className="relative ps-7"
         >
           <span
             aria-hidden
-            className="absolute left-0 top-[0.45rem] size-2.5 rotate-45"
+            className="absolute start-0 top-[0.45rem] size-2.5 rotate-45"
             style={{ background: t.tint }}
           />
           {i < TIERS.length - 1 && (
             <span
               aria-hidden
-              className="absolute bottom-[-1.6rem] left-[0.32rem] top-6 w-px bg-forest/12"
+              className="absolute bottom-[-1.6rem] start-[0.32rem] top-6 w-px bg-forest/12"
             />
           )}
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <h3 className="font-display text-[1.3rem] font-light">{t.label}</h3>
-            <span className="text-2xs text-faint">{t.hint}</span>
+            <h3 className="font-display text-[1.3rem] font-light">{l[t.label][locale]}</h3>
+            <span className="text-2xs text-faint">{l[t.hint][locale]}</span>
           </div>
           <p className="mt-2 text-base leading-relaxed text-ink-soft">
-            {p.notes[t.key].join(" · ")}
+            {terms("note", p.notes[t.key], locale).join(" · ")}
           </p>
         </motion.div>
       ))}
@@ -64,31 +71,39 @@ export function NotesPyramid({ product: p }: { product: Product }) {
 }
 
 export function ScentProfile({ product: p }: { product: Product }) {
+  const locale = getLocaleFromPathname(usePathname());
+  const l = translations.product;
+
   const rows = [
     {
-      label: "Intensité",
+      label: l.intensity[locale],
       value: p.intensity,
-      hint: p.intensity >= 9 ? "Très marquée" : p.intensity >= 7 ? "Affirmée" : "Mesurée",
+      hint:
+        p.intensity >= 9
+          ? l.intensityHint.marked[locale]
+          : p.intensity >= 7
+            ? l.intensityHint.assertive[locale]
+            : l.intensityHint.moderate[locale],
     },
     {
-      label: "Tenue",
+      label: l.longevity[locale],
       value: p.longevity,
       hint:
         p.longevity >= 9
-          ? "10 h et plus"
+          ? l.longevityHint.long[locale]
           : p.longevity >= 7
-            ? "7 à 9 heures"
-            : "5 à 7 heures",
+            ? l.longevityHint.medium[locale]
+            : l.longevityHint.short[locale],
     },
     {
-      label: "Projection",
+      label: l.projection[locale],
       value: p.sillage,
       hint:
         p.sillage >= 9
-          ? "On vous remarque"
+          ? l.projectionHint.strong[locale]
           : p.sillage >= 7
-            ? "Bras de distance"
-            : "Proche de la peau",
+            ? l.projectionHint.medium[locale]
+            : l.projectionHint.close[locale],
     },
   ];
 
@@ -102,13 +117,20 @@ export function ScentProfile({ product: p }: { product: Product }) {
 }
 
 export function ScentFacts({ product: p }: { product: Product }) {
+  const locale = getLocaleFromPathname(usePathname());
+  const l = translations.product;
+
+  const houseName = p.house
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
   const facts: [string, string][] = [
-    ["Famille olfactive", p.familyLabel],
-    ["Concentration", p.concentrationLabel],
-    ["Contenance", `${p.size} ml`],
-    ["Saisons", p.seasons.join(", ")],
-    ["Occasions", p.occasions.join(", ")],
-    ["Maison", p.house.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())],
+    [l.family[locale], term("family", p.familyLabel, locale)],
+    [l.concentration[locale], term("concentration", p.concentrationLabel, locale)],
+    [l.volume[locale], `${p.size} ml`],
+    [l.seasonsLabel[locale], terms("season", p.seasons, locale).join("، ")],
+    [l.occasionsLabel[locale], terms("occasion", p.occasions, locale).join("، ")],
+    [l.houseLabel[locale], houseName],
   ];
 
   return (

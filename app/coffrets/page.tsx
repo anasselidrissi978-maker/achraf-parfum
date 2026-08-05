@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { bestSellers, getProducts, products } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
 import { CONTACT, SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
 import { PackCard } from "@/components/promo/PromoBlocks";
 import { ProductRail } from "@/components/product/ProductRail";
 import { ButtonLink } from "@/components/ui/Button";
@@ -68,7 +70,8 @@ const SERVICES = [
   ["Échange facilité", "Si le parfum ne convient pas, la personne peut l'échanger sous 14 jours, flacon scellé."],
 ];
 
-export default function CoffretsPage() {
+export default async function CoffretsPage() {
+  const locale = await pageLocale();
   const gifts = products.filter((p) => p.status !== "soon" && p.rating >= 4.5).slice(0, 8);
 
   const schema = {
@@ -183,7 +186,7 @@ export default function CoffretsPage() {
 
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink
-                href="/boutique"
+                href={localePath(locale, "/boutique")}
                 variant="gold"
                 icon={<IconArrowRight width={15} height={15} />}
               >
@@ -240,7 +243,7 @@ export default function CoffretsPage() {
               intro="Notes les plus consensuelles du catalogue — quand on ne veut vraiment pas se tromper."
               action={
                 <ButtonLink
-                  href="/boutique?tri=note"
+                  href={localePath(locale, "/boutique?tri=note")}
                   variant="outline"
                   icon={<IconArrowRight width={15} height={15} />}
                 >

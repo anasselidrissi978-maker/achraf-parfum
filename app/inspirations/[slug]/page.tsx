@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { designers, getDesigner, getHouse, productsByDesigner } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
@@ -39,6 +42,7 @@ export default async function DesignerPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await pageLocale();
   const d = getDesigner(slug);
   if (!d) notFound();
 
@@ -96,14 +100,18 @@ export default async function DesignerPage({
             <p className="mt-7 max-w-2xl text-lg leading-relaxed text-cream/62">
               {d.count} création{d.count > 1 ? "s" : ""} de nos maisons orientales dont
               l&apos;accord principal évoque l&apos;univers {d.name}. Des parfums
-              originaux, avec leurs propres formules — dès {formatPrice(min)}.
+              originaux, avec leurs propres formules.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-x-10 gap-y-3 text-2xs uppercase tracking-[0.18em] text-cream/45">
               <span>{items.length} références</span>
               <span className="text-gold">◆</span>
-              <span>dès {formatPrice(min)}</span>
-              <span className="text-gold">◆</span>
+              {PRICES_PUBLISHED && (
+                <>
+                  <span>dès {formatPrice(min)}</span>
+                  <span className="text-gold">◆</span>
+                </>
+              )}
               <span>
                 {new Set(items.map((p) => p.house)).size} maison
                 {new Set(items.map((p) => p.house)).size > 1 ? "s" : ""}
@@ -149,7 +157,7 @@ export default async function DesignerPage({
                     {formatPrice(hero.price)}
                   </span>
                   <ButtonLink
-                    href={`/parfum/${hero.slug}`}
+                    href={localePath(locale, `/parfum/${hero.slug}`)}
                     icon={<IconArrowRight width={15} height={15} />}
                   >
                     Voir la fiche
@@ -188,7 +196,7 @@ export default async function DesignerPage({
             {others.map((o) => (
               <li key={o.slug}>
                 <Link
-                  href={`/inspirations/${o.slug}`}
+                  href={localePath(locale, `/inspirations/${o.slug}`)}
                   className="inline-flex h-10 items-center gap-2 rounded-pill border border-forest/15 px-5 text-sm text-ink-soft transition-colors duration-400 hover:border-forest hover:bg-forest hover:text-cream"
                 >
                   {o.name}
@@ -199,7 +207,7 @@ export default async function DesignerPage({
           </ul>
           <div className="mt-10">
             <ButtonLink
-              href="/inspirations"
+              href={localePath(locale, "/inspirations")}
               variant="outline"
               icon={<IconArrowRight width={15} height={15} />}
             >

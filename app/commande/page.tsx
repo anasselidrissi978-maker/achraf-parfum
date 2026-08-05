@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { CONTACT, SITE } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
+import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice } from "@/lib/utils";
 import { useCartTotals } from "@/components/layout/CartDrawer";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -52,8 +54,9 @@ interface Form {
   complement: string;
   ville: string;
   cp: string;
-  mode: "domicile" | "express" | "boutique";
-  paiement: "livraison" | "carte" | "virement";
+  mode: "domicile" | "boutique";
+  /** `carte` (Stripe) est préparé mais désactivé tant que rien n'est connecté. */
+  paiement: "livraison" | "boutique" | "carte";
   cadeau: boolean;
   message: string;
   cgv: boolean;
@@ -78,6 +81,7 @@ const EMPTY: Form = {
 };
 
 export default function CommandePage() {
+  const locale = getLocaleFromPathname(usePathname());
   const t = useCartTotals();
   const clear = useCart((s) => s.clear);
   const toast = useUI((s) => s.toast);
@@ -93,8 +97,7 @@ export default function CommandePage() {
     setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
-  const shippingCost =
-    f.mode === "boutique" ? 0 : f.mode === "express" ? 60 : t.shipping;
+  const shippingCost = f.mode === "boutique" ? 0 : t.shipping;
   const total = t.total - t.shipping + shippingCost;
 
   const validate = (s: number) => {
@@ -156,7 +159,7 @@ export default function CommandePage() {
         /* stockage indisponible — la confirmation reste générique */
       }
       clear();
-      router.push("/commande/confirmation");
+      router.push(localePath(locale, "/commande/confirmation"));
     }, 1100);
   };
 
@@ -167,7 +170,7 @@ export default function CommandePage() {
           icon={<IconBag width={42} height={42} strokeWidth={0.8} />}
           title="Aucun article à commander"
           body="Votre panier est vide. Découvrez notre sélection pour le remplir."
-          action={<ButtonLink href="/boutique">Voir la boutique</ButtonLink>}
+          action={<ButtonLink href={localePath(locale, "/boutique")}>Voir la boutique</ButtonLink>}
         />
       </section>
     );
@@ -178,7 +181,7 @@ export default function CommandePage() {
       {/* En-tête sobre du tunnel */}
       <header className="border-b border-forest/10 bg-ivory">
         <div className="shell flex items-center justify-between py-5">
-          <Link href="/panier" className="inline-flex items-center gap-2 text-2xs uppercase tracking-[0.16em] text-muted transition-colors hover:text-forest">
+          <Link href={localePath(locale, "/panier")} className="inline-flex items-center gap-2 text-2xs uppercase tracking-[0.16em] text-muted transition-colors hover:text-forest">
             <IconArrowLeft width={15} height={15} />
             Panier
           </Link>
@@ -301,22 +304,15 @@ export default function CommandePage() {
                       name="mode"
                       checked={f.mode === "domicile"}
                       onChange={() => set("mode", "domicile")}
-                      label={`Livraison à domicile — ${t.shipping === 0 ? "offerte" : formatPrice(SITE.shippingFlat)}`}
-                      description="24 à 72 h selon la ville · suivi par SMS"
-                    />
-                    <Radio
-                      name="mode"
-                      checked={f.mode === "express"}
-                      onChange={() => set("mode", "express")}
-                      label={`Livraison express — ${formatPrice(60)}`}
-                      description="Casablanca et Rabat uniquement · avant 18 h le lendemain"
+                      label="Livraison à domicile"
+                      description="Partout au Maroc · frais confirmés avec le montant de la commande"
                     />
                     <Radio
                       name="mode"
                       checked={f.mode === "boutique"}
                       onChange={() => set("mode", "boutique")}
-                      label="Retrait en boutique — gratuit"
-                      description={`${CONTACT.address} · disponible sous 2 h`}
+                      label="Retrait en magasin — gratuit"
+                      description={`${CONTACT.address} · ouvert tous les jours, ${CONTACT.hoursShort}`}
                     />
                   </div>
 
@@ -401,29 +397,21 @@ export default function CommandePage() {
                     />
                     <Radio
                       name="paiement"
-                      checked={f.paiement === "carte"}
-                      onChange={() => set("paiement", "carte")}
-                      label="Carte bancaire en ligne"
-                      description="Visa / Mastercard via CMI · protocole 3D Secure"
+                      checked={f.paiement === "boutique"}
+                      onChange={() => set("paiement", "boutique")}
+                      label="Paiement en magasin"
+                      description={`Au retrait de votre commande · ${CONTACT.district}, ${CONTACT.city}`}
                     />
+                    {/* Stripe : interface préparée, aucun paiement connecté. */}
                     <Radio
                       name="paiement"
-                      checked={f.paiement === "virement"}
-                      onChange={() => set("paiement", "virement")}
-                      label="Virement bancaire"
-                      description="Le RIB vous est envoyé par e-mail. Expédition après réception."
+                      checked={false}
+                      disabled
+                      onChange={() => undefined}
+                      label="Carte bancaire — bientôt disponible"
+                      description="Le règlement par carte sera activé prochainement."
                     />
                   </div>
-
-                  {f.paiement === "carte" && (
-                    <div className="mt-8 border border-forest/12 bg-ivory p-6">
-                      <p className="text-sm text-muted">
-                        Vous serez redirigé vers la plateforme sécurisée CMI après
-                        validation de la commande. Achraf Parfum ne voit jamais votre
-                        numéro de carte.
-                      </p>
-                    </div>
-                  )}
                 </section>
               )}
 
@@ -440,7 +428,7 @@ export default function CommandePage() {
                       [
                         "Livraison",
                         f.mode === "boutique"
-                          ? `Retrait en boutique — ${CONTACT.address}`
+                          ? `Retrait en magasin — ${CONTACT.address}`
                           : `${f.adresse}${f.complement ? `, ${f.complement}` : ""} — ${f.ville}${f.cp ? ` ${f.cp}` : ""}`,
                         1,
                       ],
@@ -448,9 +436,7 @@ export default function CommandePage() {
                         "Paiement",
                         f.paiement === "livraison"
                           ? "À la livraison, en espèces"
-                          : f.paiement === "carte"
-                            ? "Carte bancaire (CMI)"
-                            : "Virement bancaire",
+                          : "En magasin, au retrait",
                         2,
                       ],
                       ...(f.cadeau
@@ -481,7 +467,7 @@ export default function CommandePage() {
                       label={
                         <>
                           J&apos;accepte les{" "}
-                          <Link href="/mentions-legales" className="text-forest link-underline">
+                          <Link href={localePath(locale, "/mentions-legales")} className="text-forest link-underline">
                             conditions générales de vente
                           </Link>{" "}
                           et la politique de confidentialité.
@@ -523,7 +509,11 @@ export default function CommandePage() {
                 disabled={submitting}
                 onClick={submit}
               >
-                {submitting ? "Validation en cours…" : `Valider — ${formatPrice(total)}`}
+                {submitting
+                  ? "Validation en cours…"
+                  : PRICES_PUBLISHED
+                    ? `Valider — ${formatPrice(total)}`
+                    : "Valider ma commande"}
               </Button>
             )}
           </div>
@@ -555,39 +545,47 @@ export default function CommandePage() {
                     <p className="truncate text-sm text-forest-deep">{p.name}</p>
                     <p className="truncate text-2xs text-muted">{p.size} ml</p>
                   </div>
-                  <span className="tnum shrink-0 text-sm">
-                    {formatPrice(p.price * line.qty)}
-                  </span>
+                  {PRICES_PUBLISHED && (
+                    <span className="tnum shrink-0 text-sm">
+                      {formatPrice(p.price * line.qty)}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
 
-            <dl className="mt-6 space-y-2 border-t border-forest/10 pt-5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted">Sous-total</dt>
-                <dd className="tnum">{formatPrice(t.subtotal)}</dd>
-              </div>
-              {t.couponValue > 0 && (
-                <div className="flex justify-between text-success">
-                  <dt>Code promo</dt>
-                  <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+            {PRICES_PUBLISHED ? (
+              <dl className="mt-6 space-y-2 border-t border-forest/10 pt-5 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted">Sous-total</dt>
+                  <dd className="tnum">{formatPrice(t.subtotal)}</dd>
                 </div>
-              )}
-              <div className="flex justify-between">
-                <dt className="text-muted">Livraison</dt>
-                <dd className="tnum">
-                  {shippingCost === 0 ? (
-                    <span className="text-success">Offerte</span>
-                  ) : (
-                    formatPrice(shippingCost)
-                  )}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between border-t border-forest/10 pt-3.5">
-                <dt className="font-display text-[1.25rem] font-light">Total</dt>
-                <dd className="tnum font-display text-[1.4rem]">{formatPrice(total)}</dd>
-              </div>
-            </dl>
+                {t.couponValue > 0 && (
+                  <div className="flex justify-between text-success">
+                    <dt>Code promo</dt>
+                    <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-muted">Livraison</dt>
+                  <dd className="tnum">
+                    {shippingCost === 0 ? (
+                      <span className="text-success">Offerte</span>
+                    ) : (
+                      formatPrice(shippingCost)
+                    )}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-forest/10 pt-3.5">
+                  <dt className="font-display text-[1.25rem] font-light">Total</dt>
+                  <dd className="tnum font-display text-[1.4rem]">{formatPrice(total)}</dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="mt-6 border-t border-forest/10 pt-5 font-display text-[1.2rem] font-light italic leading-snug text-gold-dark">
+                {totalPendingLabel.fr}
+              </p>
+            )}
 
             <ul className="mt-6 space-y-2.5 border-t border-forest/10 pt-5 text-2xs text-muted">
               <li className="flex items-start gap-2.5">

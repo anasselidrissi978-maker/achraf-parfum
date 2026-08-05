@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { bestSellers } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
+import { pageLocale } from "@/lib/server-locale";
 import { ProductRail } from "@/components/product/ProductRail";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Crown } from "@/components/ui/Logo";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const locale = await pageLocale();
+
   return (
     <>
       <section className="shell flex min-h-[62vh] flex-col items-center justify-center py-24 text-center">
@@ -21,10 +25,13 @@ export default function NotFound() {
         </p>
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/boutique" icon={<IconArrowRight width={15} height={15} />}>
+          <ButtonLink
+            href={localePath(locale, "/boutique")}
+            icon={<IconArrowRight width={15} height={15} />}
+          >
             Voir la boutique
           </ButtonLink>
-          <ButtonLink href="/" variant="outline">
+          <ButtonLink href={localePath(locale, "/")} variant="outline">
             Retour à l&apos;accueil
           </ButtonLink>
         </div>
@@ -39,7 +46,10 @@ export default function NotFound() {
               ["Contact", "/contact"],
             ].map(([label, href]) => (
               <li key={href}>
-                <Link href={href} className="link-underline transition-colors hover:text-forest">
+                <Link
+                  href={localePath(locale, href)}
+                  className="link-underline transition-colors hover:text-forest"
+                >
                   {label}
                 </Link>
               </li>

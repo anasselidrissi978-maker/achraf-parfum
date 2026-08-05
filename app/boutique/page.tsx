@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { products } from "@/lib/catalog";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
+import { shopCopy } from "@/lib/translation";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { Breadcrumbs } from "@/components/ui/misc";
@@ -9,7 +11,7 @@ import { Breadcrumbs } from "@/components/ui/misc";
 export const metadata: Metadata = {
   title: "La boutique — tous nos parfums",
   description:
-    "77 parfums sélectionnés et éprouvés : RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid, Maison Asrar. Filtrez par famille olfactive, genre, saison ou marque de créateur.",
+    `${products.length} parfums sélectionnés et éprouvés : RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid, Maison Asrar. Filtrez par famille olfactive, genre, saison ou marque de créateur.`,
   alternates: { canonical: "/boutique" },
 };
 
@@ -21,7 +23,10 @@ const schema = {
   numberOfItems: products.length,
 };
 
-export default function BoutiquePage() {
+export default async function BoutiquePage() {
+  const locale = await pageLocale();
+  const tr = (obj: { fr: string; ar: string }) => obj[locale];
+
   return (
     <>
       <script
@@ -29,15 +34,19 @@ export default function BoutiquePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <div className="shell pt-8">
-        <Breadcrumbs items={[{ label: "Accueil", href: "/" }, { label: "Boutique" }]} />
+        <Breadcrumbs items={[
+          { label: locale === "ar" ? "الرئيسية" : "Accueil", href: "/" },
+          { label: tr(shopCopy.title) },
+        ]} />
       </div>
       {/* Le fallback est rendu dans le HTML statique : les moteurs voient les produits
           même si le catalogue filtrable s'hydrate ensuite côté client. */}
       <Suspense fallback={<ShopFallback />}>
         <ShopClient
           allProducts={products}
-          title="La boutique"
-          intro="Soixante-dix-sept parfums, cinq maisons, une seule règle : nous ne référençons que ce que nous portons nous-mêmes. Filtrez par famille, par saison, ou par le parfum de créateur que vous cherchez à retrouver."
+          locale={locale}
+          title={tr(shopCopy.title)}
+          intro={tr(shopCopy.intro)}
         />
       </Suspense>
     </>

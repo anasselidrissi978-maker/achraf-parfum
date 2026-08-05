@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { bestSellers } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { CONTACT } from "@/lib/nav";
 import { formatPrice } from "@/lib/utils";
 import { ProductRail } from "@/components/product/ProductRail";
@@ -27,6 +29,7 @@ interface Order {
 }
 
 export default function ConfirmationPage() {
+  const locale = getLocaleFromPathname(usePathname());
   const [order, setOrder] = useState<Order | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -165,7 +168,7 @@ export default function ConfirmationPage() {
             <RuleGold className="my-10" />
 
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href="/compte" variant="outline">
+              <ButtonLink href={localePath(locale, "/compte")} variant="outline">
                 Suivre ma commande
               </ButtonLink>
               <a
@@ -196,7 +199,7 @@ export default function ConfirmationPage() {
                     />
                     <div className="min-w-0 flex-1">
                       <Link
-                        href={`/parfum/${it.slug}`}
+                        href={localePath(locale, `/parfum/${it.slug}`)}
                         className="block truncate text-sm text-forest-deep link-underline"
                       >
                         {it.name}
@@ -239,7 +242,7 @@ export default function ConfirmationPage() {
           <ProductRail products={bestSellers.slice(0, 8)} className="mt-10" />
           <div className="mt-10">
             <ButtonLink
-              href="/boutique"
+              href={localePath(locale, "/boutique")}
               variant="outline"
               icon={<IconArrowRight width={15} height={15} />}
             >

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { houses, productsByHouse } from "@/lib/catalog";
 import { HOUSE_COVER } from "@/lib/covers";
 import { SITE } from "@/lib/nav";
+import { localePath } from "@/lib/locale";
+import { pageLocale } from "@/lib/server-locale";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/misc";
 import { Reveal } from "@/components/ui/Reveal";
@@ -22,7 +24,8 @@ const schema = {
   url: `${SITE.url}/maisons`,
 };
 
-export default function MaisonsPage() {
+export default async function MaisonsPage() {
+  const locale = await pageLocale();
   return (
     <>
       <script
@@ -73,7 +76,7 @@ export default function MaisonsPage() {
                 className={`grid lg:grid-cols-2 ${reverse ? "lg:[direction:rtl]" : ""}`}
               >
                 <Link
-                  href={`/maisons/${h.slug}`}
+                  href={localePath(locale, `/maisons/${h.slug}`)}
                   className="group relative min-h-[22rem] overflow-hidden lg:min-h-[34rem] lg:[direction:ltr]"
                   aria-label={`Découvrir ${h.name}`}
                 >
@@ -125,7 +128,7 @@ export default function MaisonsPage() {
                     </p>
 
                     <Link
-                      href={`/maisons/${h.slug}`}
+                      href={localePath(locale, `/maisons/${h.slug}`)}
                       className="group/cta mt-9 inline-flex items-center gap-3 border px-7 py-3.5 text-2xs uppercase tracking-[0.2em] transition-colors duration-500"
                       style={{ borderColor: a.accent + "77", color: a.accent }}
                     >

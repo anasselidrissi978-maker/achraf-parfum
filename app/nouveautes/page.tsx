@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { houses, newArrivals, products } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
 import { formatPrice } from "@/lib/utils";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
@@ -17,7 +19,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/nouveautes" },
 };
 
-export default function NouveautesPage() {
+export default async function NouveautesPage() {
+  const locale = await pageLocale();
   const items = newArrivals.length ? newArrivals : products.slice(0, 12);
   const hero = items[0];
   const rest = items.slice(1);
@@ -67,7 +70,7 @@ export default function NouveautesPage() {
           <div className="shell">
             <Reveal>
               <div className="grid overflow-hidden border border-forest/12 lg:grid-cols-[1.15fr_1fr]">
-                <Link href={`/parfum/${hero.slug}`} className="group relative block overflow-hidden bg-cream">
+                <Link href={localePath(locale, `/parfum/${hero.slug}`)} className="group relative block overflow-hidden bg-cream">
                   <Image
                     src={hero.images.hero}
                     alt={hero.name}
@@ -87,7 +90,7 @@ export default function NouveautesPage() {
                     {hero.house.replace(/-/g, " ")} · {hero.familyLabel}
                   </p>
                   <h2 className="mt-3 text-d3">
-                    <Link href={`/parfum/${hero.slug}`} className="link-underline">
+                    <Link href={localePath(locale, `/parfum/${hero.slug}`)} className="link-underline">
                       {hero.name}
                     </Link>
                   </h2>
@@ -118,7 +121,7 @@ export default function NouveautesPage() {
                       {formatPrice(hero.price)}
                     </span>
                     <ButtonLink
-                      href={`/parfum/${hero.slug}`}
+                      href={localePath(locale, `/parfum/${hero.slug}`)}
                       icon={<IconArrowRight width={15} height={15} />}
                     >
                       Découvrir
@@ -154,7 +157,7 @@ export default function NouveautesPage() {
             {houses.map((h) => (
               <li key={h.slug}>
                 <Link
-                  href={`/maisons/${h.slug}`}
+                  href={localePath(locale, `/maisons/${h.slug}`)}
                   className="inline-flex h-10 items-center rounded-pill border border-forest/15 px-5 text-sm text-ink-soft transition-colors duration-400 hover:border-forest hover:bg-forest hover:text-cream"
                 >
                   {h.name}

@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { bestSellers, getProducts } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { useCart, useUI, useWishlist } from "@/lib/store";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ProductRail } from "@/components/product/ProductRail";
@@ -12,6 +15,7 @@ import { Breadcrumbs, EmptyState } from "@/components/ui/misc";
 import { ProductCardSkeleton } from "@/components/ui/primitives";
 
 export default function FavorisPage() {
+  const locale = getLocaleFromPathname(usePathname());
   const slugs = useWishlist((s) => s.slugs);
   const clear = useWishlist((s) => s.clear);
   const add = useCart((s) => s.add);
@@ -41,8 +45,13 @@ export default function FavorisPage() {
             {mounted && items.length > 0 && (
               <p className="mt-4 text-base text-muted">
                 {items.length} parfum{items.length > 1 ? "s" : ""} conservé
-                {items.length > 1 ? "s" : ""} — total{" "}
-                <span className="tnum text-forest">{formatPrice(total)}</span>
+                {items.length > 1 ? "s" : ""}
+                {PRICES_PUBLISHED && (
+                  <>
+                    {" "}
+                    — total <span className="tnum text-forest">{formatPrice(total)}</span>
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -81,7 +90,7 @@ export default function FavorisPage() {
             icon={<IconHeart width={40} height={40} strokeWidth={0.8} />}
             title="Aucun favori pour l'instant"
             body="Cliquez sur le cœur d'un parfum pour le retrouver ici. Vos favoris restent enregistrés sur cet appareil."
-            action={<ButtonLink href="/boutique">Parcourir la boutique</ButtonLink>}
+            action={<ButtonLink href={localePath(locale, "/boutique")}>Parcourir la boutique</ButtonLink>}
           />
         ) : (
           <ProductGrid products={items} className="mt-14" />

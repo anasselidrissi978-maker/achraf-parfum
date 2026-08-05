@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { localePath } from "@/lib/locale";
+import { pageLocale } from "@/lib/server-locale";
 import {
   IconDroplet,
   IconLeaf,
@@ -22,7 +24,7 @@ const PILLARS = [
   {
     icon: IconTruck,
     title: "Livré partout au Maroc",
-    body: "Expédition sous 24 h depuis Casablanca. Paiement à la livraison accepté. Livraison offerte dès 500 MAD.",
+    body: "Expédition depuis notre boutique de Casablanca, Oulfa. Paiement à la livraison accepté, ou retrait sur place.",
   },
   {
     icon: IconLeaf,
@@ -38,7 +40,8 @@ const FIGURES = [
   { n: 98, suffix: " %", label: "clients satisfaits" },
 ];
 
-export function WhyUs() {
+export async function WhyUs() {
+  const locale = await pageLocale();
   return (
     <section className="section bg-sage-tint/45">
       <div className="shell">
@@ -55,7 +58,7 @@ export function WhyUs() {
               pouvez tout essayer.
             </p>
             <Link
-              href="/a-propos"
+              href={localePath(locale, "/a-propos")}
               className="mt-8 inline-block text-2xs uppercase tracking-[0.2em] text-forest link-underline"
             >
               Notre histoire →

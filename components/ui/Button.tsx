@@ -2,7 +2,14 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib/utils";
 
-type Variant = "solid" | "outline" | "ghost" | "gold" | "light" | "ambience";
+type Variant =
+  | "solid"
+  | "outline"
+  | "outlineLight"
+  | "ghost"
+  | "gold"
+  | "light"
+  | "ambience";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -10,6 +17,9 @@ const variants: Record<Variant, string> = {
     "bg-forest text-cream border border-forest hover:bg-forest-deep hover:border-forest-deep",
   outline:
     "border border-forest/25 text-forest-deep hover:border-forest hover:bg-forest hover:text-cream",
+  /** Contour clair — à utiliser sur les fonds sombres (hero, pied de page). */
+  outlineLight:
+    "border border-cream/35 text-cream hover:border-cream hover:bg-cream hover:text-forest-deep",
   ghost: "text-forest-deep hover:text-gold-dark border border-transparent",
   gold: "bg-gold text-forest-deep border border-gold hover:bg-gold-dark hover:border-gold-dark hover:text-cream",
   light:

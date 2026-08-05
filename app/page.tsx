@@ -1,21 +1,33 @@
 import Link from "next/link";
-import { bestSellers, newArrivals, onSale, products } from "@/lib/catalog";
+import {
+  bestSellers,
+  collectionProducts,
+  getCollection,
+  getProduct,
+  newArrivals,
+  onSale,
+  products,
+} from "@/lib/catalog";
 import { faq } from "@/lib/data/faq";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
 import { Categories } from "@/components/home/Categories";
 import { Hero } from "@/components/home/Hero";
 import { Houses } from "@/components/home/Houses";
+import { HowToOrder } from "@/components/home/HowToOrder";
 import { Inspirations } from "@/components/home/Inspirations";
 import { Instagram } from "@/components/home/Instagram";
+import { ProductSection } from "@/components/home/ProductSection";
 import { PromoWeek } from "@/components/home/PromoWeek";
+import { StoreLocation } from "@/components/home/StoreLocation";
 import { Testimonials } from "@/components/home/Testimonials";
+import { TrustBar } from "@/components/home/TrustBar";
 import { WhyUs } from "@/components/home/WhyUs";
-import { ProductRail } from "@/components/product/ProductRail";
 import { Accordion } from "@/components/ui/Accordion";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/misc";
 
 export const metadata = {
   title: `${SITE.name} — ${SITE.tagline}`,
@@ -35,10 +47,36 @@ const websiteSchema = {
   },
 };
 
-export default function HomePage() {
+/**
+ * Visuel du hero.
+ *
+ * Choisi pour sa cohérence chromatique avec le vert profond de la maison :
+ * packshot noir et or, lumière chaude, flacon à bouchon couronne qui répond
+ * au blason Achraf. Les visuels sur fond rose, blanc ou pastel jurent avec le
+ * hero — les éviter ici. Repli sur la meilleure vente si la référence sort
+ * du catalogue.
+ */
+const HERO_SLUG = "imperial-noir";
+
+/** Sélection d'une collection du catalogue, triée par popularité. */
+function fromCollection(slug: string, limit = 8) {
+  const collection = getCollection(slug);
+  if (!collection) return [];
+  return collectionProducts(collection)
+    .filter((p) => p.status !== "soon")
+    .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
+    .slice(0, limit);
+}
+
+export default async function HomePage() {
+  const locale = await pageLocale();
   const promo = onSale[0] ?? products[0];
   const best = bestSellers.slice(0, 8);
+  const heroProduct = getProduct(HERO_SLUG) ?? best[0] ?? products[0];
   const fresh = newArrivals.slice(0, 8);
+  const women = fromCollection("femme");
+  const men = fromCollection("homme");
+  const unisex = fromCollection("unisexe");
   const homeFaq = faq.slice(0, 5);
 
   const faqSchema = {
@@ -58,70 +96,49 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
       />
 
-      <Hero />
+      <Hero product={heroProduct} />
+      <TrustBar />
       <Categories />
 
-      {/* Meilleures ventes */}
-      <section className="section bg-paper">
-        <div className="shell">
-          <Reveal>
-            <SectionHeading
-              align="between"
-              kicker="Les incontournables"
-              title={
-                <>
-                  Meilleures <span className="display-italic text-gold-dark">ventes</span>
-                </>
-              }
-              intro="Les parfums que nos clients reprennent. Ceux dont on nous demande la référence dans la rue."
-              action={
-                <ButtonLink
-                  href="/boutique?tri=populaire"
-                  variant="outline"
-                  icon={<IconArrowRight width={15} height={15} />}
-                >
-                  Tout voir
-                </ButtonLink>
-              }
-            />
-          </Reveal>
-          <ProductRail products={best} className="mt-14" />
-        </div>
-      </section>
+      <ProductSection
+        section="newArrivals"
+        products={fresh}
+        href="/nouveautes"
+        tone="ivory"
+      />
+      <ProductSection
+        section="bestSellers"
+        products={best}
+        href="/boutique?tri=populaire"
+        tone="cream"
+      />
 
-      <Houses />
       <PromoWeek product={promo} />
 
-      {/* Nouveautés */}
-      <section className="section bg-ivory">
-        <div className="shell">
-          <Reveal>
-            <SectionHeading
-              align="between"
-              kicker="Arrivages"
-              title={
-                <>
-                  Les <span className="display-italic text-gold-dark">nouveautés</span>
-                </>
-              }
-              intro="Sélectionnées ce mois-ci, éprouvées avant d'être mises en rayon."
-              action={
-                <ButtonLink
-                  href="/nouveautes"
-                  variant="outline"
-                  icon={<IconArrowRight width={15} height={15} />}
-                >
-                  Tous les arrivages
-                </ButtonLink>
-              }
-            />
-          </Reveal>
-          <ProductRail products={fresh} className="mt-14" />
-        </div>
-      </section>
+      <ProductSection
+        section="women"
+        products={women}
+        href="/collections/femme"
+        tone="ivory"
+      />
+      <ProductSection
+        section="men"
+        products={men}
+        href="/collections/homme"
+        tone="cream"
+      />
+      <ProductSection
+        section="unisex"
+        products={unisex}
+        href="/collections/unisexe"
+        tone="ivory"
+      />
 
+      <Houses />
       <Inspirations />
       <WhyUs />
+      <HowToOrder />
+      <StoreLocation />
 
       {/* Quiz */}
       <section className="relative overflow-hidden bg-forest">
@@ -134,12 +151,12 @@ export default function HomePage() {
             </h2>
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-cream/60">
               Notre quiz olfactif croise vos préférences de matières, de saison et
-              d&apos;intensité avec les 77 références du catalogue. Deux minutes, aucune
-              inscription.
+              d&apos;intensité avec les {products.length} références du catalogue. Deux
+              minutes, aucune inscription.
             </p>
             <div className="mt-10 flex justify-center">
               <ButtonLink
-                href="/quiz"
+                href={localePath(locale, "/quiz")}
                 size="lg"
                 variant="gold"
                 icon={<IconArrowRight width={16} height={16} />}
@@ -164,12 +181,11 @@ export default function HomePage() {
               <span className="display-italic text-gold-dark">demande</span>
             </h2>
             <p className="mt-6 text-base leading-relaxed text-muted">
-              Une question qui n&apos;est pas là ? Notre équipe répond sur WhatsApp du lundi
-              au samedi.
+              Une question qui n&apos;est pas là ? Notre équipe répond sur WhatsApp tous les jours.
             </p>
             <Link
-              href="/faq"
-              className="mt-7 inline-block text-2xs uppercase tracking-[0.2em] text-forest link-underline"
+              href={localePath(locale, "/faq")}
+              className="link-underline mt-7 inline-block text-2xs uppercase tracking-[0.2em] text-forest"
             >
               Toutes les questions →
             </Link>

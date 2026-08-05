@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers, cookies } from "next/headers";
 import { cormorant, inter } from "@/lib/fonts";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
@@ -10,6 +11,8 @@ import { CompareBar } from "@/components/product/CompareBar";
 import { QuickView } from "@/components/product/QuickView";
 import { Toaster } from "@/components/ui/Toaster";
 import { CONTACT, SITE } from "@/lib/nav";
+import { getPreferredLocale, localeDirection, LOCALE_COOKIE } from "@/lib/locale";
+import { translations } from "@/lib/translation";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -54,21 +57,27 @@ const orgSchema = {
   url: SITE.url,
   telephone: CONTACT.phone,
   email: CONTACT.email,
-  priceRange: "199–599 MAD",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "12, rue Ibn Sina",
-    addressLocality: "Casablanca",
-    postalCode: "20250",
+    streetAddress: `${CONTACT.district} — ${CONTACT.landmark}`,
+    addressLocality: CONTACT.city,
     addressCountry: "MA",
   },
-  openingHours: "Mo-Sa 10:00-20:00",
+  openingHours: CONTACT.openingHours,
+  hasMap: CONTACT.mapsUrl,
   sameAs: [CONTACT.instagram, CONTACT.tiktok, CONTACT.facebook],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = await cookies();
+  const locale = getPreferredLocale(await headers(), cookieStore.get(LOCALE_COOKIE)?.value);
+
   return (
-    <html lang="fr" className={`${cormorant.variable} ${inter.variable}`}>
+    <html
+      lang={locale}
+      dir={localeDirection[locale]}
+      className={`${cormorant.variable} ${inter.variable}`}
+    >
       <body>
         <script
           type="application/ld+json"
@@ -78,7 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="#contenu"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-200 focus:bg-forest focus:px-5 focus:py-3 focus:text-2xs focus:uppercase focus:tracking-[0.18em] focus:text-cream"
         >
-          Aller au contenu
+          {translations.header.skipToContent[locale]}
         </a>
 
         <SmoothScroll />

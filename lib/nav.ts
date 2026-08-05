@@ -147,17 +147,44 @@ export const footerNav: NavColumn[] = [
   },
 ];
 
+/* ------------------------------------------------------------------
+   Coordonnées de la maison — informations officielles du client.
+   Source unique : ne jamais réécrire un numéro ou une adresse en dur
+   dans un composant, tout passe par cet objet.
+------------------------------------------------------------------- */
+
 export const CONTACT = {
-  phone: "+212 6 12 34 56 78",
-  phoneHref: "tel:+212612345678",
-  whatsapp: "https://wa.me/212612345678",
-  email: "contact@achrafparfum.ma",
-  address: "12, rue Ibn Sina · Quartier Gauthier · Casablanca 20250",
-  hours: "Lundi – Samedi · 10h – 20h",
+  phone: "+212 766 13 17 91",
+  phoneHref: "tel:+212766131791",
+  /** Numéro au format international sans séparateur — liens wa.me. */
+  whatsappNumber: "212766131791",
+  whatsapp: "https://wa.me/212766131791",
+  email: "achraf.parfum7@gmail.com",
+  emailHref: "mailto:achraf.parfum7@gmail.com",
+
+  /** Adresse en trois lignes — le GPS exact reste à confirmer. */
+  addressLines: ["Casablanca", "Oulfa", "À côté de Cucina Napoli"],
+  address: "Casablanca · Oulfa · À côté de Cucina Napoli",
+  city: "Casablanca",
+  district: "Oulfa",
+  landmark: "À côté de Cucina Napoli",
+  /** Recherche Maps sur le nom + repère : à remplacer par le lien du point GPS. */
+  mapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=Achraf+Parfum+Oulfa+Casablanca",
+
+  hours: "Tous les jours · 10h30 – 23h00",
+  hoursShort: "10h30 – 23h00",
+  /** Format schema.org — sept jours sur sept. */
+  openingHours: "Mo-Su 10:30-23:00",
+
   instagram: "https://instagram.com/achrafparfum",
   tiktok: "https://tiktok.com/@achrafparfum",
   facebook: "https://facebook.com/achrafparfum",
 };
+
+/** Modes de règlement proposés. Interface uniquement — rien n'est connecté. */
+export const PAYMENT_METHODS = ["cod", "stripe", "pickup"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const SITE = {
   name: "Achraf Parfum",

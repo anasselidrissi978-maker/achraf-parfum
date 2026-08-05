@@ -2,9 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Product } from "@/lib/types";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { discountPct } from "@/lib/catalog";
 import { useCart, useUI } from "@/lib/store";
+import { PRICES_PUBLISHED, pricePendingLabel } from "@/lib/pricing";
 import { formatPrice } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight, IconBag } from "@/components/ui/Icons";
@@ -21,6 +24,7 @@ function endOfWeek() {
 }
 
 export function PromoWeek({ product }: { product: Product }) {
+  const locale = getLocaleFromPathname(usePathname());
   const add = useCart((s) => s.add);
   const openCart = useUI((s) => s.openCart);
   const toast = useUI((s) => s.toast);
@@ -70,13 +74,21 @@ export function PromoWeek({ product }: { product: Product }) {
             </p>
 
             <div className="mt-8 flex items-baseline gap-4">
-              <span className="tnum font-display text-[2.75rem] leading-none text-gold-light">
-                {formatPrice(product.price)}
-              </span>
-              {product.compareAt && (
-                <s className="tnum text-lg text-cream/35">
-                  {formatPrice(product.compareAt)}
-                </s>
+              {PRICES_PUBLISHED ? (
+                <>
+                  <span className="tnum font-display text-[2.75rem] leading-none text-gold-light">
+                    {formatPrice(product.price)}
+                  </span>
+                  {product.compareAt && (
+                    <s className="tnum text-lg text-cream/35">
+                      {formatPrice(product.compareAt)}
+                    </s>
+                  )}
+                </>
+              ) : (
+                <span className="font-display text-[2rem] font-light italic leading-none text-gold-light">
+                  {pricePendingLabel.fr}
+                </span>
               )}
             </div>
 
@@ -106,7 +118,7 @@ export function PromoWeek({ product }: { product: Product }) {
                 Profiter de l&apos;offre
               </Button>
               <ButtonLink
-                href={`/parfum/${product.slug}`}
+                href={localePath(locale, `/parfum/${product.slug}`)}
                 size="lg"
                 variant="ambience"
                 className="border-cream/30 text-cream hover:bg-cream hover:text-[#1a120c]"
@@ -117,7 +129,7 @@ export function PromoWeek({ product }: { product: Product }) {
             </div>
 
             <Link
-              href="/promotions"
+              href={localePath(locale, "/promotions")}
               className="mt-8 inline-block text-2xs uppercase tracking-[0.18em] text-gold-light link-underline"
             >
               Toutes les promotions en cours →

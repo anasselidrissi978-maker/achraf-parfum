@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { comingSoon, products } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
 import { ComingSoonCard } from "@/components/promo/ComingSoonCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight, IconWhatsapp } from "@/components/ui/Icons";
@@ -23,7 +25,8 @@ function eta(slug: string, index: number) {
   return d.toISOString();
 }
 
-export default function ComingSoonPage() {
+export default async function ComingSoonPage() {
+  const locale = await pageLocale();
   const items = comingSoon.length
     ? comingSoon
     : products.filter((p) => p.status === "low").slice(0, 6);
@@ -98,7 +101,7 @@ export default function ComingSoonPage() {
                 averti des prochaines arrivées.
               </p>
               <div className="mt-8 flex justify-center">
-                <ButtonLink href="/boutique" icon={<IconArrowRight width={15} height={15} />}>
+                <ButtonLink href={localePath(locale, "/boutique")} icon={<IconArrowRight width={15} height={15} />}>
                   Voir la boutique
                 </ButtonLink>
               </div>

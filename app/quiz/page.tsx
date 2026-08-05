@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { products } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import type { Product } from "@/lib/types";
 import { cx, formatPrice } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -104,6 +106,7 @@ const QUESTIONS: Question[] = [
 ];
 
 export default function QuizPage() {
+  const locale = getLocaleFromPathname(usePathname());
   const [step, setStep] = useState(-1);
   const [picks, setPicks] = useState<Record<string, string>>({});
 
@@ -219,7 +222,7 @@ export default function QuizPage() {
                   i === 0 ? "border-gold/45 bg-gold-pale/25" : "border-forest/12",
                 )}
               >
-                <Link href={`/parfum/${p.slug}`} className="group block overflow-hidden bg-cream">
+                <Link href={localePath(locale, `/parfum/${p.slug}`)} className="group block overflow-hidden bg-cream">
                   <Image
                     src={p.images.card}
                     alt={p.name}
@@ -246,7 +249,7 @@ export default function QuizPage() {
                   </div>
 
                   <h2 className="mt-4 text-d4">
-                    <Link href={`/parfum/${p.slug}`} className="link-underline">
+                    <Link href={localePath(locale, `/parfum/${p.slug}`)} className="link-underline">
                       {p.name}
                     </Link>
                   </h2>
@@ -287,7 +290,7 @@ export default function QuizPage() {
                       {formatPrice(p.price)}
                     </span>
                     <ButtonLink
-                      href={`/parfum/${p.slug}`}
+                      href={localePath(locale, `/parfum/${p.slug}`)}
                       variant={i === 0 ? "solid" : "outline"}
                       icon={<IconArrowRight width={15} height={15} />}
                     >
@@ -308,7 +311,7 @@ export default function QuizPage() {
               >
                 Refaire le quiz
               </Button>
-              <ButtonLink href="/boutique" variant="ghost">
+              <ButtonLink href={localePath(locale, "/boutique")} variant="ghost">
                 Explorer tout le catalogue
               </ButtonLink>
             </div>

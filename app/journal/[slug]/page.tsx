@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bestSellers } from "@/lib/catalog";
 import { articles, getArticle } from "@/lib/data/journal";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
 import { formatDate } from "@/lib/utils";
 import { ProductRail } from "@/components/product/ProductRail";
 import { ButtonLink } from "@/components/ui/Button";
@@ -46,6 +48,7 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await pageLocale();
   const a = getArticle(slug);
   if (!a) notFound();
 
@@ -179,7 +182,7 @@ export default async function ArticlePage({
                 Publié le {formatDate(a.date)}
               </span>
             </p>
-            <ButtonLink href="/journal" variant="outline">
+            <ButtonLink href={localePath(locale, "/journal")} variant="outline">
               Tous les articles
             </ButtonLink>
           </div>
@@ -205,7 +208,7 @@ export default async function ArticlePage({
             {others.map((o) => (
               <li key={o.slug}>
                 <article className="group">
-                  <Link href={`/journal/${o.slug}`} className="block overflow-hidden bg-cream">
+                  <Link href={localePath(locale, `/journal/${o.slug}`)} className="block overflow-hidden bg-cream">
                     <Image
                       src={o.cover}
                       alt=""
@@ -219,7 +222,7 @@ export default async function ArticlePage({
                     {o.category} · {o.readTime} min
                   </p>
                   <h3 className="mt-2 font-display text-[1.35rem] font-light leading-snug">
-                    <Link href={`/journal/${o.slug}`} className="link-underline">
+                    <Link href={localePath(locale, `/journal/${o.slug}`)} className="link-underline">
                       {o.title}
                     </Link>
                   </h3>
@@ -230,7 +233,7 @@ export default async function ArticlePage({
 
           <div className="mt-12">
             <ButtonLink
-              href="/journal"
+              href={localePath(locale, "/journal")}
               variant="outline"
               icon={<IconArrowRight width={15} height={15} />}
             >

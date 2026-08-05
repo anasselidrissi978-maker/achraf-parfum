@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { cx, formatPrice } from "@/lib/utils";
+import type { Locale } from "@/lib/locale";
+import { PRICES_PUBLISHED, pricePendingLabel } from "@/lib/pricing";
 import { IconStar } from "./Icons";
 
 /* ------------------------------- Badge ------------------------------- */
@@ -65,22 +67,46 @@ export function Tag({
 
 /* ------------------------------- Prix -------------------------------- */
 
+/**
+ * Prix produit.
+ *
+ * Tant que les tarifs ne sont pas publiés (`lib/pricing`), affiche « Prix
+ * bientôt disponible » à la place du montant, et masque le prix barré :
+ * une remise calculée sur un tarif provisoire reste une affirmation de prix.
+ */
 export function Price({
   value,
   compareAt,
   size = "md",
   className,
+  locale = "fr",
 }: {
   value: number;
   compareAt?: number | null;
   size?: "sm" | "md" | "lg";
   className?: string;
+  locale?: Locale;
 }) {
   const scale = {
     sm: "text-sm",
     md: "text-base",
     lg: "text-[1.5rem] leading-none",
   }[size];
+
+  if (!PRICES_PUBLISHED) {
+    return (
+      <span
+        className={cx(
+          "inline-flex items-baseline font-display font-light italic text-gold-dark",
+          scale,
+          className,
+        )}
+      >
+        {pricePendingLabel[locale]}
+      </span>
+    );
+  }
+
   return (
     <span className={cx("tnum inline-flex items-baseline gap-2", scale, className)}>
       <span className={cx(compareAt && "text-wine")}>{formatPrice(value)}</span>
@@ -106,6 +132,15 @@ export function Rating({
   size?: number;
   className?: string;
 }) {
+  // Produit sans avis réel : jamais d'étoiles ni de note inventée.
+  if (count === 0) {
+    return (
+      <span className={cx("inline-flex items-center gap-1.5", className)}>
+        <span className="text-2xs uppercase tracking-[0.14em] text-gold-dark">Nouveauté</span>
+      </span>
+    );
+  }
+
   return (
     <span className={cx("inline-flex items-center gap-1.5", className)}>
       <span className="flex text-gold" aria-hidden>

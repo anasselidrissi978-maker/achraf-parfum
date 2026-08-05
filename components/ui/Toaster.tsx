@@ -3,6 +3,8 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { useUI } from "@/lib/store";
 import { cx } from "@/lib/utils";
 import { IconCheck, IconClose } from "./Icons";
@@ -12,6 +14,9 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export function Toaster() {
   const toasts = useUI((s) => s.toasts);
   const dismiss = useUI((s) => s.dismiss);
+  // Un seul point de localisation : chaque `toast({ href: "/panier" })` du
+  // code appelant reste écrit sans préfixe, la marque est ajoutée ici.
+  const locale = getLocaleFromPathname(usePathname());
 
   return (
     <div
@@ -63,7 +68,7 @@ export function Toaster() {
               {t.body && <p className="truncate text-2xs text-muted">{t.body}</p>}
               {t.href && (
                 <Link
-                  href={t.href}
+                  href={localePath(locale, t.href)}
                   className="mt-1 inline-block text-2xs uppercase tracking-[0.14em] text-gold-dark link-underline"
                 >
                   Voir

@@ -5,7 +5,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { collectionProducts, collections, getCollection } from "@/lib/catalog";
 import { COLLECTION_COVER } from "@/lib/covers";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
+import { pageLocale } from "@/lib/server-locale";
 import { formatPrice } from "@/lib/utils";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ShopClient } from "@/components/shop/ShopClient";
@@ -38,6 +41,7 @@ export default async function CollectionPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await pageLocale();
   const c = getCollection(slug);
   if (!c) notFound();
 
@@ -98,8 +102,12 @@ export default async function CollectionPage({
             <div className="mt-9 flex flex-wrap gap-x-10 gap-y-3 text-2xs uppercase tracking-[0.18em] text-cream/45">
               <span>{items.length} parfums</span>
               <span className="text-gold">◆</span>
-              <span>dès {formatPrice(min)}</span>
-              <span className="text-gold">◆</span>
+              {PRICES_PUBLISHED && (
+                <>
+                  <span>dès {formatPrice(min)}</span>
+                  <span className="text-gold">◆</span>
+                </>
+              )}
               <span>
                 {new Set(items.map((p) => p.house)).size} maisons
               </span>
@@ -129,7 +137,7 @@ export default async function CollectionPage({
             {others.map((o) => (
               <li key={o.slug}>
                 <Link
-                  href={`/collections/${o.slug}`}
+                  href={localePath(locale, `/collections/${o.slug}`)}
                   className="inline-flex h-10 items-center rounded-pill border border-forest/15 px-5 text-sm text-ink-soft transition-colors duration-400 hover:border-forest hover:bg-forest hover:text-cream"
                 >
                   {o.title.replace("Collection ", "")}

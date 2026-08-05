@@ -1,4 +1,5 @@
 import raw from "./data/catalog.json";
+import { PRICES_PUBLISHED } from "./pricing";
 import type { Designer, Family, House, Product } from "./types";
 
 /* ------------------------------------------------------------------
@@ -65,8 +66,15 @@ export const lastPieces = products.filter(
   (p) => p.status === "low" && p.compareAt === null,
 );
 
+/**
+ * Remise en pourcentage.
+ *
+ * Renvoie 0 tant que les tarifs ne sont pas publiés (`lib/pricing`) : un
+ * pourcentage calculé sur des prix provisoires reste une affirmation de prix.
+ * Tous les badges du site étant conditionnés à `> 0`, ils disparaissent seuls.
+ */
 export function discountPct(p: Product) {
-  if (!p.compareAt) return 0;
+  if (!PRICES_PUBLISHED || !p.compareAt) return 0;
   return Math.round((1 - p.price / p.compareAt) * 100);
 }
 

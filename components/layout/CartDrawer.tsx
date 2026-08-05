@@ -2,10 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { crossSell, getProduct } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
 import { COUPONS, useCart, useUI } from "@/lib/store";
+import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconBag, IconClose } from "@/components/ui/Icons";
@@ -45,6 +48,7 @@ export function useCartTotals() {
 }
 
 export function CartDrawer() {
+  const locale = getLocaleFromPathname(usePathname());
   const open = useUI((s) => s.cartOpen);
   const close = useUI((s) => s.closeCart);
   const setQty = useCart((s) => s.setQty);
@@ -68,33 +72,39 @@ export function CartDrawer() {
       footer={
         t.count > 0 ? (
           <div className="space-y-4">
-            <dl className="space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted">Sous-total</dt>
-                <dd className="tnum">{formatPrice(t.subtotal)}</dd>
-              </div>
-              {t.couponValue > 0 && (
-                <div className="flex justify-between text-success">
-                  <dt>Code promo (−{t.pct}%)</dt>
-                  <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+            {PRICES_PUBLISHED ? (
+              <dl className="space-y-1.5 text-sm">
+                <div className="flex justify-between">
+                  <dt className="text-muted">Sous-total</dt>
+                  <dd className="tnum">{formatPrice(t.subtotal)}</dd>
                 </div>
-              )}
-              <div className="flex justify-between">
-                <dt className="text-muted">Livraison</dt>
-                <dd className="tnum">
-                  {t.shipping === 0 ? (
-                    <span className="text-success">Offerte</span>
-                  ) : (
-                    formatPrice(t.shipping)
-                  )}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between border-t border-forest/10 pt-3 text-base">
-                <dt className="font-display text-[1.25rem] font-light">Total</dt>
-                <dd className="tnum text-[1.25rem]">{formatPrice(t.total)}</dd>
-              </div>
-            </dl>
-            <ButtonLink href="/commande" block size="lg">
+                {t.couponValue > 0 && (
+                  <div className="flex justify-between text-success">
+                    <dt>Code promo (−{t.pct}%)</dt>
+                    <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <dt className="text-muted">Livraison</dt>
+                  <dd className="tnum">
+                    {t.shipping === 0 ? (
+                      <span className="text-success">Offerte</span>
+                    ) : (
+                      formatPrice(t.shipping)
+                    )}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-forest/10 pt-3 text-base">
+                  <dt className="font-display text-[1.25rem] font-light">Total</dt>
+                  <dd className="tnum text-[1.25rem]">{formatPrice(t.total)}</dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="border-t border-forest/10 pt-3 font-display text-[1.15rem] font-light italic text-gold-dark">
+                {totalPendingLabel.fr}
+              </p>
+            )}
+            <ButtonLink href={localePath(locale, "/commande")} block size="lg">
               Passer commande
             </ButtonLink>
             <button
@@ -113,38 +123,47 @@ export function CartDrawer() {
           title="Votre panier est vide"
           body="Laissez-vous guider : nos meilleures ventes sont un excellent point de départ."
           action={
-            <ButtonLink href="/boutique" onClick={close} variant="outline">
+            <ButtonLink href={localePath(locale, "/boutique")} onClick={close} variant="outline">
               Découvrir la boutique
             </ButtonLink>
           }
         />
       ) : (
         <div className="pb-6">
-          {/* Progression livraison offerte */}
-          <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
-            <p className="text-2xs text-forest">
-              {t.missingForFree > 0 ? (
-                <>
-                  Plus que <strong className="tnum">{formatPrice(t.missingForFree)}</strong> pour
-                  la livraison offerte
-                </>
-              ) : (
-                <>Livraison offerte débloquée ✦</>
-              )}
-            </p>
-            <div className="mt-2.5 h-px w-full bg-forest/15">
-              <div
-                className="h-px bg-gold transition-[width] duration-1000 ease-[var(--ease-expo)]"
-                style={{ width: `${progress}%` }}
-              />
+          {/* Progression livraison offerte — masquée tant que les tarifs
+              ne sont pas publiés (le seuil serait une affirmation de prix). */}
+          {PRICES_PUBLISHED ? (
+            <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
+              <p className="text-2xs text-forest">
+                {t.missingForFree > 0 ? (
+                  <>
+                    Plus que <strong className="tnum">{formatPrice(t.missingForFree)}</strong>{" "}
+                    pour la livraison offerte
+                  </>
+                ) : (
+                  <>Livraison offerte débloquée ✦</>
+                )}
+              </p>
+              <div className="mt-2.5 h-px w-full bg-forest/15">
+                <div
+                  className="h-px bg-gold transition-[width] duration-1000 ease-[var(--ease-expo)]"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
+              <p className="text-2xs text-forest">
+                Nous confirmons le montant de votre commande sur WhatsApp.
+              </p>
+            </div>
+          )}
 
           <ul className="divide-y divide-forest/8">
             {t.items.map(({ line, product: p }) => (
               <li key={p.slug} className="flex gap-4 px-6 py-5">
                 <Link
-                  href={`/parfum/${p.slug}`}
+                  href={localePath(locale, `/parfum/${p.slug}`)}
                   onClick={close}
                   className="shrink-0 overflow-hidden bg-cream"
                 >
@@ -163,7 +182,7 @@ export function CartDrawer() {
                         {p.house.replace(/-/g, " ")}
                       </p>
                       <Link
-                        href={`/parfum/${p.slug}`}
+                        href={localePath(locale, `/parfum/${p.slug}`)}
                         onClick={close}
                         className="mt-0.5 block truncate font-display text-[1.15rem] font-light"
                       >
@@ -200,9 +219,11 @@ export function CartDrawer() {
                         +
                       </button>
                     </div>
-                    <span className={cx("tnum text-sm", p.compareAt && "text-wine")}>
-                      {formatPrice(p.price * line.qty)}
-                    </span>
+                    {PRICES_PUBLISHED && (
+                      <span className={cx("tnum text-sm", p.compareAt && "text-wine")}>
+                        {formatPrice(p.price * line.qty)}
+                      </span>
+                    )}
                   </div>
                 </div>
               </li>
@@ -224,13 +245,15 @@ export function CartDrawer() {
                     />
                     <div className="min-w-0 flex-1">
                       <Link
-                        href={`/parfum/${p.slug}`}
+                        href={localePath(locale, `/parfum/${p.slug}`)}
                         onClick={close}
                         className="block truncate text-sm text-forest-deep link-underline"
                       >
                         {p.name}
                       </Link>
-                      <span className="tnum text-2xs text-muted">{formatPrice(p.price)}</span>
+                      {PRICES_PUBLISHED && (
+                        <span className="tnum text-2xs text-muted">{formatPrice(p.price)}</span>
+                      )}
                     </div>
                     <button
                       onClick={() => add(p.slug)}

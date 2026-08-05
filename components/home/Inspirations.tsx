@@ -1,10 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { designers, getProduct } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
+import { pageLocale } from "@/lib/server-locale";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 import { IconArrowRight } from "@/components/ui/Icons";
 
-export function Inspirations() {
+export async function Inspirations() {
+  const locale = await pageLocale();
   const featured = designers.slice(0, 8);
 
   return (
@@ -29,7 +32,7 @@ export function Inspirations() {
               clairement sa référence olfactive.
             </p>
             <Link
-              href="/inspirations"
+              href={localePath(locale, "/inspirations")}
               className="group mt-9 inline-flex items-center gap-3 text-2xs uppercase tracking-[0.2em] text-forest link-underline"
             >
               Explorer les {designers.length} marques
@@ -47,7 +50,7 @@ export function Inspirations() {
               return (
                 <StaggerItem key={d.slug}>
                   <Link
-                    href={`/inspirations/${d.slug}`}
+                    href={localePath(locale, `/inspirations/${d.slug}`)}
                     className="group relative flex aspect-square flex-col items-center justify-center gap-1 bg-ivory p-4 text-center"
                   >
                     {sample && (

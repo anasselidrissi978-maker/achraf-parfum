@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { cx } from "@/lib/utils";
 import { IconChevron } from "./Icons";
 
@@ -198,6 +200,13 @@ export function SectionHeading({
    Fil d'Ariane
 ------------------------------------------------------------------- */
 
+/**
+ * Fil d'Ariane.
+ *
+ * `items[].href` s'écrit sans préfixe de langue (ex. `/journal`) : le
+ * composant applique `localePath` lui-même, en s'appuyant sur l'URL
+ * courante — les appelants n'ont pas à connaître la locale active.
+ */
 export function Breadcrumbs({
   items,
   tone,
@@ -207,6 +216,8 @@ export function Breadcrumbs({
   tone?: "light";
   className?: string;
 }) {
+  const locale = getLocaleFromPathname(usePathname());
+
   return (
     <nav aria-label="Fil d'Ariane" className={className}>
       <ol
@@ -218,7 +229,10 @@ export function Breadcrumbs({
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">
             {it.href ? (
-              <Link href={it.href} className="transition-colors hover:text-gold-dark">
+              <Link
+                href={localePath(locale, it.href)}
+                className="transition-colors hover:text-gold-dark"
+              >
                 {it.label}
               </Link>
             ) : (

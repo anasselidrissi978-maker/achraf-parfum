@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { getProducts } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { CONTACT } from "@/lib/nav";
 import { useAlerts, useUI, useWishlist } from "@/lib/store";
 import { cx, formatPrice } from "@/lib/utils";
@@ -61,6 +63,7 @@ const TABS: [Tab, string][] = [
 ];
 
 export default function ComptePage() {
+  const locale = getLocaleFromPathname(usePathname());
   const [logged, setLogged] = useState(false);
   const [mode, setMode] = useState<"connexion" | "inscription">("connexion");
   const [tab, setTab] = useState<Tab>("commandes");
@@ -293,7 +296,7 @@ export default function ComptePage() {
                               {items.map((p) => (
                                 <li key={p.slug} className="flex justify-between gap-4 text-sm">
                                   <Link
-                                    href={`/parfum/${p.slug}`}
+                                    href={localePath(locale, `/parfum/${p.slug}`)}
                                     className="text-ink-soft link-underline"
                                   >
                                     {p.name}
@@ -325,7 +328,7 @@ export default function ComptePage() {
                         <p className="mt-5 text-base text-muted">
                           Vous n&apos;avez pas encore de favoris.
                         </p>
-                        <ButtonLink href="/boutique" variant="outline" className="mt-6">
+                        <ButtonLink href={localePath(locale, "/boutique")} variant="outline" className="mt-6">
                           Parcourir la boutique
                         </ButtonLink>
                       </div>
@@ -336,7 +339,7 @@ export default function ComptePage() {
                             <li key={p.slug} className="flex items-center justify-between gap-4 py-4">
                               <div className="min-w-0">
                                 <Link
-                                  href={`/parfum/${p.slug}`}
+                                  href={localePath(locale, `/parfum/${p.slug}`)}
                                   className="block truncate font-display text-[1.25rem] font-light link-underline"
                                 >
                                   {p.name}
@@ -352,7 +355,7 @@ export default function ComptePage() {
                           ))}
                         </ul>
                         <ButtonLink
-                          href="/favoris"
+                          href={localePath(locale, "/favoris")}
                           variant="outline"
                           className="mt-8"
                           icon={<IconArrowRight width={15} height={15} />}
@@ -421,7 +424,7 @@ export default function ComptePage() {
                           Aucune alerte active pour le moment.
                         </p>
                         <ButtonLink
-                          href="/bientot-disponible"
+                          href={localePath(locale, "/bientot-disponible")}
                           variant="outline"
                           className="mt-6"
                         >
@@ -433,7 +436,7 @@ export default function ComptePage() {
                         {alerted.map((p) => (
                           <li key={p.slug} className="flex items-center justify-between gap-4 py-4">
                             <Link
-                              href={`/parfum/${p.slug}`}
+                              href={localePath(locale, `/parfum/${p.slug}`)}
                               className="truncate font-display text-[1.25rem] font-light link-underline"
                             >
                               {p.name}

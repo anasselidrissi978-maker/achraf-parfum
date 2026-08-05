@@ -3,13 +3,16 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { getProducts } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { useCompare } from "@/lib/store";
 import { IconClose, IconScale } from "@/components/ui/Icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function CompareBar() {
+  const locale = getLocaleFromPathname(usePathname());
   const slugs = useCompare((s) => s.slugs);
   const remove = useCompare((s) => s.remove);
   const clear = useCompare((s) => s.clear);
@@ -68,7 +71,7 @@ export function CompareBar() {
                 Vider
               </button>
               <Link
-                href="/comparateur"
+                href={localePath(locale, "/comparateur")}
                 className="inline-flex h-10 items-center bg-forest px-5 text-2xs font-medium uppercase tracking-[0.16em] text-cream transition-colors hover:bg-forest-deep"
               >
                 Comparer <span className="tnum ml-1.5">({items.length})</span>

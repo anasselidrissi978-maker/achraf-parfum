@@ -9,7 +9,10 @@ import {
   onSale,
   products,
 } from "@/lib/catalog";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
+import { pageLocale } from "@/lib/server-locale";
 import { formatPrice } from "@/lib/utils";
 import { FlashDeal, PackCard, PromoCodeCard } from "@/components/promo/PromoBlocks";
 import { ProductGrid } from "@/components/product/ProductCard";
@@ -21,7 +24,7 @@ import { Reveal } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "Promotions & offres limitées",
   description:
-    "Offres flash, promotions de la semaine, déstockage et packs exclusifs. Jusqu'à -35 % sur une sélection de parfums. Livraison offerte dès 500 MAD.",
+    "Offres flash, promotions de la semaine, déstockage et packs exclusifs sur une sélection de parfums. Livraison partout au Maroc, paiement à la livraison.",
   alternates: { canonical: "/promotions" },
 };
 
@@ -69,7 +72,8 @@ const CODES = [
   { code: "RAMADAN20", pct: 20, label: "Offre exclusive", note: "Durée limitée — quantités réservées." },
 ];
 
-export default function PromotionsPage() {
+export default async function PromotionsPage() {
+  const locale = await pageLocale();
   const deals = onSale;
   const flash = deals[0];
   const week = deals.slice(1, 5);
@@ -124,7 +128,9 @@ export default function PromotionsPage() {
             <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-5">
               {[
                 [`${deals.length}`, "parfums en promotion"],
-                [formatPrice(totalSaving), "d'économies cumulées"],
+                ...(PRICES_PUBLISHED
+                  ? ([[formatPrice(totalSaving), "d'économies cumulées"]] as const)
+                  : []),
                 [`${destock.length}`, "dernières pièces"],
               ].map(([v, k]) => (
                 <div key={k}>
@@ -143,9 +149,9 @@ export default function PromotionsPage() {
         <Marquee
           items={[
             "Offre flash — ce soir minuit",
-            "Livraison offerte dès 500 MAD",
+            "Livraison partout au Maroc",
             "Dernières pièces",
-            "Code BIENVENUE10",
+            "Retrait en magasin",
             "Paiement à la livraison",
           ]}
           className="border-t border-cream/12 py-3.5 text-gold-light"
@@ -275,7 +281,7 @@ export default function PromotionsPage() {
                 intro="Fins de série et références non réapprovisionnées. Quand c'est parti, c'est parti."
                 action={
                   <ButtonLink
-                    href="/boutique?dispo=1"
+                    href={localePath(locale, "/boutique?dispo=1")}
                     variant="outline"
                     icon={<IconArrowRight width={15} height={15} />}
                   >
@@ -293,7 +299,7 @@ export default function PromotionsPage() {
       <section className="border-t border-forest/10 bg-cream/45 py-16">
         <div className="shell grid gap-6 sm:grid-cols-2">
           <Link
-            href="/coffrets"
+            href={localePath(locale, "/coffrets")}
             className="group flex items-center gap-5 border border-forest/12 bg-ivory p-7 transition-colors duration-500 hover:border-forest/35"
           >
             <IconGift width={30} height={30} strokeWidth={0.9} className="shrink-0 text-gold-dark" />
@@ -313,7 +319,7 @@ export default function PromotionsPage() {
           </Link>
 
           <Link
-            href="/bientot-disponible"
+            href={localePath(locale, "/bientot-disponible")}
             className="group flex items-center gap-5 border border-forest/12 bg-ivory p-7 transition-colors duration-500 hover:border-forest/35"
           >
             <IconClock width={30} height={30} strokeWidth={0.9} className="shrink-0 text-gold-dark" />

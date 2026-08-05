@@ -5,6 +5,9 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "rea
 import { AnimatePresence, motion } from "motion/react";
 import { designers, families, houses } from "@/lib/catalog";
 import type { Product } from "@/lib/types";
+import type { Locale } from "@/lib/locale";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
+import { shopCopy } from "@/lib/translation";
 import { cx, fold, formatPrice, genderLabel } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import {
@@ -21,29 +24,19 @@ import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 const EASE = [0.16, 1, 0.3, 1] as const;
 const PER_PAGE = 16;
 
-const SORTS = [
-  { id: "pertinence", label: "Pertinence" },
-  { id: "populaire", label: "Les plus populaires" },
-  { id: "nouveau", label: "Nouveautés d'abord" },
-  { id: "prix-asc", label: "Prix croissant" },
-  { id: "prix-desc", label: "Prix décroissant" },
-  { id: "note", label: "Mieux notés" },
-] as const;
+const SORT_IDS = ["pertinence", "populaire", "nouveau", "prix-asc", "prix-desc", "note"] as const;
+type SortId = (typeof SORT_IDS)[number];
 
 const PRICE_BANDS = [
-  { id: "0-300", label: "Moins de 300 MAD", min: 0, max: 299 },
-  { id: "300-400", label: "300 – 400 MAD", min: 300, max: 400 },
-  { id: "400-500", label: "400 – 500 MAD", min: 400, max: 500 },
-  { id: "500+", label: "Plus de 500 MAD", min: 500, max: Infinity },
+  { id: "0-300" as const, min: 0, max: 299 },
+  { id: "300-400" as const, min: 300, max: 400 },
+  { id: "400-500" as const, min: 400, max: 500 },
+  { id: "500+" as const, min: 500, max: Infinity },
 ];
 
-const GENDERS = ["homme", "femme", "mixte"];
-const SEASONS = ["Printemps", "Été", "Automne", "Hiver"];
-const CONCENTRATIONS = [
-  { id: "extrait", label: "Extrait de Parfum" },
-  { id: "edp", label: "Eau de Parfum" },
-  { id: "edt", label: "Eau de Toilette" },
-];
+const GENDERS = ["homme", "femme", "mixte"] as const;
+const SEASONS = ["Printemps", "Été", "Automne", "Hiver"] as const;
+const CONCENTRATIONS = ["extrait", "edp"] as const;
 
 type Filters = {
   q: string;
@@ -96,15 +89,23 @@ export function ShopClient({
   intro,
   lockedHouse,
   lockedDesigner,
+  locale = "fr",
 }: {
   allProducts: Product[];
   title?: string;
   intro?: string;
   lockedHouse?: string;
   lockedDesigner?: string;
+  locale?: Locale;
 }) {
   const sp = useSearchParams();
   const router = useRouter();
+  const c = shopCopy;
+  const tr = (obj: { fr: string; ar: string }) => obj[locale];
+
+  const SORTS = (PRICES_PUBLISHED ? SORT_IDS : SORT_IDS.filter((s) => !s.startsWith("prix-"))).map(
+    (id) => ({ id, label: (c.sorts as Record<string, { fr: string; ar: string }>)[id]?.[locale] ?? id }),
+  );
 
   const [filters, setFilters] = useState<Filters>(() => readParams(new URLSearchParams(sp.toString())));
   const [sort, setSort] = useState<string>(sp.get("tri") ?? "pertinence");
@@ -133,8 +134,6 @@ export function ShopClient({
   );
 
   useEffect(() => setPage(1), [filters, sort]);
-
-  /* ------------------------------ Filtrage ------------------------------ */
 
   const filtered = useMemo(() => {
     const needle = fold(deferredQ.trim());
@@ -169,16 +168,11 @@ export function ShopClient({
 
     out = [...out].sort((a, b) => {
       switch (sort) {
-        case "populaire":
-          return b.reviewCount * b.rating - a.reviewCount * a.rating;
-        case "nouveau":
-          return Number(b.isNew) - Number(a.isNew) || b.rating - a.rating;
-        case "prix-asc":
-          return a.price - b.price;
-        case "prix-desc":
-          return b.price - a.price;
-        case "note":
-          return b.rating - a.rating || b.reviewCount - a.reviewCount;
+        case "populaire": return b.reviewCount * b.rating - a.reviewCount * a.rating;
+        case "nouveau": return Number(b.isNew) - Number(a.isNew) || b.rating - a.rating;
+        case "prix-asc": return a.price - b.price;
+        case "prix-desc": return b.price - a.price;
+        case "note": return b.rating - a.rating || b.reviewCount - a.reviewCount;
         default:
           return (
             Number(b.isBestSeller) - Number(a.isBestSeller) ||
@@ -195,23 +189,19 @@ export function ShopClient({
   const hasMore = visible.length < filtered.length;
 
   const activeCount =
-    filters.genre.length +
-    filters.maison.length +
-    filters.famille.length +
-    filters.createur.length +
-    filters.prix.length +
-    filters.saison.length +
+    filters.genre.length + filters.maison.length + filters.famille.length +
+    filters.createur.length + filters.prix.length + filters.saison.length +
     filters.concentration.length +
-    (filters.promo ? 1 : 0) +
-    (filters.nouveau ? 1 : 0) +
-    (filters.dispo ? 1 : 0);
+    (filters.promo ? 1 : 0) + (filters.nouveau ? 1 : 0) + (filters.dispo ? 1 : 0);
 
   const reset = () => {
     setFilters({ ...EMPTY, q: filters.q });
     router.replace("?", { scroll: false });
   };
 
-  /* ------------------------------- Rendu ------------------------------- */
+  const resultLabel = locale === "ar"
+    ? `${filtered.length} ${tr(c.resultUnit)}`
+    : `${filtered.length} ${filtered.length > 1 ? "parfums" : "parfum"}`;
 
   const panel = (
     <FilterPanel
@@ -221,6 +211,7 @@ export function ShopClient({
       lockedHouse={lockedHouse}
       lockedDesigner={lockedDesigner}
       products={allProducts}
+      locale={locale}
     />
   );
 
@@ -238,13 +229,13 @@ export function ShopClient({
         <aside className="hidden lg:block">
           <div className="sticky top-32 max-h-[calc(100dvh-10rem)] overflow-y-auto pr-3 no-scrollbar">
             <div className="flex items-center justify-between pb-4">
-              <p className="eyebrow">Affiner</p>
+              <p className="eyebrow">{tr(c.filterBy)}</p>
               {activeCount > 0 && (
                 <button
                   onClick={reset}
                   className="text-2xs text-muted transition-colors hover:text-danger"
                 >
-                  Réinitialiser ({activeCount})
+                  {tr(c.resetFilters)} ({activeCount})
                 </button>
               )}
             </div>
@@ -262,16 +253,14 @@ export function ShopClient({
                 className="inline-flex h-10 items-center gap-2 border border-forest/20 px-4 text-2xs uppercase tracking-[0.14em] text-forest-deep lg:hidden"
               >
                 <IconFilter width={15} height={15} />
-                Filtrer
+                {tr(c.filterBy)}
                 {activeCount > 0 && (
                   <span className="tnum grid size-4 place-items-center rounded-pill bg-forest text-[0.6rem] text-cream">
                     {activeCount}
                   </span>
                 )}
               </button>
-              <p className="tnum text-2xs text-muted">
-                {filtered.length} parfum{filtered.length > 1 ? "s" : ""}
-              </p>
+              <p className="tnum text-2xs text-muted">{resultLabel}</p>
             </div>
 
             <div className="flex items-center gap-4">
@@ -284,23 +273,21 @@ export function ShopClient({
                 <input
                   value={filters.q}
                   onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
-                  placeholder="Rechercher…"
-                  aria-label="Rechercher dans les résultats"
+                  placeholder={tr(c.searchPlaceholder)}
+                  aria-label={tr(c.searchPlaceholder)}
                   className="w-40 border-b border-forest/15 bg-transparent py-1.5 pl-6 text-sm placeholder:text-faint focus:border-gold focus:outline-none"
                 />
               </div>
 
               <label className="flex items-center gap-2 text-2xs text-muted">
-                <span className="hidden sm:inline">Trier</span>
+                <span className="hidden sm:inline">{tr(c.sortBy)}</span>
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                   className="cursor-pointer border-b border-forest/15 bg-transparent py-1.5 pr-1 text-2xs uppercase tracking-[0.1em] text-forest-deep focus:border-gold focus:outline-none"
                 >
                   {SORTS.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
+                    <option key={s.id} value={s.id}>{s.label}</option>
                   ))}
                 </select>
               </label>
@@ -308,7 +295,7 @@ export function ShopClient({
               <div className="hidden items-center gap-0.5 md:flex">
                 <button
                   onClick={() => setView("grid")}
-                  aria-label="Vue grille"
+                  aria-label={tr(c.gridView)}
                   aria-pressed={view === "grid"}
                   className={cx(
                     "grid size-8 place-items-center transition-colors",
@@ -319,7 +306,7 @@ export function ShopClient({
                 </button>
                 <button
                   onClick={() => setView("list")}
-                  aria-label="Vue liste"
+                  aria-label={tr(c.listView)}
                   aria-pressed={view === "list"}
                   className={cx(
                     "grid size-8 place-items-center transition-colors",
@@ -342,17 +329,17 @@ export function ShopClient({
                 transition={{ duration: 0.4, ease: EASE }}
                 className="flex flex-wrap gap-2 overflow-hidden pt-4"
               >
-                {chipList(filters).map((c) => (
-                  <li key={c.key}>
+                {chipList(filters, locale).map((chip) => (
+                  <li key={chip.key}>
                     <button
                       onClick={() =>
-                        c.bool
-                          ? setFilters((f) => ({ ...f, [c.group]: false }))
-                          : toggle(c.group as keyof Filters, c.value)
+                        chip.bool
+                          ? setFilters((f) => ({ ...f, [chip.group]: false }))
+                          : toggle(chip.group as keyof Filters, chip.value)
                       }
                       className="inline-flex h-7 items-center gap-1.5 rounded-pill bg-forest-tint px-3 text-2xs text-forest transition-colors hover:bg-forest hover:text-cream"
                     >
-                      {c.label}
+                      {chip.label}
                       <IconClose width={11} height={11} />
                     </button>
                   </li>
@@ -365,11 +352,11 @@ export function ShopClient({
           {filtered.length === 0 ? (
             <EmptyState
               icon={<IconSearch width={36} height={36} strokeWidth={0.9} />}
-              title="Aucun parfum ne correspond"
-              body="Élargissez vos critères, ou laissez-nous vous guider avec le quiz olfactif."
+              title={tr(c.noResult)}
+              body={tr(c.noResultHint)}
               action={
                 <Button variant="outline" onClick={reset}>
-                  Réinitialiser les filtres
+                  {tr(c.resetFilters)}
                 </Button>
               }
             />
@@ -386,7 +373,9 @@ export function ShopClient({
           {hasMore && (
             <div className="mt-16 flex flex-col items-center gap-4">
               <p className="tnum text-2xs text-muted">
-                {visible.length} sur {filtered.length}
+                {locale === "ar"
+                  ? `${visible.length} من ${filtered.length} ${tr(c.resultUnit)}`
+                  : `${visible.length} sur ${filtered.length}`}
               </p>
               <div className="h-px w-48 bg-forest/12">
                 <div
@@ -395,7 +384,7 @@ export function ShopClient({
                 />
               </div>
               <Button variant="outline" size="lg" onClick={() => setPage((p) => p + 1)}>
-                Voir plus de parfums
+                {locale === "ar" ? "عرض المزيد" : "Voir plus de parfums"}
               </Button>
             </div>
           )}
@@ -406,15 +395,15 @@ export function ShopClient({
       <Drawer
         open={drawer}
         onClose={() => setDrawer(false)}
-        title="Filtrer"
+        title={tr(c.filters)}
         side="left"
         footer={
           <div className="flex gap-3">
             <Button variant="outline" block onClick={reset}>
-              Réinitialiser
+              {tr(c.resetFilters)}
             </Button>
             <Button block onClick={() => setDrawer(false)}>
-              Voir {filtered.length} parfums
+              {locale === "ar" ? `عرض ${filtered.length} عطر` : `Voir ${filtered.length} parfum${filtered.length > 1 ? "s" : ""}`}
             </Button>
           </div>
         }
@@ -427,67 +416,26 @@ export function ShopClient({
 
 /* --------------------------- Jetons actifs --------------------------- */
 
-function chipList(f: Filters) {
+function chipList(f: Filters, locale: Locale) {
+  const tr = (obj: { fr: string; ar: string }) => obj[locale];
+  const c = shopCopy;
   const out: { key: string; group: string; value: string; label: string; bool?: boolean }[] = [];
-  f.genre.forEach((v) => out.push({ key: `g${v}`, group: "genre", value: v, label: genderLabel(v) }));
-  f.maison.forEach((v) =>
-    out.push({
-      key: `m${v}`,
-      group: "maison",
-      value: v,
-      label: houses.find((h) => h.slug === v)?.name ?? v,
-    }),
-  );
-  f.famille.forEach((v) =>
-    out.push({
-      key: `f${v}`,
-      group: "famille",
-      value: v,
-      label: families.find((x) => x.slug === v)?.label ?? v,
-    }),
-  );
-  f.createur.forEach((v) =>
-    out.push({
-      key: `c${v}`,
-      group: "createur",
-      value: v,
-      label: designers.find((d) => d.slug === v)?.name ?? v,
-    }),
-  );
-  f.prix.forEach((v) =>
-    out.push({
-      key: `p${v}`,
-      group: "prix",
-      value: v,
-      label: PRICE_BANDS.find((b) => b.id === v)?.label ?? v,
-    }),
-  );
-  f.saison.forEach((v) => out.push({ key: `s${v}`, group: "saison", value: v, label: v }));
-  f.concentration.forEach((v) =>
-    out.push({
-      key: `k${v}`,
-      group: "concentration",
-      value: v,
-      label: CONCENTRATIONS.find((c) => c.id === v)?.label ?? v,
-    }),
-  );
-  if (f.promo) out.push({ key: "promo", group: "promo", value: "1", label: "En promotion", bool: true });
-  if (f.nouveau) out.push({ key: "nv", group: "nouveau", value: "1", label: "Nouveautés", bool: true });
-  if (f.dispo) out.push({ key: "dispo", group: "dispo", value: "1", label: "En stock", bool: true });
+  f.genre.forEach((v) => out.push({ key: `g${v}`, group: "genre", value: v, label: (c.genders as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? genderLabel(v) }));
+  f.maison.forEach((v) => out.push({ key: `m${v}`, group: "maison", value: v, label: houses.find((h) => h.slug === v)?.name ?? v }));
+  f.famille.forEach((v) => out.push({ key: `f${v}`, group: "famille", value: v, label: families.find((x) => x.slug === v)?.label ?? v }));
+  f.createur.forEach((v) => out.push({ key: `c${v}`, group: "createur", value: v, label: designers.find((d) => d.slug === v)?.name ?? v }));
+  f.prix.forEach((v) => out.push({ key: `p${v}`, group: "prix", value: v, label: (c.priceBands as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
+  f.saison.forEach((v) => out.push({ key: `s${v}`, group: "saison", value: v, label: (c.seasons as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
+  f.concentration.forEach((v) => out.push({ key: `k${v}`, group: "concentration", value: v, label: (c.concentrations as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
+  if (f.promo) out.push({ key: "promo", group: "promo", value: "1", label: locale === "ar" ? "عرض خاص" : "En promotion", bool: true });
+  if (f.nouveau) out.push({ key: "nv", group: "nouveau", value: "1", label: locale === "ar" ? "الجديد" : "Nouveautés", bool: true });
+  if (f.dispo) out.push({ key: "dispo", group: "dispo", value: "1", label: locale === "ar" ? "متوفر" : "En stock", bool: true });
   return out;
 }
 
 /* ---------------------------- Panneau filtres ---------------------------- */
 
-function Group({
-  title,
-  children,
-  defaultOpen = true,
-}: {
-  title: string;
-  children: React.ReactNode;
-  defaultOpen?: boolean;
-}) {
+function Group({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="border-b border-forest/10 py-5">
@@ -496,17 +444,10 @@ function Group({
         aria-expanded={open}
         className="flex w-full items-center justify-between text-left"
       >
-        <span className="text-2xs font-medium uppercase tracking-[0.18em] text-forest-deep">
-          {title}
-        </span>
+        <span className="text-2xs font-medium uppercase tracking-[0.18em] text-forest-deep">{title}</span>
         <span className="relative grid size-4 place-items-center text-gold-dark">
           <span className="absolute h-px w-3 bg-current" />
-          <span
-            className={cx(
-              "absolute h-3 w-px bg-current transition-transform duration-500 ease-[var(--ease-expo)]",
-              open && "scale-y-0",
-            )}
-          />
+          <span className={cx("absolute h-3 w-px bg-current transition-transform duration-500 ease-[var(--ease-expo)]", open && "scale-y-0")} />
         </span>
       </button>
       <AnimatePresence initial={false}>
@@ -526,48 +467,23 @@ function Group({
   );
 }
 
-function Check({
-  checked,
-  onChange,
-  label,
-  count,
-}: {
-  checked: boolean;
-  onChange: () => void;
-  label: string;
-  count?: number;
-}) {
+function Check({ checked, onChange, label, count }: { checked: boolean; onChange: () => void; label: string; count?: number }) {
   return (
     <label className="group flex cursor-pointer items-center gap-2.5 py-1">
       <span className="relative grid size-4 shrink-0 place-items-center border border-forest/25 transition-colors group-hover:border-forest/55 has-[:checked]:border-forest has-[:checked]:bg-forest">
         <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
-        <svg
-          viewBox="0 0 24 24"
-          className="size-2.5 scale-50 stroke-cream opacity-0 transition-all duration-300 peer-checked:scale-100 peer-checked:opacity-100"
-          fill="none"
-          strokeWidth={3.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
+        <svg viewBox="0 0 24 24" className="size-2.5 scale-50 stroke-cream opacity-0 transition-all duration-300 peer-checked:scale-100 peer-checked:opacity-100" fill="none" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="m4 12 5.5 5.5L20 6" />
         </svg>
       </span>
-      <span className="flex-1 text-sm text-ink-soft transition-colors group-hover:text-forest">
-        {label}
-      </span>
+      <span className="flex-1 text-sm text-ink-soft transition-colors group-hover:text-forest">{label}</span>
       {count !== undefined && <span className="tnum text-2xs text-faint">{count}</span>}
     </label>
   );
 }
 
 function FilterPanel({
-  filters,
-  toggle,
-  setFilters,
-  lockedHouse,
-  lockedDesigner,
-  products,
+  filters, toggle, setFilters, lockedHouse, lockedDesigner, products, locale,
 }: {
   filters: Filters;
   toggle: (k: keyof Filters, v: string) => void;
@@ -575,135 +491,75 @@ function FilterPanel({
   lockedHouse?: string;
   lockedDesigner?: string;
   products: Product[];
+  locale: Locale;
 }) {
+  const c = shopCopy;
+  const tr = (obj: { fr: string; ar: string }) => obj[locale];
   const countBy = (fn: (p: Product) => boolean) => products.filter(fn).length;
 
   return (
     <div>
-      <Group title="Disponibilité">
-        <Check
-          checked={filters.promo}
-          onChange={() => setFilters((f) => ({ ...f, promo: !f.promo }))}
-          label="En promotion"
-          count={countBy((p) => !!p.compareAt)}
-        />
-        <Check
-          checked={filters.nouveau}
-          onChange={() => setFilters((f) => ({ ...f, nouveau: !f.nouveau }))}
-          label="Nouveautés"
-          count={countBy((p) => p.isNew)}
-        />
-        <Check
-          checked={filters.dispo}
-          onChange={() => setFilters((f) => ({ ...f, dispo: !f.dispo }))}
-          label="En stock uniquement"
-          count={countBy((p) => p.status !== "soon")}
-        />
+      <Group title={locale === "ar" ? "التوفر" : "Disponibilité"}>
+        <Check checked={filters.promo} onChange={() => setFilters((f) => ({ ...f, promo: !f.promo }))} label={tr(c.promoOnly)} count={countBy((p) => !!p.compareAt)} />
+        <Check checked={filters.nouveau} onChange={() => setFilters((f) => ({ ...f, nouveau: !f.nouveau }))} label={locale === "ar" ? "الجديد" : "Nouveautés"} count={countBy((p) => p.isNew)} />
+        <Check checked={filters.dispo} onChange={() => setFilters((f) => ({ ...f, dispo: !f.dispo }))} label={locale === "ar" ? "متوفر فقط" : "En stock uniquement"} count={countBy((p) => p.status !== "soon")} />
       </Group>
 
-      <Group title="Genre">
+      <Group title={tr(c.genderLabel)}>
         {GENDERS.map((g) => (
-          <Check
-            key={g}
-            checked={filters.genre.includes(g)}
-            onChange={() => toggle("genre", g)}
-            label={genderLabel(g)}
-            count={countBy((p) => p.gender === g)}
-          />
+          <Check key={g} checked={filters.genre.includes(g)} onChange={() => toggle("genre", g)} label={(c.genders as Record<string, { fr: string; ar: string }>)[g]?.[locale] ?? genderLabel(g)} count={countBy((p) => p.gender === g)} />
         ))}
       </Group>
 
-      <Group title="Prix">
-        {PRICE_BANDS.map((b) => (
-          <Check
-            key={b.id}
-            checked={filters.prix.includes(b.id)}
-            onChange={() => toggle("prix", b.id)}
-            label={b.label}
-            count={countBy((p) => p.price >= b.min && p.price <= b.max)}
-          />
-        ))}
-      </Group>
+      {PRICES_PUBLISHED && (
+        <Group title={tr(c.priceLabel)}>
+          {PRICE_BANDS.map((b) => (
+            <Check key={b.id} checked={filters.prix.includes(b.id)} onChange={() => toggle("prix", b.id)} label={(c.priceBands as Record<string, { fr: string; ar: string }>)[b.id]?.[locale] ?? b.id} count={countBy((p) => p.price >= b.min && p.price <= b.max)} />
+          ))}
+        </Group>
+      )}
 
       {!lockedHouse && (
-        <Group title="Maison">
+        <Group title={tr(c.houseLabel)}>
           {houses.map((h) => {
             const n = countBy((p) => p.house === h.slug);
             if (!n) return null;
-            return (
-              <Check
-                key={h.slug}
-                checked={filters.maison.includes(h.slug)}
-                onChange={() => toggle("maison", h.slug)}
-                label={h.name}
-                count={n}
-              />
-            );
+            return <Check key={h.slug} checked={filters.maison.includes(h.slug)} onChange={() => toggle("maison", h.slug)} label={h.name} count={n} />;
           })}
         </Group>
       )}
 
-      <Group title="Famille olfactive" defaultOpen={false}>
+      <Group title={tr(c.familyLabel)} defaultOpen={false}>
         <div className="max-h-64 overflow-y-auto pr-2">
           {families.map((f) => {
             const n = countBy((p) => p.family === f.slug);
             if (!n) return null;
-            return (
-              <Check
-                key={f.slug}
-                checked={filters.famille.includes(f.slug)}
-                onChange={() => toggle("famille", f.slug)}
-                label={f.label}
-                count={n}
-              />
-            );
+            return <Check key={f.slug} checked={filters.famille.includes(f.slug)} onChange={() => toggle("famille", f.slug)} label={f.label} count={n} />;
           })}
         </div>
       </Group>
 
-      <Group title="Concentration" defaultOpen={false}>
-        {CONCENTRATIONS.map((c) => {
-          const n = countBy((p) => p.concentration === c.id);
+      <Group title={tr(c.concentrationLabel)} defaultOpen={false}>
+        {CONCENTRATIONS.map((id) => {
+          const n = countBy((p) => p.concentration === id);
           if (!n) return null;
-          return (
-            <Check
-              key={c.id}
-              checked={filters.concentration.includes(c.id)}
-              onChange={() => toggle("concentration", c.id)}
-              label={c.label}
-              count={n}
-            />
-          );
+          return <Check key={id} checked={filters.concentration.includes(id)} onChange={() => toggle("concentration", id)} label={(c.concentrations as Record<string, { fr: string; ar: string }>)[id]?.[locale] ?? id} count={n} />;
         })}
       </Group>
 
-      <Group title="Saison" defaultOpen={false}>
+      <Group title={tr(c.seasonLabel)} defaultOpen={false}>
         {SEASONS.map((s) => (
-          <Check
-            key={s}
-            checked={filters.saison.includes(s)}
-            onChange={() => toggle("saison", s)}
-            label={s}
-            count={countBy((p) => p.seasons.includes(s))}
-          />
+          <Check key={s} checked={filters.saison.includes(s)} onChange={() => toggle("saison", s)} label={(c.seasons as Record<string, { fr: string; ar: string }>)[s]?.[locale] ?? s} count={countBy((p) => p.seasons.includes(s))} />
         ))}
       </Group>
 
       {!lockedDesigner && (
-        <Group title="Dans l'esprit de" defaultOpen={false}>
+        <Group title={tr(c.designerLabel)} defaultOpen={false}>
           <div className="max-h-72 overflow-y-auto pr-2">
             {designers.map((d) => {
               const n = countBy((p) => p.inspiredSlug === d.slug);
               if (!n) return null;
-              return (
-                <Check
-                  key={d.slug}
-                  checked={filters.createur.includes(d.slug)}
-                  onChange={() => toggle("createur", d.slug)}
-                  label={d.name}
-                  count={n}
-                />
-              );
+              return <Check key={d.slug} checked={filters.createur.includes(d.slug)} onChange={() => toggle("createur", d.slug)} label={d.name} count={n} />;
             })}
           </div>
         </Group>

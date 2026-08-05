@@ -3,15 +3,18 @@
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { designers, houses, products } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { useUI } from "@/lib/store";
+import { translations } from "@/lib/translation";
 import { cx, fold, formatPrice } from "@/lib/utils";
 import { IconClose, IconSearch } from "@/components/ui/Icons";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+/** Suggestions de recherche — noms propres, identiques dans les deux langues. */
 const SUGGESTIONS = [
   "Baccarat Rouge 540",
   "Oud",
@@ -68,6 +71,8 @@ function search(q: string) {
 }
 
 export function SearchOverlay() {
+  const locale = getLocaleFromPathname(usePathname());
+  const l = translations.search;
   const open = useUI((s) => s.searchOpen);
   const close = useUI((s) => s.closeSearch);
   const [q, setQ] = useState("");
@@ -110,7 +115,7 @@ export function SearchOverlay() {
       }
       if (e.key === "Enter" && results[cursor]) {
         close();
-        router.push(`/parfum/${results[cursor].slug}`);
+        router.push(localePath(locale, `/parfum/${results[cursor].slug}`));
       }
     };
     document.addEventListener("keydown", onKey);
@@ -141,7 +146,7 @@ export function SearchOverlay() {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Recherche"
+            aria-label={l.ariaDialog[locale]}
             initial={{ y: "-100%" }}
             animate={{ y: 0 }}
             exit={{ y: "-100%" }}
@@ -159,13 +164,13 @@ export function SearchOverlay() {
                     setCursor(0);
                   }}
                   type="search"
-                  placeholder="Rechercher un parfum, une note, une marque…"
-                  aria-label="Rechercher"
+                  placeholder={l.placeholder[locale]}
+                  aria-label={l.ariaLabel[locale]}
                   className="w-full bg-transparent font-display text-[1.5rem] font-light text-forest-deep placeholder:text-faint/70 focus:outline-none sm:text-[2rem]"
                 />
                 <button
                   onClick={close}
-                  aria-label="Fermer la recherche"
+                  aria-label={l.close[locale]}
                   className="grid size-10 shrink-0 place-items-center text-ink-soft transition-colors hover:text-forest"
                 >
                   <IconClose />
@@ -175,7 +180,7 @@ export function SearchOverlay() {
               {q.trim().length < 2 ? (
                 <div className="grid gap-10 py-8 sm:grid-cols-2">
                   <div>
-                    <p className="eyebrow">Recherches fréquentes</p>
+                    <p className="eyebrow">{l.frequent[locale]}</p>
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {SUGGESTIONS.map((s) => (
                         <li key={s}>
@@ -190,23 +195,16 @@ export function SearchOverlay() {
                     </ul>
                   </div>
                   <div>
-                    <p className="eyebrow">Accès rapide</p>
+                    <p className="eyebrow">{l.quickAccess[locale]}</p>
                     <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
-                      {[
-                        ["Nouveautés", "/nouveautes"],
-                        ["Promotions", "/promotions"],
-                        ["Coffrets cadeaux", "/coffrets"],
-                        ["Bientôt disponible", "/bientot-disponible"],
-                        ["Quiz olfactif", "/quiz"],
-                        ["Toutes les maisons", "/maisons"],
-                      ].map(([label, href]) => (
-                        <li key={href}>
+                      {l.quickLinks.map((item) => (
+                        <li key={item.href}>
                           <Link
-                            href={href}
+                            href={localePath(locale, item.href)}
                             onClick={close}
                             className="block py-1 text-ink-soft transition-colors hover:text-gold-dark"
                           >
-                            {label}
+                            {item.label[locale]}
                           </Link>
                         </li>
                       ))}
@@ -217,19 +215,19 @@ export function SearchOverlay() {
                 <div className="grid gap-10 py-8 lg:grid-cols-[1fr_18rem]">
                   <div>
                     <p className="eyebrow">
-                      {results.length} parfum{results.length > 1 ? "s" : ""}
+                      {results.length}{" "}
+                      {results.length > 1 ? l.resultCountPlural[locale] : l.resultCount[locale]}
                     </p>
                     {results.length === 0 ? (
                       <p className="mt-6 text-sm text-muted">
-                        Aucun résultat pour « {q} ». Essayez une note (oud, vanille), une
-                        maison ou un parfum de créateur.
+                        {l.noResults[locale].replace("{q}", q)}
                       </p>
                     ) : (
                       <ul className="mt-4 divide-y divide-forest/8">
                         {results.map((p, i) => (
                           <li key={p.slug}>
                             <Link
-                              href={`/parfum/${p.slug}`}
+                              href={localePath(locale, `/parfum/${p.slug}`)}
                               onClick={close}
                               onMouseEnter={() => setCursor(i)}
                               className={cx(
@@ -253,7 +251,8 @@ export function SearchOverlay() {
                                 </p>
                                 <p className="truncate text-2xs text-muted">
                                   {p.familyLabel}
-                                  {p.inspiredBy && ` · dans l'esprit de ${p.inspiredBy}`}
+                                  {p.inspiredBy &&
+                                    ` · ${l.inspiredByShort[locale]} ${p.inspiredBy}`}
                                 </p>
                               </div>
                               <span className="tnum shrink-0 text-sm">
@@ -266,11 +265,11 @@ export function SearchOverlay() {
                     )}
                     {results.length > 0 && (
                       <Link
-                        href={`/boutique?q=${encodeURIComponent(q)}`}
+                        href={localePath(locale, `/boutique?q=${encodeURIComponent(q)}`)}
                         onClick={close}
                         className="mt-6 inline-block text-2xs uppercase tracking-[0.18em] text-gold-dark link-underline"
                       >
-                        Voir tous les résultats →
+                        {l.seeAll[locale]} →
                       </Link>
                     )}
                   </div>
@@ -279,12 +278,12 @@ export function SearchOverlay() {
                     <aside className="space-y-8 border-forest/8 lg:border-l lg:pl-8">
                       {matchedHouses.length > 0 && (
                         <div>
-                          <p className="eyebrow">Maisons</p>
+                          <p className="eyebrow">{l.houses[locale]}</p>
                           <ul className="mt-3 space-y-1.5 text-sm">
                             {matchedHouses.map((h) => (
                               <li key={h.slug}>
                                 <Link
-                                  href={`/maisons/${h.slug}`}
+                                  href={localePath(locale, `/maisons/${h.slug}`)}
                                   onClick={close}
                                   className="text-ink-soft transition-colors hover:text-gold-dark"
                                 >
@@ -297,12 +296,12 @@ export function SearchOverlay() {
                       )}
                       {matchedDesigners.length > 0 && (
                         <div>
-                          <p className="eyebrow">Marques de créateurs</p>
+                          <p className="eyebrow">{l.designers[locale]}</p>
                           <ul className="mt-3 space-y-1.5 text-sm">
                             {matchedDesigners.map((d) => (
                               <li key={d.slug}>
                                 <Link
-                                  href={`/inspirations/${d.slug}`}
+                                  href={localePath(locale, `/inspirations/${d.slug}`)}
                                   onClick={close}
                                   className="text-ink-soft transition-colors hover:text-gold-dark"
                                 >

@@ -1,4 +1,5 @@
 import clsx, { type ClassValue } from "clsx";
+import { PRICES_PUBLISHED, pricePendingLabel } from "./pricing";
 
 export const cx = (...inputs: ClassValue[]) => clsx(inputs);
 
@@ -9,8 +10,20 @@ const dirhams = new Intl.NumberFormat("fr-MA", {
   maximumFractionDigits: 0,
 });
 
-export const formatPrice = (n: number) =>
+/** Montant brut, sans garde-fou — calculs internes et libellés techniques. */
+export const formatAmount = (n: number) =>
   dirhams.format(n).replace(/ /g, " ");
+
+/**
+ * Affichage d'un prix.
+ *
+ * Tant que les tarifs ne sont pas publiés (voir `lib/pricing`), aucun montant
+ * n'est rendu : c'est le point de passage unique qui garantit qu'aucun prix
+ * provisoire n'apparaît nulle part sur le site. Les composants qui connaissent
+ * la locale utilisent `<Price>` (`components/ui/Price`) pour un libellé traduit.
+ */
+export const formatPrice = (n: number) =>
+  PRICES_PUBLISHED ? formatAmount(n) : pricePendingLabel.fr;
 
 export const formatNumber = (n: number) =>
   new Intl.NumberFormat("fr-MA").format(n);

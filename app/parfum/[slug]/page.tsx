@@ -12,11 +12,15 @@ import {
 } from "@/lib/catalog";
 import { faq } from "@/lib/data/faq";
 import { reviewsFor } from "@/lib/data/reviews";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
+import { pageLocale } from "@/lib/server-locale";
 import { formatDate, formatPrice } from "@/lib/utils";
 import { BuyBox, StickyBuy } from "@/components/product/BuyBox";
 import { Gallery } from "@/components/product/Gallery";
 import { NotesPyramid, ScentFacts, ScentProfile } from "@/components/product/Notes";
+import { term } from "@/lib/i18n/scent";
 import { ProductRail } from "@/components/product/ProductRail";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { Accordion } from "@/components/ui/Accordion";
@@ -40,9 +44,10 @@ export async function generateMetadata({
   if (!p) return {};
   const house = getHouse(p.house);
   const title = `${p.name} — ${house?.name ?? ""} · ${p.concentrationLabel} ${p.size} ml`;
+  const priceSuffix = PRICES_PUBLISHED ? ` — ${formatPrice(p.price)}` : "";
   const description = p.inspiredBy
-    ? `${p.name}, ${p.familyLabel.toLowerCase()} par ${house?.name}. Dans l'esprit de ${p.inspiredBy} (${p.inspiredHouse}). ${p.size} ml — ${formatPrice(p.price)}. Livraison partout au Maroc.`
-    : `${p.name}, ${p.familyLabel.toLowerCase()} par ${house?.name}. ${p.familyDesc} ${p.size} ml — ${formatPrice(p.price)}.`;
+    ? `${p.name}, ${p.familyLabel.toLowerCase()} par ${house?.name}. Dans l'esprit de ${p.inspiredBy} (${p.inspiredHouse}). ${p.size} ml${priceSuffix}. Livraison partout au Maroc.`
+    : `${p.name}, ${p.familyLabel.toLowerCase()} par ${house?.name}. ${p.familyDesc} ${p.size} ml${priceSuffix}.`;
 
   return {
     title,
@@ -59,6 +64,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await pageLocale();
   const p = getProduct(slug);
   if (!p) notFound();
 
@@ -166,12 +172,12 @@ export default async function ProductPage({
               <div className="flex flex-wrap gap-2">
                 {p.seasons.map((s) => (
                   <Badge key={s} tone="sage">
-                    {s}
+                    {term("season", s, locale)}
                   </Badge>
                 ))}
                 {p.occasions.map((o) => (
                   <Badge key={o} tone="neutral">
-                    {o}
+                    {term("occasion", o, locale)}
                   </Badge>
                 ))}
               </div>
@@ -224,18 +230,19 @@ export default async function ProductPage({
                     la tradition orientale.
                   </span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="mt-2 size-1 shrink-0 rotate-45 bg-gold" />
-                  <span>
-                    <strong className="font-medium text-forest-deep">Le prix</strong> :{" "}
-                    {formatPrice(p.price)} pour {p.size} ml, là où l&apos;original se situe
-                    généralement au-delà de 2 000 MAD.
-                  </span>
-                </li>
+                {PRICES_PUBLISHED && (
+                  <li className="flex gap-3">
+                    <span className="mt-2 size-1 shrink-0 rotate-45 bg-gold" />
+                    <span>
+                      <strong className="font-medium text-forest-deep">Le prix</strong> :{" "}
+                      {formatPrice(p.price)} pour {p.size} ml.
+                    </span>
+                  </li>
+                )}
               </ul>
               {p.inspiredSlug && (
                 <ButtonLink
-                  href={`/inspirations/${p.inspiredSlug}`}
+                  href={localePath(locale, `/inspirations/${p.inspiredSlug}`)}
                   variant="outline"
                   className="mt-9"
                   icon={<IconArrowRight width={15} height={15} />}
@@ -269,7 +276,7 @@ export default async function ProductPage({
               <div className="grid gap-8 sm:grid-cols-3">
                 {cross.map((c, i) => (
                   <Reveal key={c.slug} delay={i * 0.08}>
-                    <Link href={`/parfum/${c.slug}`} className="group block">
+                    <Link href={localePath(locale, `/parfum/${c.slug}`)} className="group block">
                       <div className="overflow-hidden bg-cream">
                         <Image
                           src={c.images.card}
@@ -286,7 +293,9 @@ export default async function ProductPage({
                       <p className="mt-1 font-display text-[1.25rem] font-light text-forest-deep transition-colors group-hover:text-gold-dark">
                         {c.name}
                       </p>
-                      <p className="tnum mt-1 text-sm text-muted">{formatPrice(c.price)}</p>
+                      {PRICES_PUBLISHED && (
+                        <p className="tnum mt-1 text-sm text-muted">{formatPrice(c.price)}</p>
+                      )}
                     </Link>
                   </Reveal>
                 ))}
@@ -300,8 +309,8 @@ export default async function ProductPage({
                       {up.name}
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-muted">
-                      Même univers, concentration supérieure et tenue plus longue. Pour{" "}
-                      {formatPrice(up.price - p.price)} de plus.
+                      Même univers, concentration supérieure et tenue plus longue.
+                      {PRICES_PUBLISHED && <> Pour {formatPrice(up.price - p.price)} de plus.</>}
                     </p>
                     <div className="mt-6 overflow-hidden bg-cream">
                       <Image
@@ -313,7 +322,7 @@ export default async function ProductPage({
                       />
                     </div>
                     <ButtonLink
-                      href={`/parfum/${up.slug}`}
+                      href={localePath(locale, `/parfum/${up.slug}`)}
                       variant="outline"
                       block
                       className="mt-6"
@@ -399,7 +408,7 @@ export default async function ProductPage({
               Tout ce qu&apos;il faut savoir avant de commander ce parfum.
             </p>
             <Link
-              href="/faq"
+              href={localePath(locale, "/faq")}
               className="mt-6 inline-block text-2xs uppercase tracking-[0.2em] text-forest link-underline"
             >
               Toutes les questions →
@@ -431,7 +440,7 @@ export default async function ProductPage({
               }
               action={
                 <ButtonLink
-                  href={`/boutique?famille=${p.family}`}
+                  href={localePath(locale, `/boutique?famille=${p.family}`)}
                   variant="outline"
                   icon={<IconArrowRight width={15} height={15} />}
                 >

@@ -3,9 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Product } from "@/lib/types";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { discountPct } from "@/lib/catalog";
 import { useCart, useUI } from "@/lib/store";
+import { PRICES_PUBLISHED, pricePendingLabel } from "@/lib/pricing";
 import { cx, formatPrice } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight, IconBag, IconCheck } from "@/components/ui/Icons";
@@ -23,6 +26,7 @@ export function FlashDeal({
   endsAt: string;
   className?: string;
 }) {
+  const locale = getLocaleFromPathname(usePathname());
   const add = useCart((s) => s.add);
   const openCart = useUI((s) => s.openCart);
   const toast = useUI((s) => s.toast);
@@ -36,7 +40,7 @@ export function FlashDeal({
         className,
       )}
     >
-      <Link href={`/parfum/${p.slug}`} className="group relative block overflow-hidden bg-cream">
+      <Link href={localePath(locale, `/parfum/${p.slug}`)} className="group relative block overflow-hidden bg-cream">
         <Image
           src={p.images.hero}
           alt={p.name}
@@ -55,7 +59,7 @@ export function FlashDeal({
           {p.house.replace(/-/g, " ")} · {p.familyLabel}
         </p>
         <h2 className="mt-3 text-d3">
-          <Link href={`/parfum/${p.slug}`} className="link-underline">
+          <Link href={localePath(locale, `/parfum/${p.slug}`)} className="link-underline">
             {p.name}
           </Link>
         </h2>
@@ -73,15 +77,23 @@ export function FlashDeal({
         <p className="mt-5 max-w-lg text-base leading-relaxed text-muted">{p.familyDesc}</p>
 
         <div className="mt-7 flex flex-wrap items-baseline gap-4">
-          <span className="tnum font-display text-[2.75rem] leading-none text-wine">
-            {formatPrice(p.price)}
-          </span>
-          {p.compareAt && (
-            <s className="tnum text-lg text-faint">{formatPrice(p.compareAt)}</s>
-          )}
-          {p.compareAt && (
-            <span className="tnum text-sm text-success">
-              vous économisez {formatPrice(p.compareAt - p.price)}
+          {PRICES_PUBLISHED ? (
+            <>
+              <span className="tnum font-display text-[2.75rem] leading-none text-wine">
+                {formatPrice(p.price)}
+              </span>
+              {p.compareAt && (
+                <s className="tnum text-lg text-faint">{formatPrice(p.compareAt)}</s>
+              )}
+              {p.compareAt && (
+                <span className="tnum text-sm text-success">
+                  vous économisez {formatPrice(p.compareAt - p.price)}
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="font-display text-[2rem] font-light italic leading-none text-gold-dark">
+              {pricePendingLabel.fr}
             </span>
           )}
         </div>
@@ -120,7 +132,7 @@ export function FlashDeal({
             J&apos;en profite
           </Button>
           <ButtonLink
-            href={`/parfum/${p.slug}`}
+            href={localePath(locale, `/parfum/${p.slug}`)}
             size="lg"
             variant="outline"
             icon={<IconArrowRight width={15} height={15} />}
@@ -146,6 +158,7 @@ export function PackCard({
   items: Product[];
   saving: number;
 }) {
+  const locale = getLocaleFromPathname(usePathname());
   const add = useCart((s) => s.add);
   const openCart = useUI((s) => s.openCart);
   const toast = useUI((s) => s.toast);
@@ -177,24 +190,34 @@ export function PackCard({
         <ul className="mt-5 space-y-1.5">
           {items.map((p) => (
             <li key={p.slug} className="flex items-baseline justify-between gap-3 text-2xs">
-              <Link href={`/parfum/${p.slug}`} className="text-ink-soft link-underline">
+              <Link href={localePath(locale, `/parfum/${p.slug}`)} className="text-ink-soft link-underline">
                 {p.name}
               </Link>
-              <span className="tnum text-faint">{formatPrice(p.price)}</span>
+              {PRICES_PUBLISHED && (
+                <span className="tnum text-faint">{formatPrice(p.price)}</span>
+              )}
             </li>
           ))}
         </ul>
 
         <div className="mt-auto pt-7">
-          <div className="flex items-baseline gap-3">
-            <span className="tnum font-display text-[1.85rem] leading-none text-forest">
-              {formatPrice(packPrice)}
-            </span>
-            <s className="tnum text-sm text-faint">{formatPrice(total)}</s>
-          </div>
-          <p className="mt-1.5 tnum text-2xs text-success">
-            Économie de {formatPrice(saving)}
-          </p>
+          {PRICES_PUBLISHED ? (
+            <>
+              <div className="flex items-baseline gap-3">
+                <span className="tnum font-display text-[1.85rem] leading-none text-forest">
+                  {formatPrice(packPrice)}
+                </span>
+                <s className="tnum text-sm text-faint">{formatPrice(total)}</s>
+              </div>
+              <p className="mt-1.5 tnum text-2xs text-success">
+                Économie de {formatPrice(saving)}
+              </p>
+            </>
+          ) : (
+            <p className="font-display text-[1.35rem] font-light italic leading-none text-gold-dark">
+              {pricePendingLabel.fr}
+            </p>
+          )}
           <Button
             block
             className="mt-5"

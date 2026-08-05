@@ -40,13 +40,13 @@ export const faq: FaqEntry[] = [
     id: "frais",
     group: "Livraison",
     q: "Combien coûte la livraison ?",
-    a: "35 MAD partout au Maroc, offerte à partir de 500 MAD d'achat. Le retrait en boutique est gratuit et disponible sous 2 heures pendant les horaires d'ouverture.",
+    a: "Nous livrons partout au Maroc. Les frais vous sont confirmés sur WhatsApp au moment de la commande, en même temps que le montant total. Le retrait en boutique, à Oulfa, est gratuit.",
   },
   {
     id: "paiement",
     group: "Paiement",
     q: "Quels moyens de paiement acceptez-vous ?",
-    a: "Paiement à la livraison en espèces, carte bancaire en ligne (CMI — Visa, Mastercard), virement bancaire et paiement en boutique. Le paiement en ligne est sécurisé par 3D Secure ; nous ne stockons aucune donnée bancaire.",
+    a: "Paiement à la livraison en espèces, et paiement sur place lors d'un retrait en boutique. Le règlement par carte bancaire en ligne sera disponible prochainement.",
   },
   {
     id: "retours",

@@ -2,16 +2,26 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { CONTACT, primaryNav } from "@/lib/nav";
 import { useUI } from "@/lib/store";
 import { cx } from "@/lib/utils";
+import { getLocaleFromPathname, localePath, stripLocaleFromPath } from "@/lib/locale";
+import {
+  translateColumnTitle,
+  translateNavLabel,
+  translations,
+} from "@/lib/translation";
 import { IconChevron, IconClose, IconWhatsapp } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function MobileNav() {
+  const pathname = usePathname();
+  const locale = getLocaleFromPathname(pathname);
+  const localPath = stripLocaleFromPath(pathname);
   const open = useUI((s) => s.menuOpen);
   const toggle = useUI((s) => s.toggleMenu);
   const [section, setSection] = useState<string | null>(null);
@@ -27,10 +37,14 @@ export function MobileNav() {
           className="fixed inset-0 z-100 flex flex-col bg-ivory lg:hidden"
         >
           <div className="flex items-center justify-between border-b border-forest/10 px-5 py-4">
-            <Logo compact className="text-[0.7rem] text-forest-deep" />
+            <Logo
+              variant="inline"
+              href={localePath(locale, "/")}
+              className="text-[0.58rem] text-forest-deep"
+            />
             <button
               onClick={() => toggle(false)}
-              aria-label="Fermer le menu"
+              aria-label={translations.header.closeMenu[locale]}
               className="grid size-10 place-items-center text-forest-deep"
             >
               <IconClose />
@@ -55,7 +69,7 @@ export function MobileNav() {
                         className="flex w-full items-center justify-between py-4"
                       >
                         <span className="font-display text-[1.6rem] font-light text-forest-deep">
-                          {item.label}
+                          {translateNavLabel(item.label, locale)}
                         </span>
                         <IconChevron
                           className={cx(
@@ -75,20 +89,22 @@ export function MobileNav() {
                           >
                             <div className="space-y-6 pb-6">
                               <Link
-                                href={item.href}
+                                href={localePath(locale, item.href)}
                                 onClick={() => toggle(false)}
-                                className="inline-block text-2xs uppercase tracking-[0.18em] text-gold-dark link-underline"
+                                className="link-underline inline-block text-2xs uppercase tracking-[0.18em] text-gold-dark"
                               >
-                                Tout voir →
+                                {translations.header.viewAll[locale]} →
                               </Link>
                               {item.columns.map((col) => (
                                 <div key={col.title}>
-                                  <p className="eyebrow">{col.title}</p>
+                                  <p className="eyebrow">
+                                    {translateColumnTitle(col.title, locale)}
+                                  </p>
                                   <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
                                     {col.links.map((l) => (
                                       <li key={l.href}>
                                         <Link
-                                          href={l.href}
+                                          href={localePath(locale, l.href)}
                                           onClick={() => toggle(false)}
                                           className="block py-1 text-sm text-ink-soft"
                                         >
@@ -106,11 +122,11 @@ export function MobileNav() {
                     </>
                   ) : (
                     <Link
-                      href={item.href}
+                      href={localePath(locale, item.href)}
                       onClick={() => toggle(false)}
                       className="block py-4 font-display text-[1.6rem] font-light text-forest-deep"
                     >
-                      {item.label}
+                      {translateNavLabel(item.label, locale)}
                     </Link>
                   )}
                 </motion.li>
@@ -119,26 +135,49 @@ export function MobileNav() {
 
             <div className="mt-10 space-y-3 text-sm">
               <Link
-                href="/compte"
+                href={localePath(locale, "/compte")}
                 onClick={() => toggle(false)}
                 className="block text-ink-soft"
               >
-                Mon compte
+                {translations.header.account[locale]}
               </Link>
               <Link
-                href="/favoris"
+                href={localePath(locale, "/favoris")}
                 onClick={() => toggle(false)}
                 className="block text-ink-soft"
               >
-                Mes favoris
+                {translations.header.favorites[locale]}
               </Link>
-              <Link href="/faq" onClick={() => toggle(false)} className="block text-ink-soft">
-                Aide & FAQ
+              <Link href={localePath(locale, "/faq")} onClick={() => toggle(false)} className="block text-ink-soft">
+                {translations.header.help[locale]} & FAQ
               </Link>
             </div>
           </nav>
 
           <div className="border-t border-forest/10 bg-cream/60 px-5 py-5">
+            <div className="mb-4 flex items-center justify-center gap-3 text-2xs uppercase tracking-[0.14em] text-forest-deep">
+              <Link
+                href={localePath("fr", localPath)}
+                onClick={() => toggle(false)}
+                className={cx(
+                  "transition-colors hover:text-gold-dark",
+                  locale === "fr" ? "text-forest-deep" : "text-forest-deep/60",
+                )}
+              >
+                FR
+              </Link>
+              <span className="text-forest-deep/40">|</span>
+              <Link
+                href={localePath("ar", localPath)}
+                onClick={() => toggle(false)}
+                className={cx(
+                  "transition-colors hover:text-gold-dark",
+                  locale === "ar" ? "text-forest-deep" : "text-forest-deep/60",
+                )}
+              >
+                العربية
+              </Link>
+            </div>
             <a
               href={CONTACT.whatsapp}
               target="_blank"
@@ -146,7 +185,7 @@ export function MobileNav() {
               className="flex h-12 items-center justify-center gap-2.5 bg-forest text-2xs uppercase tracking-[0.18em] text-cream"
             >
               <IconWhatsapp width={17} height={17} />
-              Nous écrire sur WhatsApp
+              {translations.header.whatsappCta[locale]}
             </a>
             <p className="mt-3 text-center text-2xs text-muted">{CONTACT.address}</p>
           </div>

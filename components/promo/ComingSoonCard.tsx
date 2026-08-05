@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Product } from "@/lib/types";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { CONTACT } from "@/lib/nav";
 import { useAlerts, useUI, useWishlist } from "@/lib/store";
 import { cx, daysUntil, formatPrice } from "@/lib/utils";
@@ -11,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { IconCheck, IconClock, IconHeart, IconWhatsapp } from "@/components/ui/Icons";
 
 export function ComingSoonCard({ product: p, eta }: { product: Product; eta: string }) {
+  const locale = getLocaleFromPathname(usePathname());
   const days = daysUntil(eta);
   const subscribed = useAlerts((s) => s.slugs.includes(p.slug));
   const subscribe = useAlerts((s) => s.subscribe);
@@ -29,7 +32,7 @@ export function ComingSoonCard({ product: p, eta }: { product: Product; eta: str
 
   return (
     <article className="flex h-full flex-col border border-forest/12 bg-ivory">
-      <Link href={`/parfum/${p.slug}`} className="group relative block overflow-hidden bg-cream">
+      <Link href={localePath(locale, `/parfum/${p.slug}`)} className="group relative block overflow-hidden bg-cream">
         <Image
           src={p.images.card}
           alt={p.name}
@@ -61,7 +64,7 @@ export function ComingSoonCard({ product: p, eta }: { product: Product; eta: str
           {p.house.replace(/-/g, " ")}
         </p>
         <h3 className="mt-1.5 font-display text-[1.45rem] font-light leading-tight">
-          <Link href={`/parfum/${p.slug}`} className="link-underline">
+          <Link href={localePath(locale, `/parfum/${p.slug}`)} className="link-underline">
             {p.name}
           </Link>
         </h3>

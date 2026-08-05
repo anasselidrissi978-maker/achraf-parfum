@@ -3,39 +3,52 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { getProducts } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { useCart, useCompare, useUI } from "@/lib/store";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { cx, formatPrice, genderLabel } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconClose, IconScale } from "@/components/ui/Icons";
 import { Breadcrumbs, EmptyState } from "@/components/ui/misc";
 import { Rating } from "@/components/ui/primitives";
 
-const ROWS: {
+type Row = {
   label: string;
   render: (p: ReturnType<typeof getProducts>[number]) => React.ReactNode;
   highlight?: "min" | "max";
   value?: (p: ReturnType<typeof getProducts>[number]) => number;
-}[] = [
+};
+
+const ROWS: Row[] = [
   { label: "Maison", render: (p) => p.house.replace(/-/g, " ") },
   { label: "Famille olfactive", render: (p) => p.familyLabel },
   { label: "Genre", render: (p) => genderLabel(p.gender) },
   { label: "Concentration", render: (p) => p.concentrationLabel },
   { label: "Contenance", render: (p) => `${p.size} ml` },
-  {
-    label: "Prix",
-    render: (p) => (
-      <span className={cx("tnum", p.compareAt && "text-wine")}>{formatPrice(p.price)}</span>
-    ),
-    highlight: "min",
-    value: (p) => p.price,
-  },
-  {
-    label: "Prix au ml",
-    render: (p) => <span className="tnum">{formatPrice(Math.round(p.price / p.size))}</span>,
-    highlight: "min",
-    value: (p) => p.price / p.size,
-  },
+  ...(PRICES_PUBLISHED
+    ? ([
+        {
+          label: "Prix",
+          render: (p) => (
+            <span className={cx("tnum", p.compareAt && "text-wine")}>
+              {formatPrice(p.price)}
+            </span>
+          ),
+          highlight: "min",
+          value: (p) => p.price,
+        },
+        {
+          label: "Prix au ml",
+          render: (p) => (
+            <span className="tnum">{formatPrice(Math.round(p.price / p.size))}</span>
+          ),
+          highlight: "min",
+          value: (p) => p.price / p.size,
+        },
+      ] as Row[])
+    : []),
   {
     label: "Note",
     render: (p) => <Rating value={p.rating} count={p.reviewCount} />,
@@ -76,6 +89,7 @@ const ROWS: {
 ];
 
 export default function ComparateurPage() {
+  const locale = getLocaleFromPathname(usePathname());
   const slugs = useCompare((s) => s.slugs);
   const remove = useCompare((s) => s.remove);
   const clear = useCompare((s) => s.clear);
@@ -124,7 +138,7 @@ export default function ComparateurPage() {
             icon={<IconScale width={40} height={40} strokeWidth={0.8} />}
             title="Aucun parfum à comparer"
             body="Ajoutez des parfums depuis la boutique en cliquant sur l'icône balance de chaque fiche."
-            action={<ButtonLink href="/boutique">Parcourir la boutique</ButtonLink>}
+            action={<ButtonLink href={localePath(locale, "/boutique")}>Parcourir la boutique</ButtonLink>}
           />
         ) : (
           <div className="mt-12 overflow-x-auto">
@@ -145,7 +159,7 @@ export default function ComparateurPage() {
                         >
                           <IconClose width={15} height={15} />
                         </button>
-                        <Link href={`/parfum/${p.slug}`} className="group block overflow-hidden bg-cream">
+                        <Link href={localePath(locale, `/parfum/${p.slug}`)} className="group block overflow-hidden bg-cream">
                           <Image
                             src={p.images.card}
                             alt={p.name}
@@ -158,7 +172,7 @@ export default function ComparateurPage() {
                           {p.house.replace(/-/g, " ")}
                         </p>
                         <Link
-                          href={`/parfum/${p.slug}`}
+                          href={localePath(locale, `/parfum/${p.slug}`)}
                           className="mt-1 block font-display text-[1.35rem] font-light leading-tight text-forest-deep link-underline"
                         >
                           {p.name}

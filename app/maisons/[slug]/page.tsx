@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getHouse, houses, productsByHouse } from "@/lib/catalog";
 import { HOUSE_COVER, HOUSE_COVER_ALT } from "@/lib/covers";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
 import { HouseHero } from "@/components/house/HouseHero";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { ProductGrid } from "@/components/product/ProductCard";
@@ -41,6 +43,7 @@ export default async function HousePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const locale = await pageLocale();
   const house = getHouse(slug);
   if (!house) notFound();
 
@@ -211,7 +214,7 @@ export default async function HousePage({
             {others.map((h) => (
               <li key={h.slug}>
                 <Link
-                  href={`/maisons/${h.slug}`}
+                  href={localePath(locale, `/maisons/${h.slug}`)}
                   className="group relative flex h-full flex-col justify-end overflow-hidden bg-ivory p-7"
                   style={{ minHeight: "15rem" }}
                 >
@@ -238,7 +241,7 @@ export default async function HousePage({
 
           <div className="mt-12 flex justify-center">
             <ButtonLink
-              href="/maisons"
+              href={localePath(locale, "/maisons")}
               variant="outline"
               icon={<IconArrowRight width={15} height={15} />}
             >

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { articles, journalCategories } from "@/lib/data/journal";
+import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { pageLocale } from "@/lib/server-locale";
 import { formatDate } from "@/lib/utils";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/misc";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
@@ -14,7 +16,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/journal" },
 };
 
-export default function JournalPage() {
+export default async function JournalPage() {
+  const locale = await pageLocale();
   const [lead, ...rest] = articles;
 
   const schema = {
@@ -74,7 +77,7 @@ export default function JournalPage() {
         <div className="shell">
           <Reveal>
             <Link
-              href={`/journal/${lead.slug}`}
+              href={localePath(locale, `/journal/${lead.slug}`)}
               className="group grid overflow-hidden border border-forest/12 lg:grid-cols-2"
             >
               <div className="relative min-h-[20rem] overflow-hidden bg-cream lg:min-h-[28rem]">
@@ -115,7 +118,7 @@ export default function JournalPage() {
             {rest.map((a) => (
               <StaggerItem key={a.slug}>
                 <article className="group">
-                  <Link href={`/journal/${a.slug}`} className="block overflow-hidden bg-cream">
+                  <Link href={localePath(locale, `/journal/${a.slug}`)} className="block overflow-hidden bg-cream">
                     <Image
                       src={a.cover}
                       alt=""
@@ -132,7 +135,7 @@ export default function JournalPage() {
                       <span className="text-faint">{a.readTime} min</span>
                     </div>
                     <h2 className="mt-2.5 font-display text-[1.5rem] font-light leading-snug">
-                      <Link href={`/journal/${a.slug}`} className="link-underline">
+                      <Link href={localePath(locale, `/journal/${a.slug}`)} className="link-underline">
                         {a.title}
                       </Link>
                     </h2>

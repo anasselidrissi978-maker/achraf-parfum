@@ -3,14 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import type { Product } from "@/lib/types";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { discountPct } from "@/lib/catalog";
 import { CONTACT, SITE } from "@/lib/nav";
 import { useAlerts, useCart, useCompare, useRecent, useUI, useWishlist } from "@/lib/store";
+import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { cx, formatPrice, genderLabel } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Quantity } from "@/components/ui/Field";
+import { ScentNotes } from "@/components/product/ScentNotes";
 import {
   IconBag,
   IconCheck,
@@ -26,6 +30,7 @@ import { Price, Rating } from "@/components/ui/primitives";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function BuyBox({ product: p }: { product: Product }) {
+  const locale = getLocaleFromPathname(usePathname());
   const [qty, setQty] = useState(1);
   const add = useCart((s) => s.add);
   const openCart = useUI((s) => s.openCart);
@@ -62,7 +67,7 @@ export function BuyBox({ product: p }: { product: Product }) {
     <div>
       {/* Maison */}
       <Link
-        href={`/maisons/${p.house}`}
+        href={localePath(locale, `/maisons/${p.house}`)}
         className="text-2xs uppercase tracking-[0.22em] text-gold-dark link-underline"
       >
         {p.house.replace(/-/g, " ")}
@@ -99,7 +104,7 @@ export function BuyBox({ product: p }: { product: Product }) {
               <>
                 {" — "}
                 <Link
-                  href={`/inspirations/${p.inspiredSlug}`}
+                  href={localePath(locale, `/inspirations/${p.inspiredSlug}`)}
                   className="text-forest link-underline"
                 >
                   voir toutes nos interprétations
@@ -115,6 +120,9 @@ export function BuyBox({ product: p }: { product: Product }) {
         </div>
       )}
 
+      {/* Notes olfactives — entre la référence olfactive et le prix */}
+      <ScentNotes product={p} />
+
       {/* Prix */}
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <Price value={p.price} compareAt={p.compareAt} size="lg" />
@@ -124,8 +132,14 @@ export function BuyBox({ product: p }: { product: Product }) {
           </span>
         )}
       </div>
-      <p className="mt-1.5 tnum text-2xs text-faint">
-        Soit {formatPrice(Math.round(p.price / p.size))} le millilitre · TTC
+      <p className="mt-1.5 text-2xs text-faint">
+        {PRICES_PUBLISHED ? (
+          <span className="tnum">
+            Soit {formatPrice(Math.round(p.price / p.size))} le millilitre · TTC
+          </span>
+        ) : (
+          <>Tarif communiqué sur WhatsApp · {p.size} ml</>
+        )}
       </p>
 
       {/* Stock */}
@@ -230,8 +244,7 @@ export function BuyBox({ product: p }: { product: Product }) {
         <li className="flex items-start gap-3">
           <IconTruck width={17} height={17} className="mt-0.5 shrink-0 text-gold-dark" />
           <span className="text-muted">
-            Livraison partout au Maroc — offerte dès {formatPrice(SITE.freeShippingFrom)},
-            sinon {formatPrice(SITE.shippingFlat)}.
+            Livraison partout au Maroc, ou retrait en magasin — Casablanca, Oulfa.
           </span>
         </li>
         <li className="flex items-start gap-3">

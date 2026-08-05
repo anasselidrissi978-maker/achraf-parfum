@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { houses, productsByHouse } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { cx } from "@/lib/utils";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
@@ -21,6 +23,7 @@ const COVER: Record<string, string> = {
 };
 
 export function Houses() {
+  const locale = getLocaleFromPathname(usePathname());
   const [active, setActive] = useState(0);
   const house = houses[active];
   const count = productsByHouse(house.slug).length;
@@ -124,7 +127,7 @@ export function Houses() {
               </p>
 
               <Link
-                href={`/maisons/${house.slug}`}
+                href={localePath(locale, `/maisons/${house.slug}`)}
                 className="group mt-9 inline-flex items-center gap-3 border border-gold/45 px-7 py-3.5 text-2xs uppercase tracking-[0.2em] text-gold-light transition-colors duration-500 hover:bg-gold hover:text-forest-deep"
               >
                 Entrer dans l&apos;univers {house.name}

@@ -3,9 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { crossSell } from "@/lib/catalog";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { CONTACT, SITE } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
+import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice } from "@/lib/utils";
 import { useCartTotals } from "@/components/layout/CartDrawer";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -21,6 +24,7 @@ import {
 import { Breadcrumbs, EmptyState } from "@/components/ui/misc";
 
 export default function PanierPage() {
+  const locale = getLocaleFromPathname(usePathname());
   const t = useCartTotals();
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
@@ -62,8 +66,8 @@ export default function PanierPage() {
             body="Le plus dur, c'est de choisir. Nos meilleures ventes sont un bon point de départ — ou laissez le quiz décider pour vous."
             action={
               <div className="flex flex-wrap justify-center gap-3">
-                <ButtonLink href="/boutique">Découvrir la boutique</ButtonLink>
-                <ButtonLink href="/quiz" variant="outline">
+                <ButtonLink href={localePath(locale, "/boutique")}>Découvrir la boutique</ButtonLink>
+                <ButtonLink href={localePath(locale, "/quiz")} variant="outline">
                   Faire le quiz
                 </ButtonLink>
               </div>
@@ -73,10 +77,16 @@ export default function PanierPage() {
           <div className="mt-10 grid gap-14 lg:grid-cols-[1.7fr_1fr] lg:gap-20">
             {/* Lignes */}
             <div>
-              {/* Livraison offerte */}
+              {/* Livraison offerte — le seuil reste une affirmation de prix,
+                  masqué tant que les tarifs ne sont pas publiés. */}
               <div className="border border-forest/12 bg-forest-tint/45 px-5 py-4">
                 <p className="text-sm text-forest">
-                  {t.missingForFree > 0 ? (
+                  {!PRICES_PUBLISHED ? (
+                    <>
+                      Nous vous confirmons le montant total et les frais de livraison sur
+                      WhatsApp.
+                    </>
+                  ) : t.missingForFree > 0 ? (
                     <>
                       Plus que{" "}
                       <strong className="tnum font-medium">
@@ -88,7 +98,7 @@ export default function PanierPage() {
                     <>✦ Livraison offerte — vous y êtes.</>
                   )}
                 </p>
-                <div className="mt-3 h-px w-full bg-forest/15">
+                <div className={cx("mt-3 h-px w-full bg-forest/15", !PRICES_PUBLISHED && "hidden")}>
                   <div
                     className="h-px bg-gold transition-[width] duration-1000 ease-[var(--ease-expo)]"
                     style={{ width: `${progress}%` }}
@@ -100,7 +110,7 @@ export default function PanierPage() {
                 {t.items.map(({ line, product: p }) => (
                   <li key={p.slug} className="flex gap-5 py-6 sm:gap-7">
                     <Link
-                      href={`/parfum/${p.slug}`}
+                      href={localePath(locale, `/parfum/${p.slug}`)}
                       className="shrink-0 overflow-hidden bg-cream"
                     >
                       <Image
@@ -119,7 +129,7 @@ export default function PanierPage() {
                             {p.house.replace(/-/g, " ")}
                           </p>
                           <h2 className="mt-1 font-display text-[1.45rem] font-light leading-tight">
-                            <Link href={`/parfum/${p.slug}`} className="link-underline">
+                            <Link href={localePath(locale, `/parfum/${p.slug}`)} className="link-underline">
                               {p.name}
                             </Link>
                           </h2>
@@ -149,22 +159,24 @@ export default function PanierPage() {
                           value={line.qty}
                           onChange={(n) => setQty(p.slug, n)}
                         />
-                        <div className="text-right">
-                          <p
-                            className={cx(
-                              "tnum text-lg",
-                              p.compareAt && "text-wine",
-                            )}
-                          >
-                            {formatPrice(p.price * line.qty)}
-                          </p>
-                          {p.compareAt && (
-                            <p className="tnum text-2xs text-success">
-                              économie{" "}
-                              {formatPrice((p.compareAt - p.price) * line.qty)}
+                        {PRICES_PUBLISHED && (
+                          <div className="text-right">
+                            <p
+                              className={cx(
+                                "tnum text-lg",
+                                p.compareAt && "text-wine",
+                              )}
+                            >
+                              {formatPrice(p.price * line.qty)}
                             </p>
-                          )}
-                        </div>
+                            {p.compareAt && (
+                              <p className="tnum text-2xs text-success">
+                                économie{" "}
+                                {formatPrice((p.compareAt - p.price) * line.qty)}
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </li>
@@ -173,7 +185,7 @@ export default function PanierPage() {
 
               <div className="mt-8">
                 <Link
-                  href="/boutique"
+                  href={localePath(locale, "/boutique")}
                   className="inline-flex items-center gap-2 text-2xs uppercase tracking-[0.18em] text-forest link-underline"
                 >
                   ← Continuer mes achats
@@ -200,13 +212,15 @@ export default function PanierPage() {
                         />
                         <div className="min-w-0 flex-1">
                           <Link
-                            href={`/parfum/${p.slug}`}
+                            href={localePath(locale, `/parfum/${p.slug}`)}
                             className="block truncate font-display text-[1.15rem] font-light link-underline"
                           >
                             {p.name}
                           </Link>
                           <p className="truncate text-2xs text-muted">{p.familyLabel}</p>
-                          <p className="tnum mt-1 text-sm">{formatPrice(p.price)}</p>
+                          {PRICES_PUBLISHED && (
+                            <p className="tnum mt-1 text-sm">{formatPrice(p.price)}</p>
+                          )}
                         </div>
                         <button
                           onClick={() => {
@@ -286,42 +300,54 @@ export default function PanierPage() {
                   )}
                 </div>
 
-                <dl className="mt-7 space-y-2.5 border-t border-forest/10 pt-6 text-sm">
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Sous-total ({t.count} articles)</dt>
-                    <dd className="tnum">{formatPrice(t.subtotal)}</dd>
-                  </div>
-                  {t.saved > 0 && (
-                    <div className="flex justify-between text-success">
-                      <dt>Remises produits</dt>
-                      <dd className="tnum">−{formatPrice(t.saved)}</dd>
+                {PRICES_PUBLISHED ? (
+                  <dl className="mt-7 space-y-2.5 border-t border-forest/10 pt-6 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted">Sous-total ({t.count} articles)</dt>
+                      <dd className="tnum">{formatPrice(t.subtotal)}</dd>
                     </div>
-                  )}
-                  {t.couponValue > 0 && (
-                    <div className="flex justify-between text-success">
-                      <dt>Code promo (−{t.pct} %)</dt>
-                      <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+                    {t.saved > 0 && (
+                      <div className="flex justify-between text-success">
+                        <dt>Remises produits</dt>
+                        <dd className="tnum">−{formatPrice(t.saved)}</dd>
+                      </div>
+                    )}
+                    {t.couponValue > 0 && (
+                      <div className="flex justify-between text-success">
+                        <dt>Code promo (−{t.pct} %)</dt>
+                        <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <dt className="text-muted">Livraison</dt>
+                      <dd className="tnum">
+                        {t.shipping === 0 ? (
+                          <span className="text-success">Offerte</span>
+                        ) : (
+                          formatPrice(t.shipping)
+                        )}
+                      </dd>
                     </div>
-                  )}
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Livraison</dt>
-                    <dd className="tnum">
-                      {t.shipping === 0 ? (
-                        <span className="text-success">Offerte</span>
-                      ) : (
-                        formatPrice(t.shipping)
-                      )}
-                    </dd>
+                    <div className="flex items-baseline justify-between border-t border-forest/10 pt-4">
+                      <dt className="font-display text-[1.4rem] font-light">Total</dt>
+                      <dd className="tnum font-display text-[1.6rem]">
+                        {formatPrice(t.total)}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <div className="mt-7 border-t border-forest/10 pt-6">
+                    <p className="text-sm text-muted">
+                      {t.count} article{t.count > 1 ? "s" : ""} sélectionné
+                      {t.count > 1 ? "s" : ""}
+                    </p>
+                    <p className="mt-2 font-display text-[1.5rem] font-light italic leading-snug text-gold-dark">
+                      {totalPendingLabel.fr}
+                    </p>
                   </div>
-                  <div className="flex items-baseline justify-between border-t border-forest/10 pt-4">
-                    <dt className="font-display text-[1.4rem] font-light">Total</dt>
-                    <dd className="tnum font-display text-[1.6rem]">
-                      {formatPrice(t.total)}
-                    </dd>
-                  </div>
-                </dl>
+                )}
 
-                <ButtonLink href="/commande" block size="lg" className="mt-7">
+                <ButtonLink href={localePath(locale, "/commande")} block size="lg" className="mt-7">
                   Passer commande
                 </ButtonLink>
 

@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { collectionProducts, collections } from "@/lib/catalog";
 import { COLLECTION_COVER } from "@/lib/covers";
+import { localePath } from "@/lib/locale";
+import { pageLocale } from "@/lib/server-locale";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/misc";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 
@@ -13,7 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/collections" },
 };
 
-export default function CollectionsPage() {
+export default async function CollectionsPage() {
+  const locale = await pageLocale();
   return (
     <>
       <div className="shell pt-8">
@@ -43,7 +46,7 @@ export default function CollectionsPage() {
               return (
                 <StaggerItem key={c.slug}>
                   <Link
-                    href={`/collections/${c.slug}`}
+                    href={localePath(locale, `/collections/${c.slug}`)}
                     className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden bg-ivory p-7"
                   >
                     <Image

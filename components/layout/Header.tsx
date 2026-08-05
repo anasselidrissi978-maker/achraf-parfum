@@ -9,26 +9,44 @@ import { primaryNav, CONTACT } from "@/lib/nav";
 import { useCart, useUI, useWishlist } from "@/lib/store";
 import { cx } from "@/lib/utils";
 import {
+  getLocaleFromPathname,
+  localePath,
+  stripLocaleFromPath,
+  type Locale,
+} from "@/lib/locale";
+import {
+  translateColumnTitle,
+  translateNavLabel,
+  translations,
+} from "@/lib/translation";
+import {
   IconBag,
   IconHeart,
   IconMenu,
+  IconPhone,
   IconSearch,
+  IconShield,
+  IconTruck,
   IconUser,
+  IconWhatsapp,
 } from "@/components/ui/Icons";
-import { Logo } from "@/components/ui/Logo";
-import { Marquee } from "@/components/ui/misc";
+import { LogoCartouche } from "@/components/ui/Logo";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-const announcements = [
-  "Livraison offerte dès 500 MAD",
-  "Paiement à la livraison partout au Maroc",
-  "Retrait en boutique · Casablanca Gauthier",
-  "Échantillon offert avec chaque commande",
-];
+/** Nombre de colonnes du méga-menu — classes écrites en toutes lettres pour Tailwind. */
+const COLS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+};
 
 export function Header() {
   const pathname = usePathname();
+  const locale = getLocaleFromPathname(pathname);
+  const localPath = stripLocaleFromPath(pathname);
+
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -45,139 +63,181 @@ export function Header() {
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 24);
-    setHidden(y > 320 && y > prev && !openMenu);
+    setScrolled(y > 40);
+    setHidden(y > 380 && y > prev && !openMenu);
   });
 
   useEffect(() => setOpenMenu(null), [pathname]);
 
   return (
     <>
-      {/* Bandeau d'annonces */}
+      {/* ---------------------------------------------------------------
+          1 · Barre de service
+      --------------------------------------------------------------- */}
       <div className="relative z-50 bg-forest-deep text-cream/85">
-        <div className="flex h-9 items-center justify-between gap-6 px-4 sm:px-8">
-          <Marquee items={announcements} className="min-w-0 flex-1 sm:max-w-md" />
-          <div className="hidden shrink-0 items-center gap-6 text-2xs tracking-[0.14em] lg:flex">
-            <a href={CONTACT.phoneHref} className="transition-colors hover:text-gold-light">
-              {CONTACT.phone}
+        <div className="shell-wide flex h-10 items-center justify-between gap-6">
+          <ul className="flex min-w-0 items-center gap-6 text-2xs tracking-[0.14em]">
+            <li className="flex shrink-0 items-center gap-2">
+              <IconTruck width={15} height={15} className="text-gold-light" />
+              <span className="truncate">{translations.topbar.delivery[locale]}</span>
+            </li>
+            <li className="hidden shrink-0 items-center gap-2 md:flex">
+              <IconShield width={14} height={14} className="text-gold-light" />
+              <span>{translations.topbar.cod[locale]}</span>
+            </li>
+          </ul>
+
+          <div className="flex shrink-0 items-center gap-5 text-2xs tracking-[0.14em]">
+            <a
+              href={CONTACT.phoneHref}
+              className="hidden items-center gap-2 transition-colors hover:text-gold-light sm:flex"
+            >
+              <IconPhone width={14} height={14} className="text-gold-light" />
+              <span className="tnum" dir="ltr">
+                {CONTACT.phone}
+              </span>
             </a>
-            <span className="h-3 w-px bg-cream/20" />
-            <Link href="/faq" className="transition-colors hover:text-gold-light">
-              Aide
-            </Link>
-            <Link href="/compte" className="transition-colors hover:text-gold-light">
-              Mon compte
-            </Link>
+            <a
+              href={CONTACT.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 transition-colors hover:text-gold-light"
+            >
+              <IconWhatsapp width={15} height={15} className="text-gold-light" />
+              <span className="max-sm:sr-only">{translations.header.whatsapp[locale]}</span>
+            </a>
           </div>
         </div>
       </div>
 
+      {/* ---------------------------------------------------------------
+          2 · Cartouche — la pièce maîtresse de l'en-tête.
+
+          Les blocs latéraux sont en position absolue : le cartouche est
+          centré sur la page, pas sur l'espace qui reste entre eux.
+      --------------------------------------------------------------- */}
+      <div className="relative z-40 bg-forest-deep">
+        <div className="shell-wide relative flex items-center justify-center py-6 sm:py-8 lg:py-10">
+          {/* Gauche : burger (mobile) · sélecteur de langue (bureau) */}
+          <div className="absolute start-[var(--spacing-gutter)] top-1/2 flex -translate-y-1/2 items-center">
+            <button
+              onClick={() => toggleMenu(true)}
+              aria-label={translations.header.openMenu[locale]}
+              className="-ms-2 grid size-11 place-items-center text-cream lg:hidden"
+            >
+              <IconMenu />
+            </button>
+            <div className="hidden lg:block">
+              <LocaleSwitch locale={locale} path={localPath} />
+            </div>
+          </div>
+
+          {/* Centre : le cartouche */}
+          <Link
+            href={localePath(locale, "/")}
+            aria-label="Achraf Parfum — accueil"
+            className="block w-[min(88vw,22rem)] sm:w-[min(76vw,34rem)] lg:w-[min(72vw,61.25rem)]"
+          >
+            <LogoCartouche variant="full" className="max-lg:hidden" />
+            <LogoCartouche variant="compact" className="lg:hidden" />
+          </Link>
+
+          {/* Droite : actions */}
+          <div className="absolute end-[var(--spacing-gutter)] top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+            <button
+              onClick={openSearch}
+              aria-label={translations.header.search[locale]}
+              className="grid size-11 place-items-center text-cream transition-colors hover:text-gold-light"
+            >
+              <IconSearch />
+            </button>
+            <Link
+              href={localePath(locale, "/favoris")}
+              aria-label={translations.header.favorites[locale]}
+              className="relative grid size-11 place-items-center text-cream transition-colors hover:text-gold-light max-sm:hidden"
+            >
+              <IconHeart />
+              {mounted && wishCount > 0 && <Dot n={wishCount} />}
+            </Link>
+            <Link
+              href={localePath(locale, "/compte")}
+              aria-label={translations.header.account[locale]}
+              className="grid size-11 place-items-center text-cream transition-colors hover:text-gold-light max-sm:hidden"
+            >
+              <IconUser />
+            </Link>
+            <button
+              onClick={openCart}
+              aria-label={
+                mounted && cartCount
+                  ? `${translations.header.cart[locale]} — ${cartCount}`
+                  : translations.header.cart[locale]
+              }
+              className="-me-2 relative grid size-11 place-items-center text-cream transition-colors hover:text-gold-light"
+            >
+              <IconBag />
+              {mounted && cartCount > 0 && <Dot n={cartCount} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------------------------------------------------------------
+          3 · Navigation — collée en haut au défilement
+      --------------------------------------------------------------- */}
       <motion.header
         onMouseLeave={() => setOpenMenu(null)}
         animate={{ y: hidden ? "-101%" : 0 }}
         transition={{ duration: 0.55, ease: EASE }}
         className={cx(
-          "sticky top-0 z-60 border-b transition-[background-color,border-color,box-shadow] duration-500",
+          "sticky top-0 z-60 border-y border-cream/12 transition-[background-color,box-shadow] duration-500",
           scrolled || openMenu
-            ? "border-forest/10 bg-ivory/92 shadow-whisper backdrop-blur-xl"
-            : "border-transparent bg-ivory",
+            ? "bg-forest-deep/95 shadow-deep backdrop-blur-xl"
+            : "bg-forest-deep",
         )}
       >
         <div className="shell-wide">
-          <div
-            className={cx(
-              "grid grid-cols-[auto_1fr_auto] items-center gap-4 transition-[height] duration-500",
-              scrolled ? "h-[4.5rem]" : "h-[5.5rem] lg:h-[6.5rem]",
-            )}
+          <nav
+            className="hidden h-14 items-center justify-center lg:flex"
+            aria-label="Navigation principale"
           >
-            {/* Gauche : menu mobile / navigation */}
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => toggleMenu(true)}
-                aria-label="Ouvrir le menu"
-                className="grid size-10 place-items-center text-forest-deep lg:hidden"
-              >
-                <IconMenu />
-              </button>
+            <ul className="flex items-center gap-9">
+              {primaryNav.map((item) => {
+                const localizedHref = localePath(locale, item.href);
+                const active =
+                  pathname === localizedHref || pathname.startsWith(localizedHref + "/");
+                return (
+                  <li
+                    key={item.label}
+                    onMouseEnter={() => setOpenMenu(item.columns ? item.label : null)}
+                  >
+                    <Link
+                      href={localizedHref}
+                      className={cx(
+                        "relative block py-3 text-2xs font-medium uppercase tracking-[0.18em] transition-colors duration-400",
+                        active || openMenu === item.label
+                          ? "text-gold-light"
+                          : "text-cream/75 hover:text-gold-light",
+                      )}
+                    >
+                      {translateNavLabel(item.label, locale)}
+                      <span
+                        className={cx(
+                          "absolute inset-x-0 bottom-1 h-px origin-left bg-gold transition-transform duration-500 ease-[var(--ease-expo)]",
+                          active || openMenu === item.label ? "scale-x-100" : "scale-x-0",
+                        )}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
-              <nav className="hidden lg:block" aria-label="Navigation principale">
-                <ul className="flex items-center gap-7">
-                  {primaryNav.map((item) => {
-                    const active =
-                      pathname === item.href || pathname.startsWith(item.href + "/");
-                    return (
-                      <li
-                        key={item.label}
-                        onMouseEnter={() => setOpenMenu(item.columns ? item.label : null)}
-                      >
-                        <Link
-                          href={item.href}
-                          className={cx(
-                            "relative block py-3 text-2xs font-medium uppercase tracking-[0.18em] transition-colors duration-400",
-                            active || openMenu === item.label
-                              ? "text-forest"
-                              : "text-ink-soft hover:text-forest",
-                          )}
-                        >
-                          {item.label}
-                          <span
-                            className={cx(
-                              "absolute inset-x-0 bottom-1 h-px origin-left bg-gold transition-transform duration-500 ease-[var(--ease-expo)]",
-                              active || openMenu === item.label ? "scale-x-100" : "scale-x-0",
-                            )}
-                          />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            </div>
-
-            {/* Centre : logotype */}
-            <div className="flex justify-center">
-              <Logo
-                compact={scrolled}
-                className={cx(
-                  "text-forest-deep transition-all duration-500",
-                  scrolled ? "text-[0.72rem]" : "text-[0.82rem]",
-                )}
-              />
-            </div>
-
-            {/* Droite : actions */}
-            <div className="flex items-center justify-end gap-0.5">
-              <button
-                onClick={openSearch}
-                aria-label="Rechercher"
-                className="grid size-10 place-items-center text-forest-deep transition-colors hover:text-gold-dark"
-              >
-                <IconSearch />
-              </button>
-              <Link
-                href="/favoris"
-                aria-label="Mes favoris"
-                className="relative grid size-10 place-items-center text-forest-deep transition-colors hover:text-gold-dark max-sm:hidden"
-              >
-                <IconHeart />
-                {mounted && wishCount > 0 && <Dot n={wishCount} />}
-              </Link>
-              <Link
-                href="/compte"
-                aria-label="Mon compte"
-                className="grid size-10 place-items-center text-forest-deep transition-colors hover:text-gold-dark max-sm:hidden"
-              >
-                <IconUser />
-              </Link>
-              <button
-                onClick={openCart}
-                aria-label={`Panier${mounted && cartCount ? ` — ${cartCount} article(s)` : ""}`}
-                className="relative grid size-10 place-items-center text-forest-deep transition-colors hover:text-gold-dark"
-              >
-                <IconBag />
-                {mounted && cartCount > 0 && <Dot n={cartCount} />}
-              </button>
-            </div>
+          {/* Mobile : rappel des services, la navigation passe par le tiroir. */}
+          <div className="flex h-11 items-center justify-center gap-2 text-2xs tracking-[0.16em] text-cream/60 lg:hidden">
+            <IconTruck width={14} height={14} className="text-gold-light" />
+            <span>{translations.topbar.cod[locale]}</span>
           </div>
         </div>
 
@@ -187,6 +247,7 @@ export function Header() {
             <MegaMenu
               key={openMenu}
               label={openMenu}
+              locale={locale}
               onClose={() => setOpenMenu(null)}
             />
           )}
@@ -196,17 +257,58 @@ export function Header() {
   );
 }
 
+/* ------------------------------------------------------------------ */
+
+function LocaleSwitch({ locale, path }: { locale: Locale; path: string }) {
+  return (
+    <div className="flex items-center gap-2.5 text-2xs uppercase tracking-[0.14em]" dir="ltr">
+      <Link
+        href={localePath("fr", path)}
+        hrefLang="fr"
+        className={cx(
+          "transition-colors hover:text-gold-light",
+          locale === "fr" ? "text-cream" : "text-cream/55",
+        )}
+      >
+        FR
+      </Link>
+      <span className="text-cream/35">|</span>
+      <Link
+        href={localePath("ar", path)}
+        hrefLang="ar"
+        lang="ar"
+        className={cx(
+          "transition-colors hover:text-gold-light",
+          locale === "ar" ? "text-cream" : "text-cream/55",
+        )}
+      >
+        العربية
+      </Link>
+    </div>
+  );
+}
+
 function Dot({ n }: { n: number }) {
   return (
-    <span className="tnum absolute right-1 top-1.5 grid min-w-[1.05rem] place-items-center rounded-pill bg-forest px-1 text-[0.6rem] font-medium leading-[1.05rem] text-cream">
+    <span className="tnum absolute end-1 top-1.5 grid min-w-[1.05rem] place-items-center rounded-pill bg-forest px-1 text-[0.6rem] font-medium leading-[1.05rem] text-cream">
       {n > 9 ? "9+" : n}
     </span>
   );
 }
 
-function MegaMenu({ label, onClose }: { label: string; onClose: () => void }) {
+function MegaMenu({
+  label,
+  onClose,
+  locale,
+}: {
+  label: string;
+  onClose: () => void;
+  locale: Locale;
+}) {
   const item = primaryNav.find((i) => i.label === label);
   if (!item?.columns) return null;
+
+  const single = item.columns.length === 1;
 
   return (
     <motion.div
@@ -214,46 +316,39 @@ function MegaMenu({ label, onClose }: { label: string; onClose: () => void }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.4, ease: EASE }}
-      className="absolute inset-x-0 top-full hidden border-y border-forest/10 bg-ivory/97 backdrop-blur-xl lg:block"
+      className="absolute inset-x-0 top-full hidden border-b border-forest/10 bg-ivory/97 backdrop-blur-xl lg:block"
     >
       <div className="shell grid grid-cols-[1fr_auto] gap-16 py-12">
-        <div
-          className={cx(
-            "grid gap-12",
-            item.columns.length === 1 ? "grid-cols-2" : `grid-cols-${item.columns.length}`,
-          )}
-        >
+        <div className={cx("grid gap-12", single ? "grid-cols-2" : COLS[item.columns.length])}>
           {item.columns.map((col) => (
-            <div key={col.title} className={item.columns!.length === 1 ? "col-span-2" : ""}>
-              <p className="eyebrow">{col.title}</p>
+            <div key={col.title} className={single ? "col-span-2" : ""}>
+              <p className="eyebrow">{translateColumnTitle(col.title, locale)}</p>
               <ul
                 className={cx(
                   "mt-5 space-y-2.5",
-                  item.columns!.length === 1 && "grid grid-cols-2 gap-x-10 space-y-0 gap-y-2.5",
+                  single && "grid grid-cols-2 gap-x-10 gap-y-2.5 space-y-0",
                 )}
               >
                 {col.links.map((l) => (
                   <li key={l.href}>
                     <Link
-                      href={l.href}
+                      href={localePath(locale, l.href)}
                       onClick={onClose}
                       className="group flex items-baseline justify-between gap-4 py-0.5"
                     >
                       <span className="font-display text-[1.15rem] font-light text-forest-deep transition-colors duration-400 group-hover:text-gold-dark">
                         {l.label}
                       </span>
-                      {l.hint && (
-                        <span className="text-2xs text-faint">{l.hint}</span>
-                      )}
+                      {l.hint && <span className="text-2xs text-faint">{l.hint}</span>}
                     </Link>
                   </li>
                 ))}
               </ul>
               {col.viewAll && (
                 <Link
-                  href={col.viewAll.href}
+                  href={localePath(locale, col.viewAll.href)}
                   onClick={onClose}
-                  className="mt-6 inline-block text-2xs uppercase tracking-[0.18em] text-gold-dark link-underline"
+                  className="link-underline mt-6 inline-block text-2xs uppercase tracking-[0.18em] text-gold-dark"
                 >
                   {col.viewAll.label} →
                 </Link>
@@ -264,7 +359,7 @@ function MegaMenu({ label, onClose }: { label: string; onClose: () => void }) {
 
         {item.feature && (
           <Link
-            href={item.feature.href}
+            href={localePath(locale, item.feature.href)}
             onClick={onClose}
             className="group relative w-[22rem] overflow-hidden bg-forest-deep"
           >
