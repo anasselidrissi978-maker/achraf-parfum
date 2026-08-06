@@ -15,7 +15,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Quantity } from "@/components/ui/Field";
 import { IconHeart } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Overlay";
-import { Badge, Meter, Price, Rating } from "@/components/ui/primitives";
+import { Badge, Meter, Price } from "@/components/ui/primitives";
 
 export function QuickView() {
   const locale = getLocaleFromPathname(usePathname());
@@ -63,8 +63,6 @@ export function QuickView() {
                 {term("concentration", p.concentrationLabel, locale)} · {p.size} ml
               </p>
             </div>
-
-            <Rating value={p.rating} count={p.reviewCount} />
 
             <Price value={p.price} compareAt={p.compareAt} size="lg" />
 

@@ -5,7 +5,6 @@ import { CONTACT, SITE } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
 import { faqCopy } from "@/lib/translation";
 import { Accordion } from "@/components/ui/Accordion";
-import { ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight, IconWhatsapp } from "@/components/ui/Icons";
 import { Breadcrumbs } from "@/components/ui/misc";
 import { Reveal } from "@/components/ui/Reveal";

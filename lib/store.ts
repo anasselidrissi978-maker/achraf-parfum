@@ -20,11 +20,8 @@ interface CartState {
   count: () => number;
 }
 
-export const COUPONS: Record<string, { pct: number; label: string }> = {
-  BIENVENUE10: { pct: 10, label: "Première commande" },
-  ACHRAF15: { pct: 15, label: "Offre du moment" },
-  RAMADAN20: { pct: 20, label: "Offre exclusive" },
-};
+/** Aucun code n'est activé tant que le client n'a pas confirmé une offre. */
+export const COUPONS: Record<string, { pct: number; label: string }> = {};
 
 export const useCart = create<CartState>()(
   persist(

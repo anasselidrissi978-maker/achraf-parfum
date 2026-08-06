@@ -96,8 +96,6 @@ export function LogoCartouche({
   tagline?: string;
 }) {
   const g = CARTOUCHE[variant];
-  const half = (g.rule.to - g.rule.from) / 2;
-
   return (
     <svg
       viewBox={g.viewBox}

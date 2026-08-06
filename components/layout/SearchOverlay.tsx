@@ -16,12 +16,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Suggestions de recherche — noms propres, identiques dans les deux langues. */
 const SUGGESTIONS = [
-  "Baccarat Rouge 540",
-  "Oud",
-  "Sauvage",
-  "Vanille gourmande",
-  "Parfum femme été",
-  "Creed Aventus",
+  "RiiFFS", "Nusuk", "Riviera de Milán", "Gulf Orchid", "Maison Asrar",
 ];
 
 /* Index de recherche pré-calculé — nom, maison, famille, notes, inspiration. */
@@ -60,8 +55,6 @@ function search(q: string) {
         if (e.insp.includes(t)) score += 6;
         score += 1;
       }
-      score += e.p.rating - 4;
-      if (e.p.isBestSeller) score += 1.5;
       return { p: e.p, score };
     })
     .filter(Boolean)
@@ -120,15 +113,14 @@ export function SearchOverlay() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, close, results, cursor, router]);
+  }, [open, close, results, cursor, router, locale]);
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
+    const scrollY = window.scrollY; const body = document.body; const html = document.documentElement;
+    const previous = { position: body.style.position, top: body.style.top, width: body.style.width, overflow: body.style.overflow, htmlOverflow: html.style.overflow };
+    body.style.position = "fixed"; body.style.top = `-${scrollY}px`; body.style.width = "100%"; body.style.overflow = "hidden"; html.style.overflow = "hidden";
+    return () => { body.style.position = previous.position; body.style.top = previous.top; body.style.width = previous.width; body.style.overflow = previous.overflow; html.style.overflow = previous.htmlOverflow; window.scrollTo(0, scrollY); };
   }, [open]);
 
   return (
@@ -141,7 +133,7 @@ export function SearchOverlay() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
             onClick={close}
-            className="fixed inset-0 z-100 bg-forest-deep/40 backdrop-blur-[3px]"
+            className="fixed inset-0 z-[190] bg-forest-deep/55 backdrop-blur-[3px]"
           />
           <motion.div
             role="dialog"
@@ -151,11 +143,12 @@ export function SearchOverlay() {
             animate={{ y: 0 }}
             exit={{ y: "-100%" }}
             transition={{ duration: 0.62, ease: EASE }}
-            className="fixed inset-x-0 top-0 z-110 max-h-[88dvh] overflow-y-auto bg-ivory shadow-deep"
+            className="fixed inset-x-0 top-0 z-[200] max-h-[92dvh] overflow-y-auto overscroll-contain bg-[#fffdf7] shadow-deep [-webkit-overflow-scrolling:touch]"
+            style={{ paddingTop: "env(safe-area-inset-top)" }}
           >
             <div className="shell py-6 sm:py-8">
-              <div className="flex items-center gap-4 border-b border-forest/15 pb-4 focus-within:border-gold">
-                <IconSearch className="shrink-0 text-gold-dark" width={22} height={22} />
+              <div className="flex items-center gap-3 rounded-xl border-2 border-wine/25 bg-white px-4 py-2 shadow-sm focus-within:border-wine">
+                <IconSearch className="shrink-0 text-wine" width={24} height={24} strokeWidth={1.7} />
                 <input
                   ref={inputRef}
                   value={q}
@@ -166,7 +159,7 @@ export function SearchOverlay() {
                   type="search"
                   placeholder={l.placeholder[locale]}
                   aria-label={l.ariaLabel[locale]}
-                  className="w-full bg-transparent font-display text-[1.5rem] font-light text-forest-deep placeholder:text-faint/70 focus:outline-none sm:text-[2rem]"
+                  className="min-h-12 w-full bg-transparent text-base font-medium text-forest-deep placeholder:text-muted focus:outline-none sm:text-lg"
                 />
                 <button
                   onClick={close}

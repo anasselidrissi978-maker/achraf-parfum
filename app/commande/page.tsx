@@ -6,7 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
-import { CONTACT, SITE } from "@/lib/nav";
+import { CONTACT } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice } from "@/lib/utils";
@@ -55,12 +55,10 @@ interface Form {
   ville: string;
   cp: string;
   mode: "domicile" | "boutique";
-  /** `carte` (Stripe) est préparé mais désactivé tant que rien n'est connecté. */
-  paiement: "livraison" | "boutique" | "carte";
+  paiement: "livraison" | "boutique";
   cadeau: boolean;
   message: string;
   cgv: boolean;
-  newsletter: boolean;
 }
 
 const EMPTY: Form = {
@@ -77,7 +75,6 @@ const EMPTY: Form = {
   cadeau: false,
   message: "",
   cgv: false,
-  newsletter: true,
 };
 
 export default function CommandePage() {
@@ -383,9 +380,7 @@ export default function CommandePage() {
               {step === 2 && (
                 <section>
                   <h1 className="text-d4">Paiement</h1>
-                  <p className="mt-3 text-sm text-muted">
-                    Aucune donnée bancaire n&apos;est conservée sur nos serveurs.
-                  </p>
+                  <p className="mt-3 text-sm text-muted">Choisissez le règlement qui vous convient.</p>
 
                   <div className="mt-8 space-y-3">
                     <Radio
@@ -401,15 +396,6 @@ export default function CommandePage() {
                       onChange={() => set("paiement", "boutique")}
                       label="Paiement en magasin"
                       description={`Au retrait de votre commande · ${CONTACT.district}, ${CONTACT.city}`}
-                    />
-                    {/* Stripe : interface préparée, aucun paiement connecté. */}
-                    <Radio
-                      name="paiement"
-                      checked={false}
-                      disabled
-                      onChange={() => undefined}
-                      label="Carte bancaire — bientôt disponible"
-                      description="Le règlement par carte sera activé prochainement."
                     />
                   </div>
                 </section>
@@ -475,11 +461,6 @@ export default function CommandePage() {
                       }
                     />
                     {errors.cgv && <p className="text-2xs text-danger">{errors.cgv}</p>}
-                    <Checkbox
-                      checked={f.newsletter}
-                      onChange={(e) => set("newsletter", e.target.checked)}
-                      label="Je souhaite recevoir la lettre mensuelle (arrivages et conseils)."
-                    />
                   </div>
                 </section>
               )}

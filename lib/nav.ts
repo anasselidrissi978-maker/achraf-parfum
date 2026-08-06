@@ -1,4 +1,4 @@
-import { collections, designers, families, houses } from "./catalog";
+import { houses } from "./catalog";
 
 export interface NavLink {
   label: string;
@@ -20,87 +20,13 @@ export interface NavItem {
 }
 
 export const primaryNav: NavItem[] = [
-  {
-    label: "Parfums",
-    href: "/boutique",
-    columns: [
-      {
-        title: "Par genre",
-        links: [
-          { label: "Pour Homme", href: "/collections/homme" },
-          { label: "Pour Femme", href: "/collections/femme" },
-          { label: "Unisexe", href: "/collections/unisexe" },
-        ],
-      },
-      {
-        title: "Par univers",
-        links: collections
-          .filter((c) => !["homme", "femme", "unisexe"].includes(c.slug))
-          .map((c) => ({ label: c.title.replace("Collection ", ""), href: `/collections/${c.slug}` })),
-      },
-      {
-        title: "Par famille",
-        links: families.slice(0, 8).map((f) => ({
-          label: f.label,
-          href: `/boutique?famille=${f.slug}`,
-        })),
-        viewAll: { label: "Toutes les familles", href: "/boutique" },
-      },
-    ],
-    feature: {
-      title: "Le Quiz Olfactif",
-      text: "Six questions pour trouver le parfum qui vous ressemble.",
-      href: "/quiz",
-      cta: "Commencer",
-      image: "/img/editorial/riiffs-creation.jpg",
-    },
-  },
-  {
-    label: "Maisons",
-    href: "/maisons",
-    columns: [
-      {
-        title: "Nos maisons",
-        links: houses.map((h) => ({ label: h.name, href: `/maisons/${h.slug}`, hint: h.origin })),
-        viewAll: { label: "Découvrir toutes les maisons", href: "/maisons" },
-      },
-    ],
-  },
-  {
-    label: "Inspirations",
-    href: "/inspirations",
-    columns: [
-      {
-        title: "Marques de créateurs",
-        links: designers.slice(0, 9).map((d) => ({
-          label: d.name,
-          href: `/inspirations/${d.slug}`,
-          hint: `${d.count} parfum${d.count > 1 ? "s" : ""}`,
-        })),
-      },
-      {
-        title: "Suite",
-        links: designers.slice(9, 18).map((d) => ({
-          label: d.name,
-          href: `/inspirations/${d.slug}`,
-          hint: `${d.count} parfum${d.count > 1 ? "s" : ""}`,
-        })),
-        viewAll: { label: "Voir les 33 marques", href: "/inspirations" },
-      },
-    ],
-    feature: {
-      title: "Trouver l'équivalence",
-      text: "Vous aimez un parfum de créateur ? Découvrez son interprétation par nos maisons.",
-      href: "/inspirations",
-      cta: "Explorer",
-      image: "/img/editorial/nusuk-notes.jpg",
-    },
-  },
+  { label: "Accueil", href: "/" },
+  { label: "Boutique", href: "/boutique" },
+  { label: "Parfums Designer", href: "/inspirations" },
+  { label: "Parfums de Niche", href: "/collections/niche" },
+  { label: "Parfums Arabes", href: "/collections/orientale" },
   { label: "Coffrets", href: "/coffrets" },
-  { label: "Nouveautés", href: "/nouveautes" },
-  { label: "Promotions", href: "/promotions" },
-  { label: "Bientôt", href: "/bientot-disponible" },
-  { label: "Journal", href: "/journal" },
+  { label: "Marques", href: "/maisons", columns: [{ title: "Nos marques", links: [{ label: "IBRAQ", href: "/#ibraq", hint: "Depuis 1929" }, ...houses.map((house) => ({ label: house.name, href: `/maisons/${house.slug}`, hint: house.origin }))], viewAll: { label: "Toutes les marques", href: "/maisons" } }] },
 ];
 
 export const footerNav: NavColumn[] = [
@@ -108,21 +34,18 @@ export const footerNav: NavColumn[] = [
     title: "Boutique",
     links: [
       { label: "Tous les parfums", href: "/boutique" },
-      { label: "Nouveautés", href: "/nouveautes" },
-      { label: "Meilleures ventes", href: "/boutique?tri=populaire" },
-      { label: "Promotions", href: "/promotions" },
-      { label: "Bientôt disponible", href: "/bientot-disponible" },
-      { label: "Coffrets cadeaux", href: "/coffrets" },
+      { label: "Parfums Designer", href: "/inspirations" },
+      { label: "Parfums de Niche", href: "/collections/niche" },
+      { label: "Parfums Arabes", href: "/collections/orientale" },
+      { label: "Coffrets", href: "/coffrets" },
     ],
   },
   {
     title: "Découvrir",
     links: [
       { label: "Nos maisons", href: "/maisons" },
-      { label: "Les inspirations", href: "/inspirations" },
-      { label: "Le quiz olfactif", href: "/quiz" },
-      { label: "Journal du parfum", href: "/journal" },
-      { label: "Comparateur", href: "/comparateur" },
+      { label: "IBRAQ", href: "/#ibraq" },
+      { label: "Toutes les marques", href: "/maisons" },
     ],
   },
   {
@@ -181,10 +104,6 @@ export const CONTACT = {
   tiktok: "https://tiktok.com/@achrafparfum",
   facebook: "https://facebook.com/achrafparfum",
 };
-
-/** Modes de règlement proposés. Interface uniquement — rien n'est connecté. */
-export const PAYMENT_METHODS = ["cod", "stripe", "pickup"] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const SITE = {
   name: "Achraf Parfum",

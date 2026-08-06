@@ -76,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang={locale}
       dir={localeDirection[locale]}
+      data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${inter.variable}`}
     >
       <body>

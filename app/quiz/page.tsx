@@ -12,7 +12,6 @@ import { cx, formatPrice } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconArrowLeft, IconArrowRight, IconSpark } from "@/components/ui/Icons";
 import { Crown } from "@/components/ui/Logo";
-import { Rating } from "@/components/ui/primitives";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -257,10 +256,6 @@ export default function QuizPage() {
                   <p className="mt-2 text-sm text-muted">
                     {p.familyLabel} · {p.concentrationLabel} · {p.size} ml
                   </p>
-
-                  <div className="mt-3">
-                    <Rating value={p.rating} count={p.reviewCount} />
-                  </div>
 
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-muted">
                     {p.familyDesc}

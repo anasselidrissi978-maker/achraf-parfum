@@ -12,7 +12,6 @@ import { ProductGrid } from "@/components/product/ProductCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Breadcrumbs } from "@/components/ui/misc";
-import { Rating } from "@/components/ui/primitives";
 import { Reveal } from "@/components/ui/Reveal";
 
 export function generateStaticParams() {
@@ -28,10 +27,12 @@ export async function generateMetadata({
   const d = getDesigner(slug);
   if (!d) return {};
   const items = productsByDesigner(slug);
-  const min = Math.min(...items.map((p) => p.price));
+  const priceText = PRICES_PUBLISHED
+    ? ` Dès ${formatPrice(Math.min(...items.map((p) => p.price)))},`
+    : "";
   return {
     title: `Dans l'esprit de ${d.name} — ${d.count} parfums`,
-    description: `${d.count} parfums de nos maisons orientales dont l'accord évoque les créations ${d.name}. Dès ${formatPrice(min)}, livraison partout au Maroc. Équivalences indiquées en toute transparence.`,
+    description: `${d.count} parfums de nos maisons orientales dont l'accord évoque les créations ${d.name}.${priceText} livraison partout au Maroc. Équivalences indiquées en toute transparence.`,
     alternates: { canonical: `/inspirations/${d.slug}` },
   };
 }
@@ -46,7 +47,7 @@ export default async function DesignerPage({
   const d = getDesigner(slug);
   if (!d) notFound();
 
-  const items = productsByDesigner(slug).sort((a, b) => b.rating - a.rating);
+  const items = productsByDesigner(slug);
   const hero = items[0];
   const min = Math.min(...items.map((p) => p.price));
   const others = designers.filter((x) => x.slug !== slug).slice(0, 6);
@@ -143,9 +144,6 @@ export default async function DesignerPage({
                   {getHouse(hero.house)?.name} · {hero.familyLabel} ·{" "}
                   {hero.concentrationLabel}
                 </p>
-                <div className="mt-4">
-                  <Rating value={hero.rating} count={hero.reviewCount} />
-                </div>
                 <p className="mt-5 text-base leading-relaxed text-muted">
                   Dans l&apos;esprit de <strong className="font-normal text-forest-deep">{hero.inspiredBy}</strong>.
                   C&apos;est celui que nous faisons sentir en premier quand on nous demande
@@ -153,9 +151,7 @@ export default async function DesignerPage({
                   plus oriental.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center gap-5">
-                  <span className="tnum font-display text-[2rem] leading-none text-forest">
-                    {formatPrice(hero.price)}
-                  </span>
+                  {PRICES_PUBLISHED && <span className="tnum font-display text-[2rem] leading-none text-forest">{formatPrice(hero.price)}</span>}
                   <ButtonLink
                     href={localePath(locale, `/parfum/${hero.slug}`)}
                     icon={<IconArrowRight width={15} height={15} />}

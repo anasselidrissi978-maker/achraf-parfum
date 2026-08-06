@@ -8,7 +8,7 @@ import type { Product } from "@/lib/types";
 import type { Locale } from "@/lib/locale";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { shopCopy } from "@/lib/translation";
-import { cx, fold, formatPrice, genderLabel } from "@/lib/utils";
+import { cx, fold, genderLabel } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import {
   IconClose,
@@ -24,8 +24,7 @@ import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 const EASE = [0.16, 1, 0.3, 1] as const;
 const PER_PAGE = 16;
 
-const SORT_IDS = ["pertinence", "populaire", "nouveau", "prix-asc", "prix-desc", "note"] as const;
-type SortId = (typeof SORT_IDS)[number];
+const SORT_IDS = ["pertinence", "nouveau", "prix-asc", "prix-desc"] as const;
 
 const PRICE_BANDS = [
   { id: "0-300" as const, min: 0, max: 299 },
@@ -168,17 +167,10 @@ export function ShopClient({
 
     out = [...out].sort((a, b) => {
       switch (sort) {
-        case "populaire": return b.reviewCount * b.rating - a.reviewCount * a.rating;
-        case "nouveau": return Number(b.isNew) - Number(a.isNew) || b.rating - a.rating;
+        case "nouveau": return Number(b.isNew) - Number(a.isNew) || a.name.localeCompare(b.name, "fr");
         case "prix-asc": return a.price - b.price;
         case "prix-desc": return b.price - a.price;
-        case "note": return b.rating - a.rating || b.reviewCount - a.reviewCount;
-        default:
-          return (
-            Number(b.isBestSeller) - Number(a.isBestSeller) ||
-            Number(a.status === "soon") - Number(b.status === "soon") ||
-            b.rating - a.rating
-          );
+        default: return 0;
       }
     });
 
@@ -417,7 +409,6 @@ export function ShopClient({
 /* --------------------------- Jetons actifs --------------------------- */
 
 function chipList(f: Filters, locale: Locale) {
-  const tr = (obj: { fr: string; ar: string }) => obj[locale];
   const c = shopCopy;
   const out: { key: string; group: string; value: string; label: string; bool?: boolean }[] = [];
   f.genre.forEach((v) => out.push({ key: `g${v}`, group: "genre", value: v, label: (c.genders as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? genderLabel(v) }));

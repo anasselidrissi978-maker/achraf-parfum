@@ -49,7 +49,7 @@ export function proxy(request: NextRequest) {
   }
 
   const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = LOCALES.includes(cookieLocale as any) ? (cookieLocale as typeof LOCALES[number]) : DEFAULT_LOCALE;
+  const locale = LOCALES.find((candidate) => candidate === cookieLocale) ?? DEFAULT_LOCALE;
   const url = new URL(request.url);
   url.pathname = `/${locale}${pathname}`;
   url.search = search;

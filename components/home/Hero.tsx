@@ -1,226 +1,49 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
 import { usePathname } from "next/navigation";
-import type { Product } from "@/lib/types";
-import { ButtonLink } from "@/components/ui/Button";
-import { IconArrowRight } from "@/components/ui/Icons";
-import { Crown } from "@/components/ui/Logo";
-import { ScrollCue } from "@/components/ui/misc";
-import { TextReveal } from "@/components/ui/Reveal";
-import { getLocaleFromPathname, localePath, type Locale } from "@/lib/locale";
-import { translations } from "@/lib/translation";
-import { term } from "@/lib/i18n/scent";
-import { cx } from "@/lib/utils";
+import { IconArrowRight, IconWhatsapp } from "@/components/ui/Icons";
+import { getLocaleFromPathname, localePath } from "@/lib/locale";
+import { CONTACT } from "@/lib/nav";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+const ease = [0.16, 1, 0.3, 1] as const;
+const copy = {
+  eyebrow: { fr: "Maison de parfum depuis 1929", ar: "دار عطور منذ عام 1929" },
+  title: { fr: "Une signature qui ne s’oublie pas", ar: "عطر يترك بصمة لا تُنسى" },
+  body: { fr: "Découvrez l’univers IBRAQ chez Achraf Parfum. Des créations orientales au caractère affirmé, sélectionnées pour leur élégance.", ar: "اكتشف عالم إبراق لدى أشرف للعطور. عطور شرقية فاخرة بحضور مميز وأناقة لا تُنسى." },
+  shop: { fr: "Découvrir la boutique", ar: "اكتشف المتجر" },
+  order: { fr: "Commander IBRAQ", ar: "اطلب إبراق" },
+};
 
-/** Langue d'accompagnement : le slogan s'affiche toujours dans les deux écritures. */
-const other = (locale: Locale): Locale => (locale === "fr" ? "ar" : "fr");
-
-export function Hero({ product }: { product: Product }) {
-  const ref = useRef<HTMLElement>(null);
-  const pathname = usePathname();
-  const locale = getLocaleFromPathname(pathname);
-  const alt = other(locale);
-  const rtl = locale === "ar";
-
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "9%"]);
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 70]);
-  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-
+export function Hero() {
+  const locale = getLocaleFromPathname(usePathname());
+  const message = encodeURIComponent(locale === "ar" ? "السلام عليكم، أريد الاستفسار عن عطور إبراق المتوفرة." : "Bonjour, je souhaite connaître les parfums IBRAQ disponibles.");
   return (
-    <section
-      ref={ref}
-      className="relative grid grid-cols-1 overflow-hidden bg-forest-deep text-cream lg:grid-cols-[1fr_1.02fr]"
-    >
-      {/* Halo doré discret */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-40 start-[-10%] size-[38rem] rounded-full bg-gold/8 blur-[120px]"
-      />
-
-      {/* ---------------------------------------------------------------
-          Colonne texte
-      --------------------------------------------------------------- */}
-      <motion.div
-        style={{ y: textY, opacity: fade }}
-        className="relative z-10 flex flex-col justify-center px-[var(--spacing-gutter)] py-20 text-start lg:py-32"
-      >
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.15 }}
-        >
-          <Crown className="h-6 text-gold" />
+    <section id="ibraq" className="relative isolate overflow-hidden border-b border-[#6b1028]/10 bg-[#f6efe3]">
+      <div aria-hidden className="absolute -left-24 top-10 size-72 rounded-full bg-[#d8c39d]/25 blur-3xl" />
+      <div aria-hidden className="absolute -right-20 bottom-0 size-80 rounded-full bg-[#6b1028]/8 blur-3xl" />
+      <div className="shell relative grid min-h-[calc(100svh-9rem)] items-center gap-10 py-12 sm:py-16 lg:grid-cols-[0.86fr_1.14fr] lg:gap-16 lg:py-20">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }} className="relative z-10 max-w-2xl">
+          <div className="flex items-center gap-4 text-[#5d1023]">
+            <Image src="/img/ibraq/mark.png" alt="Emblème officiel IBRAQ" width={72} height={88} priority className="h-14 w-auto object-contain sm:h-16" />
+            <div className="border-s border-[#5d1023]/20 ps-4"><p className="font-display text-[2.45rem] font-medium leading-none tracking-[0.2em] sm:text-[3rem]">IBRAQ</p><p lang="ar" dir="rtl" className="mt-1 text-xl leading-none">إبراق</p></div>
+          </div>
+          <p className="mt-9 text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#8a6541]">{copy.eyebrow[locale]}</p>
+          <h1 className="mt-5 max-w-xl text-[clamp(2.8rem,8.5vw,6.2rem)] leading-[0.9] text-[#4a0d1b]">{copy.title[locale]}</h1>
+          <p lang={locale === "fr" ? "ar" : "fr"} dir={locale === "fr" ? "rtl" : "ltr"} className="mt-5 max-w-xl font-display text-[1.6rem] leading-snug text-[#8b6543] sm:text-[1.9rem]">{locale === "fr" ? copy.title.ar : copy.title.fr}</p>
+          <p className="mt-6 max-w-lg text-base leading-relaxed text-[#4b4037]/75">{copy.body[locale]}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href={localePath(locale, "/boutique")} className="inline-flex min-h-13 items-center justify-center gap-3 bg-[#651126] px-7 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-[#4a0d1b]">{copy.shop[locale]}<IconArrowRight width={16} height={16} /></Link>
+            <a href={`${CONTACT.whatsapp}?text=${message}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-13 items-center justify-center gap-3 border border-[#651126]/30 bg-white/45 px-7 text-xs font-semibold uppercase tracking-[0.16em] text-[#651126] hover:bg-white"><IconWhatsapp width={17} height={17} />{copy.order[locale]}</a>
+          </div>
         </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
-          className="eyebrow mt-8 text-gold-light"
-        >
-          {translations.hero.subtitle[locale]}
-        </motion.p>
-
-        <h1 className="mt-7 text-d2 leading-[0.98] text-cream">
-          <TextReveal
-            delay={0.35}
-            lines={translations.hero.tagline[locale]
-              .split("…")
-              .map((piece, index) => (
-                <span key={index}>
-                  {piece.trim()}
-                  {index === 0 ? "…" : ""}
-                </span>
-              ))}
-          />
-        </h1>
-
-        {/* Le slogan dans l'autre langue — la maison parle les deux */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: 0.85 }}
-          lang={alt}
-          dir={alt === "ar" ? "rtl" : "ltr"}
-          /* `text-end` est relatif au `dir` de CE bloc (l'autre langue) :
-             il le ramène donc du côté « début » de la page. */
-          className="mt-5 font-display text-d5 font-light leading-snug text-end text-gold-light/75"
-        >
-          {translations.hero.tagline[alt]}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, delay: 1 }}
-          className="mt-10 max-w-md"
-        >
-          <div className="rule-gold w-24" />
-          <p className="mt-8 text-lg leading-relaxed text-cream/75">
-            {translations.hero.description[locale]}
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.2, ease: EASE }}
-          className="mt-12 flex flex-wrap items-center gap-4"
-        >
-          <ButtonLink
-            href={localePath(locale, "/boutique")}
-            size="lg"
-            variant="gold"
-            icon={<IconArrowRight width={16} height={16} />}
-          >
-            {translations.hero.primaryCta[locale]}
-          </ButtonLink>
-          <ButtonLink
-            href={localePath(locale, "/boutique?tri=populaire")}
-            size="lg"
-            variant="outlineLight"
-          >
-            {translations.hero.secondaryCta[locale]}
-          </ButtonLink>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 1.6 }}
-          className="mt-16 hidden text-cream/45 lg:block"
-        >
-          <ScrollCue label={translations.hero.scroll[locale]} />
-        </motion.div>
-      </motion.div>
-
-      {/* ---------------------------------------------------------------
-          Visuel — une seule image, plein cadre.
-
-          Un unique packshot sombre du catalogue, recouvert de dégradés qui
-          le fondent dans le vert de la maison. Pas de grille, pas de cadres
-          rapportés : le visuel se lit comme une campagne, pas comme un collage.
-      --------------------------------------------------------------- */}
-      <div className="relative min-h-[24rem] overflow-hidden sm:min-h-[30rem] lg:min-h-full">
-        <motion.div style={{ y: imgY, scale: imgScale }} className="absolute inset-0">
-          <Image
-            src={product.images.hero}
-            alt={`${product.name} — ${product.house.replace(/-/g, " ")}`}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 52vw"
-            className="object-cover object-center"
-          />
-        </motion.div>
-
-        {/* Mise à température : le packshot se teinte du vert de la maison. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-forest-deep/35 mix-blend-multiply"
-        />
-
-        {/* Fondu vers la colonne de texte — suit le sens de lecture. */}
-        <div
-          aria-hidden
-          className={cx(
-            "pointer-events-none absolute inset-0 hidden lg:block",
-            rtl
-              ? "bg-linear-to-l from-forest-deep via-forest-deep/40 via-35% to-transparent"
-              : "bg-linear-to-r from-forest-deep via-forest-deep/40 via-35% to-transparent",
-          )}
-        />
-
-        {/* En pile (mobile / tablette), le fondu se fait par le haut. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-linear-to-b from-forest-deep via-transparent to-forest-deep/60 lg:hidden"
-        />
-
-        {/* Vignettage doux + assise sombre en pied d'image. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 shadow-[inset_0_0_120px_50px_var(--color-forest-deep)] opacity-70"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-forest-deep/85 to-transparent"
-        />
-
-        {/* Crédit produit — discret, posé sur le dégradé. */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, delay: 1.35, ease: EASE }}
-          className="absolute bottom-8 start-[var(--spacing-gutter)] end-[var(--spacing-gutter)] lg:bottom-12 lg:start-auto lg:end-[var(--spacing-gutter)] lg:max-w-[20rem] lg:text-end"
-        >
-          <p className="text-2xs uppercase tracking-[0.24em] text-gold-light/80">
-            {translations.hero.selection[locale]}
-          </p>
-          <p className="mt-2 font-display text-[1.6rem] font-light leading-tight text-cream">
-            {product.name}
-          </p>
-          <p className="mt-1 text-2xs capitalize text-cream/55">
-            {product.house.replace(/-/g, " ")} ·{" "}
-            {term("concentration", product.concentrationLabel, locale)}
-          </p>
-          <Link
-            href={localePath(locale, `/parfum/${product.slug}`)}
-            className="link-underline mt-3 inline-flex items-center gap-2 text-2xs uppercase tracking-[0.16em] text-gold-light"
-          >
-            {translations.hero.discover[locale]}
-            <IconArrowRight width={13} height={13} />
-          </Link>
+        <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, delay: 0.15, ease }} className="relative mx-auto h-[25rem] w-full max-w-[42rem] sm:h-[34rem] lg:h-[42rem]">
+          <div className="absolute inset-x-[10%] bottom-2 top-0 overflow-hidden bg-white shadow-[0_32px_80px_-40px_rgba(75,20,33,0.45)] sm:inset-x-[12%]"><Image src="/img/ibraq/french-tobacco.png" alt="French Tobacco, parfum original IBRAQ" fill priority sizes="(max-width:1024px) 80vw,42vw" className="object-cover" /></div>
+          <div className="absolute bottom-0 left-0 w-[42%] overflow-hidden border-[6px] border-[#f6efe3] bg-black shadow-xl sm:border-[10px]"><Image src="/img/ibraq/blue-diamond-editorial.jpg" alt="Blue Diamond Aqua, parfum original IBRAQ" width={1000} height={1000} className="aspect-square w-full object-cover" /></div>
+          <div className="absolute right-0 top-[12%] w-[34%] overflow-hidden border-[6px] border-[#f6efe3] bg-white shadow-xl sm:border-[10px]"><Image src="/img/ibraq/blue-diamond.png" alt="Flacon Blue Diamond Aqua par IBRAQ" width={1000} height={1000} className="aspect-square w-full object-cover" /></div>
+          <p className="absolute bottom-5 right-3 bg-[#651126] px-4 py-2 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-[#f8ead3] sm:right-0">Collection IBRAQ</p>
         </motion.div>
       </div>
     </section>

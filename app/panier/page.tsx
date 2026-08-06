@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { crossSell } from "@/lib/catalog";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
@@ -11,10 +11,9 @@ import { useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice } from "@/lib/utils";
 import { useCartTotals } from "@/components/layout/CartDrawer";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { Quantity } from "@/components/ui/Field";
 import {
-  IconArrowRight,
   IconBag,
   IconClose,
   IconShield,
@@ -29,11 +28,7 @@ export default function PanierPage() {
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const add = useCart((s) => s.add);
-  const applyCoupon = useCart((s) => s.applyCoupon);
-  const removeCoupon = useCart((s) => s.removeCoupon);
-  const coupon = useCart((s) => s.coupon);
   const toast = useUI((s) => s.toast);
-  const [code, setCode] = useState("");
 
   const suggestions = useMemo(() => {
     const first = t.items[0]?.product;
@@ -247,61 +242,8 @@ export default function PanierPage() {
               <div className="border border-forest/12 bg-cream/35 p-7">
                 <h2 className="font-display text-[1.6rem] font-light">Récapitulatif</h2>
 
-                {/* Code promo */}
-                <div className="mt-6">
-                  {coupon ? (
-                    <div className="flex items-center justify-between gap-3 border border-success/30 bg-success/6 px-4 py-3">
-                      <div>
-                        <p className="text-2xs uppercase tracking-[0.14em] text-success">
-                          Code appliqué
-                        </p>
-                        <p className="mt-0.5 text-sm tracking-[0.12em] text-forest-deep">
-                          {coupon}
-                        </p>
-                      </div>
-                      <button
-                        onClick={removeCoupon}
-                        aria-label="Retirer le code promo"
-                        className="text-faint transition-colors hover:text-danger"
-                      >
-                        <IconClose width={15} height={15} />
-                      </button>
-                    </div>
-                  ) : (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (applyCoupon(code)) {
-                          toast({ title: "Code appliqué", tone: "success" });
-                          setCode("");
-                        } else {
-                          toast({ title: "Code invalide", tone: "danger" });
-                        }
-                      }}
-                      className="flex gap-2"
-                    >
-                      <label htmlFor="promo" className="sr-only">
-                        Code promo
-                      </label>
-                      <input
-                        id="promo"
-                        value={code}
-                        onChange={(e) => setCode(e.target.value)}
-                        placeholder="Code promo"
-                        className="h-11 flex-1 border border-forest/18 bg-paper px-3 text-sm uppercase tracking-[0.1em] placeholder:normal-case placeholder:tracking-normal placeholder:text-faint focus:border-gold focus:outline-none"
-                      />
-                      <button
-                        type="submit"
-                        className="h-11 border border-forest px-5 text-2xs uppercase tracking-[0.14em] text-forest transition-colors hover:bg-forest hover:text-cream"
-                      >
-                        Appliquer
-                      </button>
-                    </form>
-                  )}
-                </div>
-
                 {PRICES_PUBLISHED ? (
-                  <dl className="mt-7 space-y-2.5 border-t border-forest/10 pt-6 text-sm">
+                  <dl className="mt-6 space-y-2.5 border-t border-forest/10 pt-6 text-sm">
                     <div className="flex justify-between">
                       <dt className="text-muted">Sous-total ({t.count} articles)</dt>
                       <dd className="tnum">{formatPrice(t.subtotal)}</dd>

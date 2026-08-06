@@ -24,14 +24,13 @@ export const translations = {
     whatsapp: { fr: "WhatsApp", ar: "واتساب" },
     whatsappCta: { fr: "Nous écrire sur WhatsApp", ar: "راسلنا على واتساب" },
     nav: {
-      Parfums: { fr: "Parfums", ar: "العطور" },
-      Maisons: { fr: "Maisons", ar: "دور العطور" },
-      Inspirations: { fr: "Inspirations", ar: "إلهام" },
+      Accueil: { fr: "Accueil", ar: "الرئيسية" },
+      Boutique: { fr: "Boutique", ar: "المتجر" },
+      "Parfums Designer": { fr: "Parfums Designer", ar: "عطور المصممين" },
+      "Parfums de Niche": { fr: "Parfums de Niche", ar: "عطور النيش" },
+      "Parfums Arabes": { fr: "Parfums Arabes", ar: "العطور العربية" },
       Coffrets: { fr: "Coffrets", ar: "صناديق الهدايا" },
-      Nouveautés: { fr: "Nouveautés", ar: "الجديد" },
-      Promotions: { fr: "Promotions", ar: "عروض" },
-      Bientôt: { fr: "Bientôt", ar: "قريبًا" },
-      Journal: { fr: "Journal", ar: "المجلة" },
+      Marques: { fr: "Marques", ar: "العلامات" },
     },
   },
 
@@ -264,8 +263,6 @@ export const translations = {
       fr: "Vous réglez au livreur, à réception du colis.",
       ar: "تدفع لعامل التوصيل عند استلام الطلب.",
     },
-    stripe: { fr: "Carte bancaire", ar: "البطاقة البنكية" },
-    stripeHint: { fr: "Bientôt disponible", ar: "قريبًا" },
     pickup: { fr: "Retrait en magasin", ar: "الاستلام من المتجر" },
     pickupHint: {
       fr: "Casablanca, Oulfa — à côté de Cucina Napoli.",
@@ -325,7 +322,8 @@ export const t = <K extends keyof Translations, L extends keyof Translations[K]>
   if (!entry) {
     return "";
   }
-  return (entry as any)[locale] ?? (entry as any)[DEFAULT_LOCALE];
+  const localized = entry as unknown as Partial<Record<Locale, string>>;
+  return localized[locale] ?? localized[DEFAULT_LOCALE] ?? "";
 };
 
 export const translateNavLabel = (label: string, locale: Locale) => {
@@ -339,6 +337,7 @@ export const navColumnTitles: Record<string, LocalizedText> = {
   "Par univers": { fr: "Par univers", ar: "حسب العالم" },
   "Par famille": { fr: "Par famille", ar: "حسب العائلة" },
   "Nos maisons": { fr: "Nos maisons", ar: "دور العطور لدينا" },
+  "Nos marques": { fr: "Nos marques", ar: "علاماتنا" },
   "Marques de créateurs": { fr: "Marques de créateurs", ar: "علامات المصممين" },
   Suite: { fr: "Suite", ar: "المزيد" },
 };

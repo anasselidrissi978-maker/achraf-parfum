@@ -12,7 +12,6 @@ import { cx, formatPrice, genderLabel } from "@/lib/utils";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { IconClose, IconScale } from "@/components/ui/Icons";
 import { Breadcrumbs, EmptyState } from "@/components/ui/misc";
-import { Rating } from "@/components/ui/primitives";
 
 type Row = {
   label: string;
@@ -49,12 +48,6 @@ const ROWS: Row[] = [
         },
       ] as Row[])
     : []),
-  {
-    label: "Note",
-    render: (p) => <Rating value={p.rating} count={p.reviewCount} />,
-    highlight: "max",
-    value: (p) => p.rating,
-  },
   { label: "Intensité", render: (p) => `${p.intensity}/10`, highlight: "max", value: (p) => p.intensity },
   { label: "Tenue", render: (p) => `${p.longevity}/10`, highlight: "max", value: (p) => p.longevity },
   { label: "Projection", render: (p) => `${p.sillage}/10`, highlight: "max", value: (p) => p.sillage },
