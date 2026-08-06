@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   title: "Trouver l'équivalence — par marque de créateur",
   description:
     "Vous aimez un parfum de créateur ? Découvrez les interprétations proposées par nos maisons orientales. 33 marques référencées, équivalences indiquées en toute transparence.",
-  alternates: { canonical: "/inspirations" },
 };
 
 const schema = {

@@ -20,11 +20,13 @@ const stripLocale = (pathname: string) => {
  * Aucun slug de route ne contient de point : le test est sûr.
  */
 const isPublicAsset = (pathname: string) => pathname.includes(".");
+const isMetadataAsset = (pathname: string) =>
+  pathname === "/icon" || pathname === "/opengraph-image";
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  if (pathname.startsWith("/_next") || isPublicAsset(pathname)) {
+  if (pathname.startsWith("/_next") || isPublicAsset(pathname) || isMetadataAsset(pathname)) {
     return NextResponse.next();
   }
 
@@ -68,6 +70,7 @@ export async function proxy(request: NextRequest) {
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-achraf-locale", locale);
+    requestHeaders.set("x-achraf-pathname", pathname);
 
     const response = NextResponse.rewrite(dest, {
       request: {

@@ -8,10 +8,8 @@ import { ProductGrid } from "@/components/product/ProductCard";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { products } from "@/lib/catalog";
 import { localePath } from "@/lib/locale";
-import { SITE } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
 
-export const metadata = { title: `${SITE.name} — ${SITE.tagline}`, description: SITE.description, alternates: { canonical: "/" } };
 const categories = [["Parfums Designer", "/inspirations"], ["Parfums de Niche", "/collections/niche"], ["Dupes Original", "/collections/orientale"], ["Coffrets", "/coffrets"], ["IBRAQ", "/ibraq"]] as const;
 
 export default async function HomePage() {

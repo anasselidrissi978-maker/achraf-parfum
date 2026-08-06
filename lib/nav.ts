@@ -106,7 +106,7 @@ export const SITE = {
   tagline: "Votre parfum, la couronne de votre élégance",
   url: "https://achrafparfum.ma",
   description:
-    "Maison de parfums à Casablanca. Sélection de fragrances orientales de haute tenue — RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid, Maison Asrar. Livraison partout au Maroc.",
+    "Découvrez Achraf Parfum, votre boutique de parfums au Maroc. Parfums homme, femme, designer, de niche, dupes originales et collections IBRAQ. Livraison partout au Maroc.",
   freeShippingFrom: 500,
   shippingFlat: 35,
 };

@@ -12,7 +12,6 @@ export const metadata: Metadata = {
   title: "Nos collections",
   description:
     "Homme, Femme, Unisexe, Orientale, Niche, Luxe, Été, Hiver — huit collections pour naviguer dans notre catalogue selon votre humeur, votre saison ou votre budget.",
-  alternates: { canonical: "/collections" },
 };
 
 export default async function CollectionsPage() {
@@ -51,7 +50,7 @@ export default async function CollectionsPage() {
                   >
                     <Image
                       src={COLLECTION_COVER[c.slug]}
-                      alt=""
+                      alt={c.title}
                       fill
                       sizes="(max-width: 640px) 100vw, 25vw"
                       className="object-cover transition-transform duration-[1.8s] ease-[var(--ease-expo)] group-hover:scale-[1.07]"

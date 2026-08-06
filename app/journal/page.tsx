@@ -13,7 +13,6 @@ export const metadata: Metadata = {
   title: "Le Journal du parfum",
   description:
     "Conseils, guides et tendances par l'équipe Achraf Parfum. Comment faire tenir son parfum, comprendre les familles olfactives, choisir un cadeau — écrit depuis la boutique.",
-  alternates: { canonical: "/journal" },
 };
 
 export default async function JournalPage() {
@@ -83,7 +82,7 @@ export default async function JournalPage() {
               <div className="relative min-h-[20rem] overflow-hidden bg-cream lg:min-h-[28rem]">
                 <Image
                   src={lead.cover}
-                  alt=""
+                  alt={lead.title}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -121,7 +120,7 @@ export default async function JournalPage() {
                   <Link href={localePath(locale, `/journal/${a.slug}`)} className="block overflow-hidden bg-cream">
                     <Image
                       src={a.cover}
-                      alt=""
+                      alt={a.title}
                       width={700}
                       height={525}
                       sizes="(max-width: 768px) 90vw, 32vw"

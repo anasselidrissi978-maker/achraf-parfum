@@ -1,0 +1,22 @@
+import type { Locale } from "./locale";
+import { SITE } from "./nav";
+
+export const SEO_TITLE = "Achraf Parfum | Parfums de luxe au Maroc";
+
+export const SEO_DESCRIPTION =
+  "Découvrez Achraf Parfum, votre boutique de parfums au Maroc. Parfums homme, femme, designer, de niche, dupes originales et collections IBRAQ. Livraison partout au Maroc.";
+
+export const HERO_SHARE_IMAGE = "/opengraph-image";
+
+export function localizedPageUrl(locale: Locale, path = "/") {
+  const normalizedPath = path === "/" ? "" : path.startsWith("/") ? path : `/${path}`;
+  return `${SITE.url}/${locale}${normalizedPath}`;
+}
+
+export function localizedAlternates(path = "/") {
+  return {
+    fr: localizedPageUrl("fr", path),
+    ar: localizedPageUrl("ar", path),
+    "x-default": localizedPageUrl("fr", path),
+  };
+}

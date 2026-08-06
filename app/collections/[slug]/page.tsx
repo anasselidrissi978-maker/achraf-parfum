@@ -31,7 +31,6 @@ export async function generateMetadata({
   return {
     title: c.title,
     description: `${c.longDescription} ${n} parfums disponibles chez Achraf Parfum, livrés partout au Maroc.`,
-    alternates: { canonical: `/collections/${c.slug}` },
   };
 }
 

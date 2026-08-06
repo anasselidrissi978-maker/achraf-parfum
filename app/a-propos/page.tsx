@@ -24,7 +24,6 @@ export const metadata: Metadata = {
   title: "À propos — notre histoire",
   description:
     "Achraf Parfum, maison de parfums à Casablanca. Notre histoire, nos valeurs, notre manière de sélectionner : nous ne référençons que ce que nous portons nous-mêmes.",
-  alternates: { canonical: "/a-propos" },
 };
 
 const VALUE_ICONS = [IconShield, IconDroplet, IconLeaf];

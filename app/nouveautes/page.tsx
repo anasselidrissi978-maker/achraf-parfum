@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   title: "Nouveautés — les derniers arrivages",
   description:
     "Les parfums arrivés ce mois-ci chez Achraf Parfum. Sélectionnés, testés en boutique, puis mis en rayon. Livraison partout au Maroc.",
-  alternates: { canonical: "/nouveautes" },
 };
 
 export default async function NouveautesPage() {

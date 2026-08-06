@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   title: "Bientôt disponible — prochains arrivages",
   description:
     "Les parfums en route vers Casablanca. Précommandez, rejoignez la liste d'attente ou activez une alerte WhatsApp pour être prévenu dès l'arrivée.",
-  alternates: { canonical: "/bientot-disponible" },
 };
 
 /** Date d'arrivée estimée, déterministe par produit. */

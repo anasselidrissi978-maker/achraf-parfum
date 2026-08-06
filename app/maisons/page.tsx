@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   title: "Nos maisons de parfum",
   description:
     "RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid, Maison Asrar — cinq maisons de parfumerie orientale sélectionnées par Achraf Parfum. Découvrez leur histoire et leur signature.",
-  alternates: { canonical: "/maisons" },
 };
 
 const schema = {
@@ -73,7 +72,7 @@ export default async function MaisonsPage() {
                 >
                   <Image
                     src={HOUSE_COVER[h.slug] ?? HOUSE_COVER.riiffs}
-                    alt=""
+                    alt={`${h.name}, maison de parfum`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover transition-transform duration-[1.8s] ease-[var(--ease-expo)] group-hover:scale-[1.06]"

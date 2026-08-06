@@ -11,61 +11,135 @@ import { CompareBar } from "@/components/product/CompareBar";
 import { QuickView } from "@/components/product/QuickView";
 import { Toaster } from "@/components/ui/Toaster";
 import { CONTACT, SITE } from "@/lib/nav";
-import { getPreferredLocale, localeDirection, LOCALE_COOKIE } from "@/lib/locale";
+import {
+  getPreferredLocale,
+  localeDirection,
+  LOCALE_COOKIE,
+  stripLocaleFromPath,
+} from "@/lib/locale";
+import {
+  HERO_SHARE_IMAGE,
+  localizedAlternates,
+  localizedPageUrl,
+  SEO_DESCRIPTION,
+  SEO_TITLE,
+} from "@/lib/seo";
 import { translations } from "@/lib/translation";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
-  title: {
-    default: `${SITE.name} — ${SITE.tagline}`,
-    template: `%s · ${SITE.name}`,
-  },
-  description: SITE.description,
-  keywords: [
-    "parfum Maroc",
-    "parfum Casablanca",
-    "parfum oriental",
-    "RiiFFS Maroc",
-    "Nusuk",
-    "extrait de parfum",
-    "parfum homme",
-    "parfum femme",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "fr_MA",
-    siteName: SITE.name,
-    title: `${SITE.name} — ${SITE.tagline}`,
-    description: SITE.description,
-  },
-  twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const headerStore = await headers();
+  const locale = getPreferredLocale(headerStore);
+  const localizedPath = headerStore.get("x-achraf-pathname") ?? `/${locale}`;
+  const routePath = stripLocaleFromPath(localizedPath);
+  const canonical = localizedPageUrl(locale, routePath);
+
+  return {
+    metadataBase: new URL(SITE.url),
+    title: {
+      default: SEO_TITLE,
+      template: `%s | ${SITE.name}`,
+    },
+    description: SEO_DESCRIPTION,
+    applicationName: SITE.name,
+    authors: [{ name: SITE.name, url: SITE.url }],
+    creator: SITE.name,
+    publisher: SITE.name,
+    keywords: [
+      "parfum Maroc",
+      "parfums de luxe Maroc",
+      "parfum Casablanca",
+      "parfum homme",
+      "parfum femme",
+      "parfum designer",
+      "parfum de niche",
+      "dupes originales",
+      "IBRAQ Maroc",
+    ],
+    alternates: {
+      canonical,
+      languages: localizedAlternates(routePath),
+    },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      locale: locale === "ar" ? "ar_MA" : "fr_MA",
+      alternateLocale: locale === "ar" ? ["fr_MA"] : ["ar_MA"],
+      siteName: SITE.name,
+      title: SEO_TITLE,
+      description: SEO_DESCRIPTION,
+      images: [
+        {
+          url: HERO_SHARE_IMAGE,
+          width: 1200,
+          height: 630,
+          alt: "Achraf Parfum et la collection IBRAQ",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: SEO_TITLE,
+      description: SEO_DESCRIPTION,
+      images: [HERO_SHARE_IMAGE],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0b241c",
   colorScheme: "light",
 };
 
-const orgSchema = {
+const globalSchema = {
   "@context": "https://schema.org",
-  "@type": "Store",
-  name: SITE.name,
-  description: SITE.description,
-  url: SITE.url,
-  telephone: CONTACT.phone,
-  email: CONTACT.email,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: `${CONTACT.district} — ${CONTACT.landmark}`,
-    addressLocality: CONTACT.city,
-    addressCountry: "MA",
-  },
-  openingHours: CONTACT.openingHours,
-  hasMap: CONTACT.mapsUrl,
-  sameAs: [CONTACT.instagram, CONTACT.tiktok, CONTACT.facebook],
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE.url}/#organization`,
+      name: SITE.name,
+      description: SEO_DESCRIPTION,
+      url: SITE.url,
+      logo: `${SITE.url}/icon`,
+      image: `${SITE.url}${HERO_SHARE_IMAGE}`,
+      telephone: CONTACT.phone,
+      email: CONTACT.email,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: `${CONTACT.district} — ${CONTACT.landmark}`,
+        addressLocality: CONTACT.city,
+        addressCountry: "MA",
+      },
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: CONTACT.phone,
+        contactType: "customer service",
+        areaServed: "MA",
+        availableLanguage: ["French", "Arabic"],
+      },
+      sameAs: [CONTACT.instagram, CONTACT.tiktok, CONTACT.facebook],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE.url}/#website`,
+      url: SITE.url,
+      name: SITE.name,
+      description: SEO_DESCRIPTION,
+      inLanguage: ["fr-MA", "ar-MA"],
+      publisher: { "@id": `${SITE.url}/#organization` },
+    },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -90,7 +164,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <>
             <script
               type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
             />
             <a
               href="#contenu"

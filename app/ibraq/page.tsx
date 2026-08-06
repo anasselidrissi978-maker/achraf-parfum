@@ -11,7 +11,6 @@ import { IconWhatsapp } from "@/components/ui/Icons";
 export const metadata: Metadata = {
   title: "IBRAQ",
   description: "Découvrez la sélection IBRAQ Homme, Femme et Unisexe chez Achraf Parfum.",
-  alternates: { canonical: "/ibraq" },
 };
 
 const genders = [

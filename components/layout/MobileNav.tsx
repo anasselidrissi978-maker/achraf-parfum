@@ -21,7 +21,7 @@ const mobileLinks = [
   { href: "/collections/niche", fr: "Parfums de Niche", ar: "عطور النيش" },
   { href: "/collections/orientale", fr: "Dupes Original", ar: "بدائل أصلية" },
   { href: "/coffrets", fr: "Coffrets", ar: "صناديق الهدايا" },
-  { href: "/ibraq", fr: "IBRAQ", ar: "IBRAQ" },
+  { href: "/ibraq", fr: "IBRAQ", ar: "إبراق" },
 ] as const;
 
 export function MobileNav() {

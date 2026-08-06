@@ -7,6 +7,7 @@ import { getHouse, houses, productsByHouse } from "@/lib/catalog";
 import { HOUSE_COVER, HOUSE_COVER_ALT } from "@/lib/covers";
 import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { HouseHero } from "@/components/house/HouseHero";
 import { ShopClient } from "@/components/shop/ShopClient";
@@ -28,12 +29,16 @@ export async function generateMetadata({
   const { slug } = await params;
   const h = getHouse(slug);
   if (!h) return {};
+  const locale = await pageLocale();
   const n = productsByHouse(slug).length;
   return {
     title: `${h.name} — ${h.tagline}`,
     description: `${h.short} ${n} parfums ${h.name} disponibles chez Achraf Parfum, livrés partout au Maroc.`,
-    alternates: { canonical: `/maisons/${h.slug}` },
-    openGraph: { title: `${h.name} · Achraf Parfum`, description: h.short },
+    openGraph: {
+      url: localizedPageUrl(locale, `/maisons/${h.slug}`),
+      title: `${h.name} · Achraf Parfum`,
+      description: h.short,
+    },
   };
 }
 
@@ -139,7 +144,7 @@ export default async function HousePage({
               <div className="overflow-hidden">
                 <Image
                   src={HOUSE_COVER[slug] ?? HOUSE_COVER.riiffs}
-                  alt=""
+                  alt={`${house.name}, sélection de parfums`}
                   width={700}
                   height={900}
                   sizes="(max-width: 1024px) 45vw, 26vw"
@@ -149,7 +154,7 @@ export default async function HousePage({
               <div className="mt-12 overflow-hidden">
                 <Image
                   src={HOUSE_COVER_ALT[slug] ?? HOUSE_COVER_ALT.riiffs}
-                  alt=""
+                  alt={`${house.name}, univers olfactif`}
                   width={700}
                   height={900}
                   sizes="(max-width: 1024px) 45vw, 26vw"
@@ -220,7 +225,7 @@ export default async function HousePage({
                 >
                   <Image
                     src={HOUSE_COVER[h.slug] ?? HOUSE_COVER.riiffs}
-                    alt=""
+                    alt={`${h.name}, maison de parfum`}
                     fill
                     sizes="(max-width: 640px) 100vw, 25vw"
                     className="object-cover opacity-0 transition-opacity duration-[1.2s] ease-[var(--ease-expo)] group-hover:opacity-30"

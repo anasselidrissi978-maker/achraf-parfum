@@ -33,7 +33,6 @@ export async function generateMetadata({
   return {
     title: `Dans l'esprit de ${d.name} — ${d.count} parfums`,
     description: `${d.count} parfums de nos maisons orientales dont l'accord évoque les créations ${d.name}.${priceText} livraison partout au Maroc. Équivalences indiquées en toute transparence.`,
-    alternates: { canonical: `/inspirations/${d.slug}` },
   };
 }
 
@@ -77,7 +76,7 @@ export default async function DesignerPage({
       <section className="relative overflow-hidden bg-forest-deep">
         <Image
           src={hero.images.hero}
-          alt=""
+          alt={`${hero.name}, parfum dans l’esprit de ${d.name}`}
           fill
           priority
           sizes="100vw"

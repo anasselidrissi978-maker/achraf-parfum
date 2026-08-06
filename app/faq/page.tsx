@@ -13,7 +13,6 @@ export const metadata: Metadata = {
   title: "Questions fréquentes",
   description:
     "Authenticité, livraison, paiement, retours, conservation : toutes les réponses sur les parfums Achraf Parfum et nos conditions de vente au Maroc.",
-  alternates: { canonical: "/faq" },
 };
 
 const anchors: Record<string, string> = {

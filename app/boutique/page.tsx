@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   title: "La boutique — tous nos parfums",
   description:
     `${products.length} parfums sélectionnés et éprouvés : RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid, Maison Asrar. Filtrez par famille olfactive, genre, saison ou marque de créateur.`,
-  alternates: { canonical: "/boutique" },
 };
 
 const schema = {

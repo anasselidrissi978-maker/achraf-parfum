@@ -1,12 +1,29 @@
 import type { MetadataRoute } from "next";
 import { collections, designers, houses, products } from "@/lib/catalog";
 import { articles } from "@/lib/data/journal";
-import { SITE } from "@/lib/nav";
+import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
+
+type ChangeFrequency = MetadataRoute.Sitemap[number]["changeFrequency"];
+
+function localizedEntries(
+  path: string,
+  priority: number,
+  changeFrequency: ChangeFrequency,
+  lastModified: Date,
+): MetadataRoute.Sitemap {
+  return (["fr", "ar"] as const).map((locale) => ({
+    url: localizedPageUrl(locale, path),
+    lastModified,
+    changeFrequency,
+    priority,
+    alternates: { languages: localizedAlternates(path) },
+  }));
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  const statics: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
+  const statics: [string, number, ChangeFrequency][] = [
     ["", 1, "daily"],
     ["/boutique", 0.95, "daily"],
     ["/maisons", 0.8, "monthly"],
@@ -16,52 +33,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/promotions", 0.9, "daily"],
     ["/bientot-disponible", 0.7, "weekly"],
     ["/coffrets", 0.8, "monthly"],
+    ["/ibraq", 0.9, "weekly"],
     ["/journal", 0.7, "weekly"],
     ["/quiz", 0.7, "monthly"],
     ["/a-propos", 0.6, "yearly"],
     ["/contact", 0.6, "yearly"],
     ["/faq", 0.6, "monthly"],
-    ["/comparateur", 0.4, "monthly"],
-    ["/favoris", 0.3, "monthly"],
-    ["/mentions-legales", 0.2, "yearly"],
   ];
 
   return [
-    ...statics.map(([path, priority, changeFrequency]) => ({
-      url: `${SITE.url}${path}`,
-      lastModified: now,
-      changeFrequency,
-      priority,
-    })),
-    ...products.map((p) => ({
-      url: `${SITE.url}/parfum/${p.slug}`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: p.isBestSeller ? 0.9 : 0.75,
-    })),
-    ...houses.map((h) => ({
-      url: `${SITE.url}/maisons/${h.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
-    ...designers.map((d) => ({
-      url: `${SITE.url}/inspirations/${d.slug}`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
-    ...collections.map((c) => ({
-      url: `${SITE.url}/collections/${c.slug}`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    })),
-    ...articles.map((a) => ({
-      url: `${SITE.url}/journal/${a.slug}`,
-      lastModified: new Date(a.date),
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    })),
+    ...statics.flatMap(([path, priority, changeFrequency]) =>
+      localizedEntries(path || "/", priority, changeFrequency, now),
+    ),
+    ...products.flatMap((p) =>
+      localizedEntries(`/parfum/${p.slug}`, p.isBestSeller ? 0.9 : 0.75, "weekly", now),
+    ),
+    ...houses.flatMap((h) =>
+      localizedEntries(`/maisons/${h.slug}`, 0.8, "monthly", now),
+    ),
+    ...designers.flatMap((d) =>
+      localizedEntries(`/inspirations/${d.slug}`, 0.8, "weekly", now),
+    ),
+    ...collections.flatMap((c) =>
+      localizedEntries(`/collections/${c.slug}`, 0.8, "weekly", now),
+    ),
+    ...articles.flatMap((a) =>
+      localizedEntries(`/journal/${a.slug}`, 0.6, "yearly", new Date(a.date)),
+    ),
   ];
 }

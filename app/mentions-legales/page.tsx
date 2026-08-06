@@ -7,7 +7,6 @@ export const metadata: Metadata = {
   title: "Mentions légales & CGV",
   description:
     "Mentions légales, conditions générales de vente et politique de confidentialité d'Achraf Parfum.",
-  alternates: { canonical: "/mentions-legales" },
   robots: { index: false, follow: true },
 };
 

@@ -6,6 +6,7 @@ import { bestSellers } from "@/lib/catalog";
 import { articles, getArticle } from "@/lib/data/journal";
 import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
+import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { formatDate } from "@/lib/utils";
 import { ProductRail } from "@/components/product/ProductRail";
@@ -28,12 +29,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const a = getArticle(slug);
   if (!a) return {};
+  const locale = await pageLocale();
   return {
     title: a.title,
     description: a.excerpt,
-    alternates: { canonical: `/journal/${a.slug}` },
     openGraph: {
       type: "article",
+      url: localizedPageUrl(locale, `/journal/${a.slug}`),
       title: a.title,
       description: a.excerpt,
       publishedTime: a.date,
@@ -113,7 +115,7 @@ export default async function ArticlePage({
       <ParallaxMedia className="relative mx-auto max-h-[70vh] w-full max-w-[100rem] overflow-hidden">
         <Image
           src={a.cover}
-          alt=""
+          alt={a.title}
           width={2000}
           height={1125}
           priority
@@ -211,7 +213,7 @@ export default async function ArticlePage({
                   <Link href={localePath(locale, `/journal/${o.slug}`)} className="block overflow-hidden bg-cream">
                     <Image
                       src={o.cover}
-                      alt=""
+                      alt={o.title}
                       width={600}
                       height={450}
                       sizes="(max-width: 768px) 90vw, 30vw"
