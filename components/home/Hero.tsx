@@ -97,30 +97,15 @@ export function Hero() {
         </div>
       </motion.div>
 
-      <div
-        className="pointer-events-none absolute inset-0 z-10 opacity-100"
-        aria-label={locale === "ar" ? "عطرا إبراق: فرنش توباكو وبلو دايموند أكوا" : "Parfums IBRAQ : French Tobacco et Blue Diamond Aqua"}
-      >
-        <div className="absolute bottom-[8%] right-[25%] h-[33%] w-[53%] sm:right-[27%] sm:h-[35%] lg:bottom-[3%] lg:left-[45%] lg:right-auto lg:h-[67%] lg:w-[30%]">
-          <Image
-            src="/img/ibraq/french-tobacco-cutout.png"
-            alt="French Tobacco, parfum original IBRAQ"
-            fill
-            priority
-            sizes="(max-width:1024px) 53vw,30vw"
-            className="object-cover object-center opacity-100 drop-shadow-[0_28px_24px_rgba(65,48,25,.34)]"
-          />
-        </div>
-        <div className="absolute bottom-[7.5%] right-[-1%] h-[27%] w-[43%] sm:right-[1%] sm:h-[29%] lg:bottom-[3.5%] lg:left-[69%] lg:right-auto lg:h-[48%] lg:w-[23%]">
-          <Image
-            src="/img/ibraq/blue-diamond-cutout.png"
-            alt="Blue Diamond Aqua, parfum original IBRAQ"
-            fill
-            priority
-            sizes="(max-width:1024px) 43vw,23vw"
-            className="object-cover object-center opacity-100 drop-shadow-[0_24px_20px_rgba(65,48,25,.34)]"
-          />
-        </div>
+      <div className="pointer-events-none absolute bottom-0 left-[10%] right-[-6%] z-10 h-[57%] sm:left-[12%] sm:right-[-4%] sm:h-[58%] lg:left-[46%] lg:right-[2%] lg:h-[90%] xl:left-[47%] xl:right-[3%] xl:h-[92%]">
+        <Image
+          src="/img/ibraq/ibraq-trio-cutout.png"
+          alt={locale === "ar" ? "ثلاثة عطور أصلية من إبراق" : "Trois parfums originaux IBRAQ"}
+          fill
+          priority
+          sizes="(max-width: 1023px) 92vw, 52vw"
+          className="origin-bottom scale-[1.12] object-contain object-bottom drop-shadow-[0_30px_28px_rgba(65,48,25,.28)] lg:scale-[1.08]"
+        />
       </div>
 
       <div aria-hidden className="absolute inset-x-0 bottom-0 z-30 h-px bg-gold/35" />
