@@ -3,20 +3,19 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { getLocaleFromPathname, localePath, stripLocaleFromPath } from "@/lib/locale";
-import { CONTACT, primaryNav } from "@/lib/nav";
 import { useUI } from "@/lib/store";
-import { translateNavLabel, translations } from "@/lib/translation";
+import { translations } from "@/lib/translation";
 import { cx } from "@/lib/utils";
-import { IconChevron, IconClose, IconSearch, IconWhatsapp } from "@/components/ui/Icons";
+import { IconClose, IconSearch } from "@/components/ui/Icons";
 
 const EASE = [0.19, 1, 0.22, 1] as const;
 
-const ibraqGenderLinks = [
-  { value: "homme", fr: "Homme", ar: "رجال" },
-  { value: "femme", fr: "Femme", ar: "نساء" },
-  { value: "unisexe", fr: "Unisexe", ar: "للجنسين" },
+const genderLinks = [
+  { href: "/collections/homme", fr: "Parfums Homme", ar: "عطور رجالية" },
+  { href: "/collections/femme", fr: "Parfums Femme", ar: "عطور نسائية" },
+  { href: "/collections/unisexe", fr: "Parfums Unisexe", ar: "عطور للجنسين" },
 ] as const;
 
 export function MobileNav() {
@@ -26,7 +25,6 @@ export function MobileNav() {
   const open = useUI((state) => state.menuOpen);
   const toggleMenu = useUI((state) => state.toggleMenu);
   const openSearch = useUI((state) => state.openSearch);
-  const [ibraqOpen, setIbraqOpen] = useState(path.startsWith("/ibraq"));
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -70,10 +68,6 @@ export function MobileNav() {
   useEffect(() => {
     toggleMenu(false);
   }, [pathname, toggleMenu]);
-
-  useEffect(() => {
-    if (open) setIbraqOpen(path.startsWith("/ibraq"));
-  }, [open, path]);
 
   const close = () => toggleMenu(false);
   const launchSearch = () => {
@@ -131,53 +125,10 @@ export function MobileNav() {
 
             <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]" aria-label={locale === "ar" ? "التنقل" : "Navigation mobile"}>
               <ul>
-                {primaryNav.map((item) => {
-                  const active = path === item.href || (item.href !== "/" && path.startsWith(`${item.href}/`));
-
-                  if (item.label === "IBRAQ") {
-                    return (
-                      <li key={item.label} className="border-b border-forest/10">
-                        <button
-                          type="button"
-                          onClick={() => setIbraqOpen((value) => !value)}
-                          aria-expanded={ibraqOpen}
-                          className={cx(
-                            "flex min-h-[3.35rem] w-full items-center justify-between gap-3 px-5 py-3 text-start text-[0.82rem] font-semibold tracking-[0.05em] transition-colors duration-300 hover:bg-forest-tint hover:text-forest",
-                            active ? "bg-gold-pale/65 text-forest" : "text-ink",
-                          )}
-                        >
-                          <span>IBRAQ</span>
-                          <IconChevron width={17} height={17} className={cx("transition-transform duration-500 ease-[var(--ease-expo)]", ibraqOpen && "rotate-90")} />
-                        </button>
-                        <AnimatePresence initial={false}>
-                          {ibraqOpen && (
-                            <motion.ul
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.38, ease: EASE }}
-                              className="overflow-hidden bg-cream/60"
-                            >
-                              {ibraqGenderLinks.map((gender) => (
-                                <li key={gender.value}>
-                                  <Link
-                                    href={localePath(locale, `/ibraq?genre=${gender.value}`)}
-                                    onClick={close}
-                                    className="flex min-h-12 items-center border-t border-forest/8 px-8 text-[0.78rem] text-ink-soft transition-colors duration-300 hover:bg-forest hover:text-white"
-                                  >
-                                    {gender[locale]}
-                                  </Link>
-                                </li>
-                              ))}
-                            </motion.ul>
-                          )}
-                        </AnimatePresence>
-                      </li>
-                    );
-                  }
-
+                {genderLinks.map((item) => {
+                  const active = path === item.href;
                   return (
-                    <li key={item.label} className="border-b border-forest/10">
+                    <li key={item.href} className="border-b border-forest/10">
                       <Link
                         href={localePath(locale, item.href)}
                         onClick={close}
@@ -186,23 +137,11 @@ export function MobileNav() {
                           active ? "bg-gold-pale/65 text-forest" : "text-ink",
                         )}
                       >
-                        {translateNavLabel(item.label, locale)}
+                        {item[locale]}
                       </Link>
                     </li>
                   );
                 })}
-                <li className="border-b border-forest/10">
-                  <a
-                    href={CONTACT.whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={close}
-                    className="flex min-h-[3.35rem] items-center gap-3 px-5 py-3 text-[0.82rem] font-semibold text-forest transition-colors duration-300 hover:bg-forest hover:text-white"
-                  >
-                    <IconWhatsapp width={18} height={18} />
-                    WhatsApp
-                  </a>
-                </li>
               </ul>
             </nav>
 

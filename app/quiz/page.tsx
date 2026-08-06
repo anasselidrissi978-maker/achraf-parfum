@@ -136,7 +136,7 @@ export default function QuizPage() {
     return (
       <section className="relative flex min-h-[80dvh] items-center overflow-hidden bg-forest-deep text-cream">
         <Image
-          src="/img/products/goodness-oud-roses/hero.jpg"
+          src="/img/products/samah-onyx/hero.jpg"
           alt=""
           fill
           priority

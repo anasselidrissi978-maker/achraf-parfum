@@ -5,11 +5,11 @@ import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 
 const POSTS = [
   { img: "/img/products/samah-ruby/card.jpg", caption: "Samah Ruby · le rouge qui ne s'excuse pas" },
-  { img: "/img/products/prive-gold/card.jpg", caption: "Privé Gold sous la lumière du matin" },
-  { img: "/img/products/ana-al-awwal-rose/card.jpg", caption: "Nouvelle arrivée · Ana Al Awwal Rose" },
+  { img: "/img/products/prive-mystique-noir/card.jpg", caption: "Privé Mystique Noir sous la lumière du matin" },
+  { img: "/img/products/johra/card.jpg", caption: "Nouvelle arrivée · Johra" },
   { img: "/img/products/imperial-noir/card.jpg", caption: "Imperial Noir · notre best-seller homme" },
   { img: "/img/products/shanaya/card.jpg", caption: "L'été en flacon" },
-  { img: "/img/products/goodness-oud-roses/card.jpg", caption: "Coulisses · séance photo Goodness Oud" },
+  { img: "/img/products/aswaad/card.jpg", caption: "Coulisses · séance photo Aswaad" },
 ];
 
 export function Instagram() {

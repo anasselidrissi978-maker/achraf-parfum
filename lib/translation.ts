@@ -45,7 +45,7 @@ export const translations = {
   hero: {
     tagline: {
       fr: "Votre parfum… la couronne de votre élégance",
-      ar: "عطرك… تاج أناقتك",
+      ar: "عطرك.. تاج أناقتك",
     },
     subtitle: {
       fr: "Luxe · Élégance · Raffinement",

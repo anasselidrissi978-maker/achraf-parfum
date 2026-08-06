@@ -20,7 +20,7 @@ export const articles: Article[] = [
       "Ce n'est presque jamais la faute du parfum. Sept gestes qui changent tout, testés en boutique sur des centaines de clients.",
     date: "2026-07-18",
     readTime: 6,
-    cover: "/img/products/prive-gold/hero.jpg",
+    cover: "/img/products/prive-mystique-noir/hero.jpg",
     author: "L'équipe Achraf Parfum",
     body: [
       {
@@ -71,7 +71,7 @@ export const articles: Article[] = [
       "Boisé, chypré, fougère, oriental : le vocabulaire de la parfumerie n'est pas fait pour vous exclure. Voici la carte.",
     date: "2026-06-24",
     readTime: 8,
-    cover: "/img/products/goodness-oud-greatness/hero.jpg",
+    cover: "/img/products/samah-onyx/hero.jpg",
     author: "L'équipe Achraf Parfum",
     body: [
       {
@@ -122,7 +122,7 @@ export const articles: Article[] = [
       "Contrefaçon, dupe, inspiration, création originale : quatre choses très différentes que le marché confond volontiers.",
     date: "2026-05-30",
     readTime: 7,
-    cover: "/img/products/ana-al-awwal-blanc/hero.jpg",
+    cover: "/img/products/mahab/hero.jpg",
     author: "L'équipe Achraf Parfum",
     body: [
       {
@@ -171,7 +171,7 @@ export const articles: Article[] = [
       "Le cadeau le plus personnel qui soit — et le plus risqué. Notre méthode en cinq questions.",
     date: "2026-07-02",
     readTime: 5,
-    cover: "/img/products/samah-royale/hero.jpg",
+    cover: "/img/products/samah-ruby/hero.jpg",
     author: "L'équipe Achraf Parfum",
     body: [
       {

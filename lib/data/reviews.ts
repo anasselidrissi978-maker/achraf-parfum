@@ -3,26 +3,6 @@ import type { Review } from "@/lib/types";
 /** Avis vitrine — à remplacer par la source réelle (Judge.me, Loox, avis vérifiés). */
 export const featuredReviews: Review[] = [
   {
-    id: "r1",
-    author: "Yasmine B.",
-    city: "Casablanca",
-    rating: 5,
-    date: "2026-07-12",
-    title: "Je ne pensais pas que ça tiendrait autant",
-    body: "J'ai acheté Samah Pearl après avoir hésité des semaines. Mise le matin, je la sentais encore le soir en rentrant. Ma sœur m'a demandé la référence trois fois. Le conseil en boutique a fait la différence — on m'a fait essayer trois flacons avant de trancher.",
-    verified: true,
-  },
-  {
-    id: "r2",
-    author: "Mehdi A.",
-    city: "Rabat",
-    rating: 5,
-    date: "2026-06-28",
-    title: "Enfin une alternative honnête",
-    body: "Je cherchais quelque chose dans l'esprit d'Aventus sans y mettre 3 000 dirhams. Ana Al Awwal Blanc fait le travail, et la fiche produit était claire sur ce que c'était — pas de promesse exagérée. Livré en 48 h à Rabat.",
-    verified: true,
-  },
-  {
     id: "r3",
     author: "Salma T.",
     city: "Marrakech",
@@ -50,16 +30,6 @@ export const featuredReviews: Review[] = [
     date: "2026-07-21",
     title: "Service client irréprochable",
     body: "Je m'étais trompée de référence. Un message WhatsApp, et l'échange a été réglé en deux jours sans discussion. C'est rare.",
-    verified: true,
-  },
-  {
-    id: "r6",
-    author: "Karim L.",
-    city: "Casablanca",
-    rating: 5,
-    date: "2026-06-08",
-    title: "Ma troisième commande",
-    body: "J'y vais maintenant les yeux fermés. Golden Elixir Reserve est devenu ma signature d'hiver. Le fond cognac-vanille est vraiment beau, ça ne sent pas le sucre bon marché.",
     verified: true,
   },
 ];

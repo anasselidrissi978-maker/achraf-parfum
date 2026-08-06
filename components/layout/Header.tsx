@@ -5,11 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getLocaleFromPathname, localePath, stripLocaleFromPath } from "@/lib/locale";
-import { CONTACT, primaryNav } from "@/lib/nav";
+import { primaryNav } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
 import { translateNavLabel, translations } from "@/lib/translation";
 import { cx } from "@/lib/utils";
-import { IconBag, IconMenu, IconSearch, IconTruck, IconWhatsapp } from "@/components/ui/Icons";
+import { IconBag, IconMenu, IconSearch, IconTruck } from "@/components/ui/Icons";
 
 const MENU_EASE = [0.19, 1, 0.22, 1] as const;
 
@@ -25,7 +25,7 @@ export function Header() {
   useEffect(() => setMounted(true), []);
 
   return <>
-    <div className="relative z-50 bg-forest-deep text-cream"><div className="shell-wide flex min-h-9 items-center justify-between gap-3 py-2 text-[0.64rem] uppercase tracking-[0.18em]"><span className="flex items-center gap-2"><IconTruck width={15} height={15} className="text-gold" />{translations.topbar.delivery[locale]}</span><a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="flex min-h-6 items-center gap-2 text-gold-light transition-colors duration-300 hover:text-white"><IconWhatsapp width={15} height={15} /><span className="max-sm:sr-only">WhatsApp</span></a></div></div>
+    <div className="relative z-50 bg-forest-deep text-cream"><div className="shell-wide flex min-h-9 items-center justify-between gap-3 py-2 text-[0.64rem] uppercase tracking-[0.18em]"><span className="flex items-center gap-2"><IconTruck width={15} height={15} className="text-gold" />{translations.topbar.delivery[locale]}</span></div></div>
     <header className="sticky top-0 z-[60] border-b border-forest/10 bg-cream/95 backdrop-blur-xl">
       <div className="shell-wide grid h-[4.375rem] grid-cols-[3rem_minmax(0,1fr)_6rem] items-center gap-2 xl:flex xl:h-[4.75rem] xl:gap-5">
         <motion.button
@@ -38,7 +38,7 @@ export function Header() {
         >
           <IconMenu width={22} height={22} strokeWidth={1.45} />
         </motion.button>
-        <Link href={localePath(locale, "/")} className="min-w-0 text-center xl:shrink-0 xl:text-start" aria-label="Achraf Parfum — accueil"><span className="block whitespace-nowrap font-display text-[1.2rem] font-medium tracking-[0.08em] text-forest-deep sm:text-[1.55rem] xl:text-[1.72rem]">ACHRAF PARFUM</span><span className="block text-[0.54rem] tracking-[0.2em] text-gold-dark" dir="rtl">عطرك… تاج أناقتك</span></Link>
+        <Link href={localePath(locale, "/")} className="min-w-0 text-center xl:shrink-0 xl:text-start" aria-label="Achraf Parfum — accueil"><span className="block whitespace-nowrap font-display text-[1.2rem] font-medium tracking-[0.08em] text-forest-deep sm:text-[1.55rem] xl:text-[1.72rem]">ACHRAF PARFUM</span><span className="block text-[0.54rem] tracking-[0.2em] text-gold-dark" dir="rtl">عطرك.. تاج أناقتك</span></Link>
         <nav className="mx-auto hidden h-full min-w-0 flex-1 xl:block" aria-label="Navigation principale"><ul className="flex h-full items-center justify-center gap-4 2xl:gap-6">{primaryNav.map((item) => {
           const href = localePath(locale, item.href); const active = path === item.href || (item.href !== "/" && path.startsWith(`${item.href}/`));
           return <li key={item.label} className="relative flex h-full items-center">

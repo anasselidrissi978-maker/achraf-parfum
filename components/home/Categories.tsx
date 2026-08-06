@@ -11,11 +11,11 @@ import { translations } from "@/lib/translation";
 /** Les visuels viennent du catalogue ; libellés et liens sont localisés. */
 const CATEGORIES = [
   { key: "men", href: "/collections/homme", image: "/img/products/imperial-blue/card.jpg" },
-  { key: "women", href: "/collections/femme", image: "/img/products/samah-pearl/card.jpg" },
-  { key: "unisex", href: "/collections/unisexe", image: "/img/products/golden-elixir/card.jpg" },
-  { key: "sets", href: "/coffrets", image: "/img/products/samah-royale/card.jpg" },
+  { key: "women", href: "/collections/femme", image: "/img/products/shanaya/card.jpg" },
+  { key: "unisex", href: "/collections/unisexe", image: "/img/products/samah-onyx/card.jpg" },
+  { key: "sets", href: "/coffrets", image: "/img/products/samah-amethyst/card.jpg" },
   { key: "fresh", href: "/nouveautes", image: "/img/products/elyssia-aura/card.jpg" },
-  { key: "deals", href: "/promotions", image: "/img/products/prive-rouge/card.jpg" },
+  { key: "deals", href: "/promotions", image: "/img/products/celesto-intense/card.jpg" },
 ] as const;
 
 export function Categories() {

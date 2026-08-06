@@ -89,7 +89,7 @@ function GoldDefs() {
 export function LogoCartouche({
   variant = "full",
   className,
-  tagline = "عطرك… تاج أناقتك",
+  tagline = "عطرك.. تاج أناقتك",
 }: {
   variant?: "full" | "compact";
   className?: string;
@@ -267,7 +267,7 @@ export function Logo({
   compact,
   variant,
   showTagline = true,
-  tagline = "عطرك… تاج أناقتك",
+  tagline = "عطرك.. تاج أناقتك",
   href = "/",
 }: {
   className?: string;
