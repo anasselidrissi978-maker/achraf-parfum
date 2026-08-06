@@ -16,6 +16,7 @@ create table if not exists public.brands (
   name text not null,
   slug text not null unique,
   logo_url text,
+  display_order integer not null default 0,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -37,6 +38,7 @@ create table if not exists public.products (
   name text not null,
   slug text not null unique,
   description text,
+  description_ar text,
   sku text unique,
   price numeric(12,2) not null default 0 check (price >= 0),
   compare_at_price numeric(12,2) check (compare_at_price is null or compare_at_price >= 0),
@@ -52,7 +54,12 @@ create table if not exists public.products (
   image_url text,
   gallery text[] not null default '{}',
   availability text not null default 'draft' check (availability in ('available', 'low_stock', 'out_of_stock', 'draft')),
+  low_stock_threshold integer not null default 5 check (low_stock_threshold >= 0),
   is_active boolean not null default true,
+  is_featured boolean not null default false,
+  display_order integer not null default 0,
+  seo_title text,
+  seo_description text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -73,6 +80,8 @@ create table if not exists public.orders (
   order_number text not null unique default ('AP-' || to_char(now(), 'YYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6))),
   customer_id uuid references public.customers(id) on delete set null,
   status text not null default 'new' check (status in ('new', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled')),
+  payment_status text not null default 'unpaid' check (payment_status in ('paid', 'unpaid', 'partial')),
+  payment_method text,
   subtotal numeric(12,2) not null default 0 check (subtotal >= 0),
   delivery_fee numeric(12,2) not null default 0 check (delivery_fee >= 0),
   total numeric(12,2) not null default 0 check (total >= 0),
@@ -94,11 +103,26 @@ create table if not exists public.order_items (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.order_status_history (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  status text not null check (status in ('new', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled')),
+  note text,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.store_settings (
   id smallint primary key default 1 check (id = 1),
+  store_name text not null default 'Achraf Parfum',
   whatsapp text,
   phone text,
   address text,
+  instagram text,
+  facebook text,
+  opening_hours text,
+  logo_url text,
+  banner_url text,
   delivery_fee numeric(12,2) not null default 0 check (delivery_fee >= 0),
   free_delivery_from numeric(12,2) check (free_delivery_from is null or free_delivery_from >= 0),
   updated_at timestamptz not null default now()
@@ -151,6 +175,7 @@ alter table public.products enable row level security;
 alter table public.customers enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
+alter table public.order_status_history enable row level security;
 alter table public.store_settings enable row level security;
 
 create policy "profiles_select_self_or_admin" on public.profiles for select to authenticated
@@ -161,7 +186,7 @@ using (public.is_admin()) with check (public.is_admin());
 do $$
 declare table_name text;
 begin
-  foreach table_name in array array['brands', 'categories', 'products', 'customers', 'orders', 'order_items', 'store_settings']
+  foreach table_name in array array['brands', 'categories', 'products', 'customers', 'orders', 'order_items', 'order_status_history', 'store_settings']
   loop
     execute format('drop policy if exists admin_all on public.%I', table_name);
     execute format('create policy admin_all on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', table_name);
@@ -184,4 +209,3 @@ using (bucket_id = 'product-images' and public.is_admin());
 
 -- Après avoir créé le premier utilisateur dans Supabase Auth, le promouvoir ainsi :
 -- update public.profiles set role = 'admin' where id = '<USER_UUID>';
-

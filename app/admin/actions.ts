@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import type { OrderStatus, ProductAvailability, ProductGender } from "@/lib/supabase/database.types";
+import type { OrderStatus, PaymentStatus, ProductAvailability, ProductGender } from "@/lib/supabase/database.types";
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 const optional = (formData: FormData, key: string) => text(formData, key) || null;
@@ -45,6 +45,23 @@ async function uploadProductImage(formData: FormData, slug: string) {
   return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
 
+async function uploadGallery(formData: FormData, slug: string) {
+  const current = list(formData, "current_gallery");
+  const files = formData.getAll("gallery").filter((value): value is File => value instanceof File && value.size > 0);
+  if (!files.length) return current;
+  const supabase = await requireAdmin();
+  const urls = await Promise.all(files.map(async (file) => {
+    if (file.size > 5 * 1024 * 1024) throw new Error("Chaque image doit peser moins de 5 Mo.");
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) throw new Error("Format de galerie non accepté.");
+    const extension = file.name.split(".").pop()?.toLowerCase() || "webp";
+    const path = `${slug}/gallery-${crypto.randomUUID()}.${extension}`;
+    const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type });
+    if (error) throw new Error(error.message);
+    return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  }));
+  return [...current, ...urls];
+}
+
 export async function saveProduct(formData: FormData) {
   const supabase = await requireAdmin();
   const id = optional(formData, "id");
@@ -52,20 +69,38 @@ export async function saveProduct(formData: FormData) {
   if (!name) throw new Error("Le nom du produit est obligatoire.");
   const slug = slugify(text(formData, "slug") || name);
   const imageUrl = await uploadProductImage(formData, slug);
+  const gallery = await uploadGallery(formData, slug);
+  const stock = Math.max(0, number(formData, "stock"));
+  const lowStockThreshold = Math.max(0, number(formData, "low_stock_threshold"));
+  const availability: ProductAvailability = stock === 0 ? "out_of_stock" : stock <= lowStockThreshold ? "low_stock" : (text(formData, "availability") as ProductAvailability || "available");
   const payload = {
-    name, slug, description: optional(formData, "description"), sku: optional(formData, "sku"),
+    name, slug, description: optional(formData, "description"), description_ar: optional(formData, "description_ar"), sku: optional(formData, "sku"),
     price: number(formData, "price"), compare_at_price: optional(formData, "compare_at_price") ? number(formData, "compare_at_price") : null,
-    stock: number(formData, "stock"), category_id: optional(formData, "category_id"), brand_id: optional(formData, "brand_id"),
+    stock, low_stock_threshold: lowStockThreshold, category_id: optional(formData, "category_id"), brand_id: optional(formData, "brand_id"),
     gender: text(formData, "gender") as ProductGender, concentration: optional(formData, "concentration"),
     size_ml: optional(formData, "size_ml") ? number(formData, "size_ml") : null,
     notes_top: list(formData, "notes_top"), notes_heart: list(formData, "notes_heart"), notes_base: list(formData, "notes_base"),
-    image_url: imageUrl, availability: text(formData, "availability") as ProductAvailability,
-    is_active: formData.get("is_active") === "on",
+    image_url: imageUrl, gallery, availability,
+    is_active: formData.get("is_active") === "on", is_featured: formData.get("is_featured") === "on",
+    display_order: number(formData, "display_order"), seo_title: optional(formData, "seo_title"), seo_description: optional(formData, "seo_description"),
   };
   const result = id ? await supabase.from("products").update(payload).eq("id", id) : await supabase.from("products").insert(payload);
   if (result.error) throw new Error(result.error.message);
   revalidatePath("/admin/produits");
   redirect("/admin/produits");
+}
+
+export async function duplicateProduct(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = text(formData, "id");
+  const { data: source, error: readError } = await supabase.from("products").select("*").eq("id", id).single();
+  if (readError || !source) throw new Error(readError?.message ?? "Produit introuvable.");
+  const { id: _id, created_at: _createdAt, updated_at: _updatedAt, ...copy } = source;
+  void _id; void _createdAt; void _updatedAt;
+  const suffix = crypto.randomUUID().slice(0, 6);
+  const { error } = await supabase.from("products").insert({ ...copy, name: `${source.name} — copie`, slug: `${source.slug}-copie-${suffix}`, sku: source.sku ? `${source.sku}-${suffix}` : null, is_active: false });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/produits");
 }
 
 export async function deleteProduct(formData: FormData) {
@@ -79,7 +114,7 @@ export async function saveBrand(formData: FormData) {
   const supabase = await requireAdmin();
   const id = optional(formData, "id");
   const name = text(formData, "name");
-  const payload = { name, slug: slugify(text(formData, "slug") || name), logo_url: optional(formData, "logo_url"), is_active: formData.get("is_active") === "on" };
+  const payload = { name, slug: slugify(text(formData, "slug") || name), logo_url: optional(formData, "logo_url"), display_order: number(formData, "display_order"), is_active: formData.get("is_active") === "on" };
   const result = id ? await supabase.from("brands").update(payload).eq("id", id) : await supabase.from("brands").insert(payload);
   if (result.error) throw new Error(result.error.message);
   revalidatePath("/admin/marques");
@@ -112,7 +147,20 @@ export async function deleteCategory(formData: FormData) {
 export async function updateOrderStatus(formData: FormData) {
   const supabase = await requireAdmin();
   const id = text(formData, "id");
-  const { error } = await supabase.from("orders").update({ status: text(formData, "status") as OrderStatus }).eq("id", id);
+  const status = text(formData, "status") as OrderStatus;
+  const { error } = await supabase.from("orders").update({ status }).eq("id", id);
+  if (error) throw new Error(error.message);
+  const { data: { user } } = await supabase.auth.getUser();
+  const { error: historyError } = await supabase.from("order_status_history").insert({ order_id: id, status, note: optional(formData, "status_note"), created_by: user?.id ?? null });
+  if (historyError) throw new Error(historyError.message);
+  revalidatePath("/admin/commandes");
+  revalidatePath(`/admin/commandes/${id}`);
+}
+
+export async function updatePaymentStatus(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = text(formData, "id");
+  const { error } = await supabase.from("orders").update({ payment_status: text(formData, "payment_status") as PaymentStatus, payment_method: optional(formData, "payment_method") }).eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath("/admin/commandes");
   revalidatePath(`/admin/commandes/${id}`);
@@ -121,10 +169,11 @@ export async function updateOrderStatus(formData: FormData) {
 export async function saveSettings(formData: FormData) {
   const supabase = await requireAdmin();
   const { error } = await supabase.from("store_settings").upsert({
-    id: 1, whatsapp: optional(formData, "whatsapp"), phone: optional(formData, "phone"), address: optional(formData, "address"),
+    id: 1, store_name: text(formData, "store_name") || "Achraf Parfum", whatsapp: optional(formData, "whatsapp"), phone: optional(formData, "phone"), address: optional(formData, "address"),
+    instagram: optional(formData, "instagram"), facebook: optional(formData, "facebook"), opening_hours: optional(formData, "opening_hours"),
+    logo_url: optional(formData, "logo_url"), banner_url: optional(formData, "banner_url"),
     delivery_fee: number(formData, "delivery_fee"), free_delivery_from: optional(formData, "free_delivery_from") ? number(formData, "free_delivery_from") : null,
   });
   if (error) throw new Error(error.message);
   revalidatePath("/admin/parametres");
 }
-

@@ -14,6 +14,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     await supabase.auth.signOut();
     redirect("/admin/login?error=unauthorized");
   }
-  return <AdminShell email={user.email ?? "Administrateur"}>{children}</AdminShell>;
+  const { count: alertCount } = await supabase.from("products").select("*", { count: "exact", head: true }).lte("stock", 5).eq("is_active", true);
+  return <AdminShell email={user.email ?? "Administrateur"} alertCount={alertCount ?? 0}>{children}</AdminShell>;
 }
-

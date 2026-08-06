@@ -22,12 +22,13 @@ export function EmptyState({ title, description }: { title: string; description:
 
 export function StatusBadge({ value }: { value: string }) {
   const labels: Record<string, string> = {
-    new: "Nouvelle", confirmed: "Confirmée", preparing: "Préparation", shipped: "Expédiée", delivered: "Livrée", cancelled: "Annulée",
-    available: "Disponible", low_stock: "Stock faible", out_of_stock: "Rupture", draft: "Brouillon",
+    new: "Nouvelle", confirmed: "Confirmée", preparing: "En préparation", shipped: "Expédiée", delivered: "Livrée", cancelled: "Annulée",
+    available: "Disponible", low_stock: "Stock faible", out_of_stock: "Rupture", draft: "Brouillon", paid: "Payée", unpaid: "Impayée", partial: "Partielle",
   };
   const colors: Record<string, string> = {
     new: "bg-blue-50 text-blue-700", confirmed: "bg-violet-50 text-violet-700", preparing: "bg-amber-50 text-amber-700", shipped: "bg-cyan-50 text-cyan-700", delivered: "bg-emerald-50 text-emerald-700", cancelled: "bg-red-50 text-red-700",
     available: "bg-emerald-50 text-emerald-700", low_stock: "bg-amber-50 text-amber-700", out_of_stock: "bg-red-50 text-red-700", draft: "bg-stone/50 text-muted",
+    paid: "bg-emerald-50 text-emerald-700", unpaid: "bg-red-50 text-red-700", partial: "bg-amber-50 text-amber-700",
   };
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] ${colors[value] ?? "bg-stone/50 text-muted"}`}>{labels[value] ?? value}</span>;
 }
@@ -39,4 +40,3 @@ export const secondaryButtonClass = "inline-flex min-h-10 items-center justify-c
 
 export function money(value: number) { return new Intl.NumberFormat("fr-MA", { style: "currency", currency: "MAD", maximumFractionDigits: 0 }).format(value); }
 export function shortDate(value: string) { return new Intl.DateTimeFormat("fr-MA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
-
