@@ -97,14 +97,14 @@ export function Hero() {
         </div>
       </motion.div>
 
-      <div className="pointer-events-none absolute bottom-0 left-[10%] right-[-6%] z-10 h-[57%] sm:left-[12%] sm:right-[-4%] sm:h-[58%] lg:left-[46%] lg:right-[2%] lg:h-[90%] xl:left-[47%] xl:right-[3%] xl:h-[92%]">
+      <div className="pointer-events-none absolute bottom-0 left-[-25%] right-[-20%] z-10 h-[50%] sm:left-[-18%] sm:right-[-15%] sm:h-[53%] lg:left-[25%] lg:right-[-1%] lg:h-[96%] xl:left-[27%] xl:h-[98%]">
         <Image
-          src="/img/ibraq/ibraq-trio-cutout.png"
-          alt={locale === "ar" ? "ثلاثة عطور أصلية من إبراق" : "Trois parfums originaux IBRAQ"}
+          src="/img/ibraq/ibraq-reference-trio-cutout.png"
+          alt={locale === "ar" ? "ثلاثة عطور فاخرة مع مكونات عطرية" : "Trois parfums de luxe entourés de leurs ingrédients olfactifs"}
           fill
           priority
-          sizes="(max-width: 1023px) 92vw, 52vw"
-          className="origin-bottom scale-[1.12] object-contain object-bottom drop-shadow-[0_30px_28px_rgba(65,48,25,.28)] lg:scale-[1.08]"
+          sizes="(max-width: 1023px) 145vw, 76vw"
+          className="object-contain object-bottom drop-shadow-[0_30px_28px_rgba(65,48,25,.24)]"
         />
       </div>
 
