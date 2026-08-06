@@ -70,7 +70,11 @@ const orgSchema = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
-  const locale = getPreferredLocale(await headers(), cookieStore.get(LOCALE_COOKIE)?.value);
+  const headerStore = await headers();
+  const isAdmin = headerStore.get("x-achraf-admin") === "1";
+  const locale = isAdmin
+    ? "fr"
+    : getPreferredLocale(headerStore, cookieStore.get(LOCALE_COOKIE)?.value);
 
   return (
     <html
@@ -80,30 +84,36 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${cormorant.variable} ${inter.variable}`}
     >
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
-        />
-        <a
-          href="#contenu"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-200 focus:bg-forest focus:px-5 focus:py-3 focus:text-2xs focus:uppercase focus:tracking-[0.18em] focus:text-cream"
-        >
-          {translations.header.skipToContent[locale]}
-        </a>
+        {isAdmin ? (
+          children
+        ) : (
+          <>
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+            />
+            <a
+              href="#contenu"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-200 focus:bg-forest focus:px-5 focus:py-3 focus:text-2xs focus:uppercase focus:tracking-[0.18em] focus:text-cream"
+            >
+              {translations.header.skipToContent[locale]}
+            </a>
 
-        <SmoothScroll />
-        <Header />
-        <MobileNav />
+            <SmoothScroll />
+            <Header />
+            <MobileNav />
 
-        <main id="contenu">{children}</main>
+            <main id="contenu">{children}</main>
 
-        <Footer />
+            <Footer />
 
-        <CartDrawer />
-        <SearchOverlay />
-        <QuickView />
-        <CompareBar />
-        <Toaster />
+            <CartDrawer />
+            <SearchOverlay />
+            <QuickView />
+            <CompareBar />
+            <Toaster />
+          </>
+        )}
       </body>
     </html>
   );

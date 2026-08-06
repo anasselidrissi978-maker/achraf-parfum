@@ -1497,6 +1497,136 @@
     "hero": "/img/products/freeze/hero.jpg",
     "compare": "/img/products/freeze/compare.jpg"
    }
+  },
+  {
+   "slug": "ibraq-french-tobacco",
+   "name": "French Tobacco",
+   "house": "ibraq",
+   "inspiredBy": null,
+   "inspiredHouse": null,
+   "inspiredSlug": null,
+   "gender": "mixte",
+   "family": "ambree-tabac",
+   "familyLabel": "Ambrée Tabac",
+   "familyDesc": "Agrumes éclatants, tabac vert, épices et bois chauds.",
+   "notes": {
+    "top": [
+     "Orange sanguine",
+     "Pomme verte",
+     "Mandarine"
+    ],
+    "heart": [
+     "Tabac français vert",
+     "Néroli",
+     "Cannelle",
+     "Gingembre"
+    ],
+    "base": [
+     "Bois de gaïac",
+     "Citronnelle",
+     "Oliban",
+     "Iris"
+    ]
+   },
+   "concentration": "extrait",
+   "concentrationLabel": "Extrait de Parfum",
+   "size": 100,
+   "price": 0,
+   "compareAt": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "stock": 1,
+   "status": "in",
+   "seasons": [
+    "Printemps",
+    "Été",
+    "Automne"
+   ],
+   "occasions": [
+    "Journée",
+    "Soirée",
+    "Occasions spéciales"
+   ],
+   "intensity": 8,
+   "longevity": 8,
+   "sillage": 8,
+   "colors": [
+    "#f3ead0",
+    "#d5b46c",
+    "#b58b43",
+    "#f8f5ec",
+    "#574323"
+   ],
+   "isNew": true,
+   "isBestSeller": false,
+   "images": {
+    "card": "/img/ibraq/french-tobacco.png",
+    "hero": "/img/ibraq/french-tobacco.png",
+    "compare": "/img/ibraq/french-tobacco.png"
+   }
+  },
+  {
+   "slug": "ibraq-blue-diamond-aqua",
+   "name": "Blue Diamond Aqua",
+   "house": "ibraq",
+   "inspiredBy": null,
+   "inspiredHouse": null,
+   "inspiredSlug": null,
+   "gender": "mixte",
+   "family": "aquatique-boisee",
+   "familyLabel": "Aquatique Boisée",
+   "familyDesc": "Bergamote, souffle marin, musc et patchouli.",
+   "notes": {
+    "top": [
+     "Bergamote",
+     "Notes aquatiques",
+     "Safran"
+    ],
+    "heart": [
+     "Romarin",
+     "Ylang-ylang",
+     "Agrumes"
+    ],
+    "base": [
+     "Encens",
+     "Musc",
+     "Patchouli"
+    ]
+   },
+   "concentration": "edp",
+   "concentrationLabel": "Eau de Parfum",
+   "size": 150,
+   "price": 0,
+   "compareAt": null,
+   "rating": 0,
+   "reviewCount": 0,
+   "stock": 1,
+   "status": "in",
+   "seasons": [
+    "Printemps",
+    "Été"
+   ],
+   "occasions": [
+    "Journée",
+    "Soirée"
+   ],
+   "intensity": 9,
+   "longevity": 9,
+   "sillage": 9,
+   "colors": [
+    "#dce9eb",
+    "#a9ccd9",
+    "#83aabc",
+    "#c5b39a",
+    "#7c97ad"
+   ],
+   "isNew": true,
+   "isBestSeller": false,
+   "images": {
+    "card": "/img/ibraq/blue-diamond.png",
+    "hero": "/img/ibraq/blue-diamond.png",
+    "compare": "/img/ibraq/blue-diamond.png"
+   }
   }
  ],
  "designers": {
@@ -1608,6 +1738,24 @@
   }
  },
  "houses": {
+  "ibraq": {
+   "name": "IBRAQ",
+   "origin": "Arabie saoudite",
+   "founded": "—",
+   "tagline": "L’héritage d’Ibrahim Al Qurashi, dans l’esprit IBRAQ",
+   "short": "Maison saoudienne qui réunit traditions parfumées et compositions contemporaines.",
+   "story": "IBRAQ prolonge un héritage de parfumerie arabe à travers des collections aux identités franches, du tabac travaillé aux accords aquatiques et boisés.",
+   "signature": "Des concentrations généreuses et des sillages affirmés, portés par des flacons immédiatement reconnaissables.",
+   "ambience": {
+    "bg": "#0b241c",
+    "surface": "#f4ede0",
+    "fg": "#f7f1e7",
+    "accent": "#c5a35f",
+    "accentSoft": "#e4d3a8",
+    "dark": true
+   },
+   "hero": "/img/ibraq/french-tobacco.png"
+  },
   "riiffs": {
    "name": "RiiFFS",
    "origin": "Émirats arabes unis",

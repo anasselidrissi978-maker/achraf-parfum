@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@/lib/supabase/database.types";
+import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 const LOCALES = ["fr", "ar"] as const;
 const DEFAULT_LOCALE = "fr" as const;
@@ -18,11 +21,42 @@ const stripLocale = (pathname: string) => {
  */
 const isPublicAsset = (pathname: string) => pathname.includes(".");
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (pathname.startsWith("/_next") || isPublicAsset(pathname)) {
     return NextResponse.next();
+  }
+
+  const localizedAdmin = pathname.match(/^\/(?:fr|ar)(\/admin(?:\/.*)?$)/);
+  if (localizedAdmin) {
+    const canonicalAdminUrl = request.nextUrl.clone();
+    canonicalAdminUrl.pathname = localizedAdmin[1];
+    return NextResponse.redirect(canonicalAdminUrl);
+  }
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-achraf-admin", "1");
+
+    let response = NextResponse.next({ request: { headers: requestHeaders } });
+
+    if (isSupabaseConfigured) {
+      const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
+        cookies: {
+          getAll: () => request.cookies.getAll(),
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+            response = NextResponse.next({ request: { headers: requestHeaders } });
+            cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+          },
+        },
+      });
+
+      await supabase.auth.getUser();
+    }
+
+    return response;
   }
 
   const localeMatch = pathname.match(/^\/(fr|ar)(?:\/|$)/);

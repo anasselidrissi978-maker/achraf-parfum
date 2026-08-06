@@ -16,7 +16,7 @@ const EASE = [0.19, 1, 0.22, 1] as const;
 
 /** Suggestions de recherche — noms propres, identiques dans les deux langues. */
 const SUGGESTIONS = [
-  "RiiFFS", "Nusuk", "Riviera de Milán", "Gulf Orchid", "Maison Asrar",
+  "IBRAQ", "RiiFFS", "Nusuk", "Riviera de Milán", "Gulf Orchid", "Maison Asrar",
 ];
 
 /* Index de recherche pré-calculé — nom, maison, famille, notes, inspiration. */

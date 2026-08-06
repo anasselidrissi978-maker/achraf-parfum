@@ -10,40 +10,120 @@ import { CONTACT } from "@/lib/nav";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 const copy = {
-  eyebrow: { fr: "Maison de parfum depuis 1929", ar: "دار عطور منذ عام 1929" },
-  title: { fr: "Votre parfum, votre couronne d'élégance", ar: "عطرك.. تاج أناقتك" },
+  title: { fr: "Votre parfum, votre couronne d’élégance", ar: "عطرك.. تاج أناقتك" },
   shop: { fr: "Découvrir la boutique", ar: "اكتشف المتجر" },
   order: { fr: "Commander IBRAQ", ar: "اطلب إبراق" },
 };
 
 export function Hero() {
   const locale = getLocaleFromPathname(usePathname());
-  const message = encodeURIComponent(locale === "ar" ? "السلام عليكم، أريد الاستفسار عن عطور إبراق المتوفرة." : "Bonjour, je souhaite connaître les parfums IBRAQ disponibles.");
+  const alternateLocale = locale === "fr" ? "ar" : "fr";
+  const message = encodeURIComponent(
+    locale === "ar"
+      ? "السلام عليكم، أريد الاستفسار عن عطور إبراق المتوفرة."
+      : "Bonjour, je souhaite connaître les parfums IBRAQ disponibles.",
+  );
+
   return (
-    <section id="ibraq" className="relative isolate overflow-hidden border-b border-forest/10 bg-cream">
-      <div aria-hidden className="absolute -left-24 top-10 size-72 rounded-full bg-[#d8c39d]/25 blur-3xl" />
-      <div aria-hidden className="absolute -right-20 bottom-0 size-80 rounded-full bg-forest/10 blur-3xl" />
-      <div className="shell relative grid min-h-[calc(100svh-9rem)] items-center gap-10 py-12 sm:py-16 lg:grid-cols-[0.86fr_1.14fr] lg:gap-16 lg:py-20">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease }} className="relative z-10 max-w-2xl">
-          <div className="flex items-center gap-4 text-forest-deep">
-            <Image src="/img/ibraq/mark.png" alt="Emblème officiel IBRAQ" width={72} height={88} priority className="h-14 w-auto object-contain sm:h-16" />
-            <div className="border-s border-forest/20 ps-4"><p className="font-display text-[2.45rem] font-medium leading-none tracking-[0.2em] sm:text-[3rem]">IBRAQ</p><p lang="ar" dir="rtl" className="mt-1 text-xl leading-none">إبراق</p></div>
-          </div>
-          <p className="mt-9 text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#8a6541]">{copy.eyebrow[locale]}</p>
-          <h1 className="mt-5 max-w-xl text-[clamp(2.8rem,8.5vw,6.2rem)] leading-[0.9] text-forest-deep">{copy.title[locale]}</h1>
-          <p lang={locale === "fr" ? "ar" : "fr"} dir={locale === "fr" ? "rtl" : "ltr"} className="mt-5 max-w-xl font-display text-[1.6rem] leading-snug text-[#8b6543] sm:text-[1.9rem]">{locale === "fr" ? copy.title.ar : copy.title.fr}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href={localePath(locale, "/boutique")} className="inline-flex min-h-13 items-center justify-center gap-3 bg-forest px-7 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-forest-soft">{copy.shop[locale]}<IconArrowRight width={16} height={16} /></Link>
-            <a href={`${CONTACT.whatsapp}?text=${message}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-13 items-center justify-center gap-3 border border-forest/30 bg-white/45 px-7 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition-colors duration-300 hover:bg-white"><IconWhatsapp width={17} height={17} />{copy.order[locale]}</a>
-          </div>
-        </motion.div>
-        <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, delay: 0.15, ease }} className="relative mx-auto h-[25rem] w-full max-w-[42rem] sm:h-[34rem] lg:h-[42rem]">
-          <div className="absolute inset-x-[10%] bottom-2 top-0 overflow-hidden bg-white shadow-[0_32px_80px_-40px_rgba(7,31,24,0.42)] sm:inset-x-[12%]"><Image src="/img/ibraq/french-tobacco.png" alt="French Tobacco, parfum original IBRAQ" fill priority sizes="(max-width:1024px) 80vw,42vw" className="object-cover" /></div>
-          <div className="absolute bottom-0 left-0 w-[42%] overflow-hidden border-[6px] border-cream bg-black shadow-xl sm:border-[10px]"><Image src="/img/ibraq/blue-diamond-editorial.jpg" alt="Blue Diamond Aqua, parfum original IBRAQ" width={1000} height={1000} className="aspect-square w-full object-cover" /></div>
-          <div className="absolute right-0 top-[12%] w-[34%] overflow-hidden border-[6px] border-cream bg-white shadow-xl sm:border-[10px]"><Image src="/img/ibraq/blue-diamond.png" alt="Flacon Blue Diamond Aqua par IBRAQ" width={1000} height={1000} className="aspect-square w-full object-cover" /></div>
-          <p className="absolute bottom-5 right-3 bg-forest px-4 py-2 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-gold-pale sm:right-0">{locale === "ar" ? "اختيار الشهر · French Tobacco" : "Sélection du mois · French Tobacco"}</p>
-        </motion.div>
+    <section id="ibraq" className="relative isolate h-[60rem] overflow-hidden bg-[#ead8bb] min-[430px]:h-[64rem] lg:h-[48rem] xl:h-[50rem]">
+      <Image
+        src="/img/hero/ibraq-scene-mobile.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center lg:hidden"
+      />
+      <Image
+        src="/img/hero/ibraq-scene-desktop.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="hidden object-cover object-center lg:block"
+      />
+
+      <div aria-hidden className="absolute inset-0 bg-linear-to-b from-[#f8ecd5]/8 via-transparent to-[#6b5128]/5 lg:bg-linear-to-r lg:from-[#f7ead3]/20 lg:via-transparent lg:to-transparent" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.95, ease }}
+        className="absolute inset-x-5 top-8 z-20 mx-auto max-w-[34rem] text-center sm:inset-x-8 sm:top-10 lg:bottom-auto lg:left-[clamp(3rem,5vw,6rem)] lg:right-auto lg:top-[3.4rem] lg:mx-0 lg:w-[38%] lg:max-w-[32rem] lg:text-start xl:top-[4rem]"
+      >
+        <div className="flex flex-col items-center lg:items-start">
+          <Image
+            src="/img/ibraq/mark.png"
+            alt="Emblème officiel IBRAQ"
+            width={72}
+            height={88}
+            priority
+            className="h-12 w-auto object-contain sm:h-14 lg:h-16"
+          />
+          <p className="mt-1 font-display text-[2.85rem] font-medium leading-none tracking-[0.2em] text-forest-deep sm:text-[3.25rem] lg:text-[4rem]">IBRAQ</p>
+          <p lang="ar" dir="rtl" className="mt-1 font-display text-[1.6rem] leading-none text-forest-deep lg:text-[2rem]">إبراق</p>
+        </div>
+
+        <div className="mx-auto mt-5 h-px w-16 bg-gold/65 lg:mx-0 lg:mt-6 lg:w-20" />
+
+        <h1 className="mx-0 mt-5 max-w-[11.5ch] text-start text-[2.7rem] leading-[0.94] text-forest-deep sm:text-[3.15rem] lg:mt-6 lg:max-w-[11.8ch] lg:text-[4.25rem] xl:text-[4.55rem]">
+          {copy.title[locale]}
+        </h1>
+        <p
+          lang={alternateLocale}
+          dir={alternateLocale === "ar" ? "rtl" : "ltr"}
+          className="mx-0 mt-4 w-fit font-display text-[1.55rem] leading-snug text-[#9b7541] sm:text-[1.75rem] lg:mt-5 lg:text-[1.9rem]"
+        >
+          {copy.title[alternateLocale]}
+        </p>
+
+        <div className="mx-auto mt-6 flex max-w-[21rem] flex-col gap-3 sm:max-w-[23rem] lg:mx-0 lg:mt-7 lg:w-[22rem]">
+          <Link
+            href={localePath(locale, "/boutique")}
+            className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-sm bg-forest px-6 text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-white shadow-[0_10px_26px_rgba(7,31,24,.12)] transition-all duration-500 hover:-translate-y-0.5 hover:bg-forest-soft"
+          >
+            {copy.shop[locale]}
+            <IconArrowRight width={16} height={16} className="transition-transform duration-500 group-hover:translate-x-1 rtl:rotate-180" />
+          </Link>
+          <a
+            href={`${CONTACT.whatsapp}?text=${message}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-sm border border-forest/40 bg-[#f8edda]/65 px-6 text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-forest backdrop-blur-[2px] transition-all duration-500 hover:-translate-y-0.5 hover:bg-ivory"
+          >
+            <IconWhatsapp width={17} height={17} />
+            {copy.order[locale]}
+          </a>
+        </div>
+      </motion.div>
+
+      <div
+        className="pointer-events-none absolute inset-0 z-10 mix-blend-multiply"
+        aria-label={locale === "ar" ? "عطرا إبراق: فرنش توباكو وبلو دايموند أكوا" : "Parfums IBRAQ : French Tobacco et Blue Diamond Aqua"}
+      >
+        <div className="absolute bottom-[8%] right-[25%] h-[33%] w-[53%] sm:right-[27%] sm:h-[35%] lg:bottom-[3%] lg:left-[45%] lg:right-auto lg:h-[67%] lg:w-[30%]">
+          <Image
+            src="/img/ibraq/french-tobacco.png"
+            alt="French Tobacco, parfum original IBRAQ"
+            fill
+            priority
+            sizes="(max-width:1024px) 53vw,30vw"
+            className="object-cover object-center drop-shadow-[0_28px_24px_rgba(65,48,25,.2)]"
+          />
+        </div>
+        <div className="absolute bottom-[7.5%] right-[-1%] h-[27%] w-[43%] sm:right-[1%] sm:h-[29%] lg:bottom-[3.5%] lg:left-[69%] lg:right-auto lg:h-[48%] lg:w-[23%]">
+          <Image
+            src="/img/ibraq/blue-diamond.png"
+            alt="Blue Diamond Aqua, parfum original IBRAQ"
+            fill
+            priority
+            sizes="(max-width:1024px) 43vw,23vw"
+            className="object-cover object-center drop-shadow-[0_24px_20px_rgba(65,48,25,.2)]"
+          />
+        </div>
       </div>
+
+      <div aria-hidden className="absolute inset-x-0 bottom-0 z-30 h-px bg-gold/35" />
     </section>
   );
 }

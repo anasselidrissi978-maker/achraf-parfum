@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { products } from "@/lib/catalog";
+import { productsByHouse } from "@/lib/catalog";
 import { localePath } from "@/lib/locale";
 import { CONTACT } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
@@ -28,10 +28,10 @@ export default async function IbraqPage({
   const locale = await pageLocale();
   const { genre } = await searchParams;
   const selected = genders.find((gender) => gender.value === genre);
-  const ibraqProducts = products.filter((product) => product.house.toLowerCase() === "ibraq");
+  const ibraqProducts = productsByHouse("ibraq");
   const visibleProducts = selected
     ? ibraqProducts.filter((product) => product.gender === selected.productGender)
-    : [];
+    : ibraqProducts;
 
   const whatsappMessage = encodeURIComponent(
     locale === "ar"
@@ -83,15 +83,11 @@ export default async function IbraqPage({
           </ul>
         </nav>
 
-        {!selected ? (
-          <p className="mx-auto mt-12 max-w-xl text-center text-sm leading-relaxed text-muted">
-            {locale === "ar" ? "اختر رجال أو نساء أو للجنسين." : "Sélectionnez Homme, Femme ou Unisexe."}
-          </p>
-        ) : visibleProducts.length > 0 ? (
+        {visibleProducts.length > 0 ? (
           <ProductGrid products={visibleProducts} className="mt-12" />
         ) : (
           <div className="mx-auto mt-12 max-w-xl border border-forest/10 bg-white p-7 text-center sm:p-10">
-            <h1 className="font-display text-[1.8rem] font-normal text-forest-deep">IBRAQ · {selected[locale]}</h1>
+            <h1 className="font-display text-[1.8rem] font-normal text-forest-deep">IBRAQ{selected ? ` · ${selected[locale]}` : ""}</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {locale === "ar"
                 ? "لم يتم نشر منتجات هذه الفئة في الكتالوج بعد. تواصل معنا لمعرفة المنتجات المتوفرة."

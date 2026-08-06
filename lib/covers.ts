@@ -1,5 +1,6 @@
 /** Visuels d'ambiance par maison — sélectionnés pour leur contraste et leur atmosphère. */
 export const HOUSE_COVER: Record<string, string> = {
+  ibraq: "/img/ibraq/french-tobacco.png",
   riiffs: "/img/products/prive-noir/hero.jpg",
   nusuk: "/img/products/ateeq/hero.jpg",
   "riviera-de-milan": "/img/products/portofino-noir/hero.jpg",
@@ -9,6 +10,7 @@ export const HOUSE_COVER: Record<string, string> = {
 
 /** Second visuel, utilisé en bas de page maison. */
 export const HOUSE_COVER_ALT: Record<string, string> = {
+  ibraq: "/img/ibraq/blue-diamond.png",
   riiffs: "/img/products/prive-noir/hero.jpg",
   nusuk: "/img/products/ateeq/hero.jpg",
   "riviera-de-milan": "/img/products/portofino-noir/hero.jpg",

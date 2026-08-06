@@ -163,5 +163,27 @@
   ],
   "w": 729,
   "h": 1122
+ },
+ "ibraq-french-tobacco": {
+  "colors": [
+   "#f3ead0",
+   "#d5b46c",
+   "#b58b43",
+   "#f8f5ec",
+   "#574323"
+  ],
+  "w": 1000,
+  "h": 1000
+ },
+ "ibraq-blue-diamond-aqua": {
+  "colors": [
+   "#dce9eb",
+   "#a9ccd9",
+   "#83aabc",
+   "#c5b39a",
+   "#7c97ad"
+  ],
+  "w": 1000,
+  "h": 1000
  }
 }

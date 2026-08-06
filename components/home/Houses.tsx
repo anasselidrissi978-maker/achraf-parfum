@@ -15,6 +15,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Visuel représentatif de chaque maison (premier produit à fort contraste). */
 const COVER: Record<string, string> = {
+  ibraq: "/img/ibraq/french-tobacco.png",
   riiffs: "/img/products/prive-noir/hero.jpg",
   nusuk: "/img/products/ateeq/hero.jpg",
   "riviera-de-milan": "/img/products/portofino-noir/hero.jpg",
