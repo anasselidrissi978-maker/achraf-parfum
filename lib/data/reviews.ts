@@ -13,16 +13,6 @@ export const featuredReviews: Review[] = [
     verified: true,
   },
   {
-    id: "r4",
-    author: "Omar E.",
-    city: "Tanger",
-    rating: 5,
-    date: "2026-05-19",
-    title: "Le quiz m'a bluffé",
-    body: "Je n'y croyais pas, mais les trois suggestions correspondaient exactement à ce que j'aime. J'ai pris Imperial Noir. Sillage énorme, un peu trop pour le bureau — à réserver au soir.",
-    verified: true,
-  },
-  {
     id: "r5",
     author: "Nawal K.",
     city: "Fès",

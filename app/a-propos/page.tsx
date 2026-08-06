@@ -76,7 +76,7 @@ export default async function AProposPage() {
       {/* Image large */}
       <ParallaxMedia className="relative max-h-[62vh] overflow-hidden">
         <Image
-          src="/img/products/samah-onyx/hero.jpg"
+          src="/img/products/ateeq/hero.jpg"
           alt="Flacons de la sélection Achraf Parfum"
           width={2000}
           height={1000}
@@ -271,7 +271,7 @@ export default async function AProposPage() {
           <Reveal delay={0.08}>
             <div className="grid grid-cols-2 gap-4">
               <Image
-                src="/img/products/prive-mystique-noir/card.jpg"
+                src="/img/products/prive-noir/card.jpg"
                 alt=""
                 width={600}
                 height={750}
@@ -279,7 +279,7 @@ export default async function AProposPage() {
                 className="ratio-bottle w-full object-cover"
               />
               <Image
-                src="/img/products/samah-ruby/card.jpg"
+                src="/img/products/warda/card.jpg"
                 alt=""
                 width={600}
                 height={750}

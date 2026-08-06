@@ -11,8 +11,7 @@ import { CONTACT } from "@/lib/nav";
 const ease = [0.16, 1, 0.3, 1] as const;
 const copy = {
   eyebrow: { fr: "Maison de parfum depuis 1929", ar: "دار عطور منذ عام 1929" },
-  title: { fr: "Une signature qui ne s’oublie pas", ar: "عطر يترك بصمة لا تُنسى" },
-  body: { fr: "Découvrez l’univers IBRAQ chez Achraf Parfum. Des créations orientales au caractère affirmé, sélectionnées pour leur élégance.", ar: "اكتشف عالم إبراق لدى أشرف للعطور. عطور شرقية فاخرة بحضور مميز وأناقة لا تُنسى." },
+  title: { fr: "Votre parfum, votre couronne d'élégance", ar: "عطرك.. تاج أناقتك" },
   shop: { fr: "Découvrir la boutique", ar: "اكتشف المتجر" },
   order: { fr: "Commander IBRAQ", ar: "اطلب إبراق" },
 };
@@ -33,7 +32,6 @@ export function Hero() {
           <p className="mt-9 text-[0.68rem] font-semibold uppercase tracking-[0.28em] text-[#8a6541]">{copy.eyebrow[locale]}</p>
           <h1 className="mt-5 max-w-xl text-[clamp(2.8rem,8.5vw,6.2rem)] leading-[0.9] text-forest-deep">{copy.title[locale]}</h1>
           <p lang={locale === "fr" ? "ar" : "fr"} dir={locale === "fr" ? "rtl" : "ltr"} className="mt-5 max-w-xl font-display text-[1.6rem] leading-snug text-[#8b6543] sm:text-[1.9rem]">{locale === "fr" ? copy.title.ar : copy.title.fr}</p>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-[#4b4037]/75">{copy.body[locale]}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href={localePath(locale, "/boutique")} className="inline-flex min-h-13 items-center justify-center gap-3 bg-forest px-7 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-forest-soft">{copy.shop[locale]}<IconArrowRight width={16} height={16} /></Link>
             <a href={`${CONTACT.whatsapp}?text=${message}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-13 items-center justify-center gap-3 border border-forest/30 bg-white/45 px-7 text-xs font-semibold uppercase tracking-[0.16em] text-forest transition-colors duration-300 hover:bg-white"><IconWhatsapp width={17} height={17} />{copy.order[locale]}</a>

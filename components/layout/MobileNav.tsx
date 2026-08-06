@@ -12,10 +12,16 @@ import { IconClose, IconSearch } from "@/components/ui/Icons";
 
 const EASE = [0.19, 1, 0.22, 1] as const;
 
-const genderLinks = [
+const mobileLinks = [
+  { href: "/", fr: "Accueil", ar: "الرئيسية" },
+  { href: "/boutique", fr: "Boutique", ar: "المتجر" },
   { href: "/collections/homme", fr: "Parfums Homme", ar: "عطور رجالية" },
   { href: "/collections/femme", fr: "Parfums Femme", ar: "عطور نسائية" },
-  { href: "/collections/unisexe", fr: "Parfums Unisexe", ar: "عطور للجنسين" },
+  { href: "/inspirations", fr: "Parfums Designer", ar: "عطور المصممين" },
+  { href: "/collections/niche", fr: "Parfums de Niche", ar: "عطور النيش" },
+  { href: "/collections/orientale", fr: "Dupes Original", ar: "بدائل أصلية" },
+  { href: "/coffrets", fr: "Coffrets", ar: "صناديق الهدايا" },
+  { href: "/ibraq", fr: "IBRAQ", ar: "IBRAQ" },
 ] as const;
 
 export function MobileNav() {
@@ -125,8 +131,8 @@ export function MobileNav() {
 
             <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]" aria-label={locale === "ar" ? "التنقل" : "Navigation mobile"}>
               <ul>
-                {genderLinks.map((item) => {
-                  const active = path === item.href;
+                {mobileLinks.map((item) => {
+                  const active = path === item.href || (item.href !== "/" && path.startsWith(`${item.href}/`));
                   return (
                     <li key={item.href} className="border-b border-forest/10">
                       <Link

@@ -15,11 +15,11 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Visuel représentatif de chaque maison (premier produit à fort contraste). */
 const COVER: Record<string, string> = {
-  riiffs: "/img/products/samah-onyx/hero.jpg",
-  nusuk: "/img/products/mahab/hero.jpg",
-  "riviera-de-milan": "/img/products/bliss-rouge/hero.jpg",
+  riiffs: "/img/products/prive-noir/hero.jpg",
+  nusuk: "/img/products/ateeq/hero.jpg",
+  "riviera-de-milan": "/img/products/portofino-noir/hero.jpg",
   "gulf-orchid": "/img/products/hulm/hero.jpg",
-  asrar: "/img/products/aswaad/hero.jpg",
+  asrar: "/img/products/prive-noir/hero.jpg",
 };
 
 export function Houses() {

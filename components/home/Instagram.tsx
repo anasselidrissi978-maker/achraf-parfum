@@ -4,12 +4,12 @@ import { IconInstagram } from "@/components/ui/Icons";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 
 const POSTS = [
-  { img: "/img/products/samah-ruby/card.jpg", caption: "Samah Ruby · le rouge qui ne s'excuse pas" },
-  { img: "/img/products/prive-mystique-noir/card.jpg", caption: "Privé Mystique Noir sous la lumière du matin" },
-  { img: "/img/products/johra/card.jpg", caption: "Nouvelle arrivée · Johra" },
-  { img: "/img/products/imperial-noir/card.jpg", caption: "Imperial Noir · notre best-seller homme" },
+  { img: "/img/products/warda/card.jpg", caption: "Warda · le rouge qui ne s'excuse pas" },
+  { img: "/img/products/prive-noir/card.jpg", caption: "Privé Noir sous la lumière du matin" },
+  { img: "/img/products/ateeq/card.jpg", caption: "Nouvelle arrivée · Ateeq" },
+  { img: "/img/products/inspiro-men/card.jpg", caption: "Inspiro Men · notre sélection homme" },
   { img: "/img/products/shanaya/card.jpg", caption: "L'été en flacon" },
-  { img: "/img/products/aswaad/card.jpg", caption: "Coulisses · séance photo Aswaad" },
+  { img: "/img/products/hulm/card.jpg", caption: "Coulisses · séance photo Hulm" },
 ];
 
 export function Instagram() {
