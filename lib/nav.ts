@@ -22,7 +22,7 @@ export const primaryNav: NavItem[] = [
   { label: "Boutique", href: "/boutique" },
   { label: "Parfums Designer", href: "/inspirations" },
   { label: "Parfums de Niche", href: "/collections/niche" },
-  { label: "Parfums Arabes", href: "/collections/orientale" },
+  { label: "Dupes Original", href: "/collections/orientale" },
   { label: "Coffrets", href: "/coffrets" },
   { label: "IBRAQ", href: "/ibraq" },
 ];
@@ -34,7 +34,7 @@ export const footerNav: NavColumn[] = [
       { label: "Tous les parfums", href: "/boutique" },
       { label: "Parfums Designer", href: "/inspirations" },
       { label: "Parfums de Niche", href: "/collections/niche" },
-      { label: "Parfums Arabes", href: "/collections/orientale" },
+      { label: "Dupes Original", href: "/collections/orientale" },
       { label: "Coffrets", href: "/coffrets" },
     ],
   },

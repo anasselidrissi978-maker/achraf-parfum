@@ -28,7 +28,7 @@ export const translations = {
       Boutique: { fr: "Boutique", ar: "المتجر" },
       "Parfums Designer": { fr: "Parfums Designer", ar: "عطور المصممين" },
       "Parfums de Niche": { fr: "Parfums de Niche", ar: "عطور النيش" },
-      "Parfums Arabes": { fr: "Parfums Arabes", ar: "العطور العربية" },
+      "Dupes Original": { fr: "Dupes Original", ar: "بدائل أصلية" },
       Coffrets: { fr: "Coffrets", ar: "صناديق الهدايا" },
       Marques: { fr: "Marques", ar: "العلامات" },
       IBRAQ: { fr: "IBRAQ", ar: "IBRAQ" },
