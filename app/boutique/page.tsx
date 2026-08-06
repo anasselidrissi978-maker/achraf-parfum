@@ -6,7 +6,6 @@ import { pageLocale } from "@/lib/server-locale";
 import { shopCopy } from "@/lib/translation";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ShopClient } from "@/components/shop/ShopClient";
-import { Breadcrumbs } from "@/components/ui/misc";
 
 export const metadata: Metadata = {
   title: "La boutique — tous nos parfums",
@@ -33,12 +32,6 @@ export default async function BoutiquePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <div className="shell pt-8">
-        <Breadcrumbs items={[
-          { label: locale === "ar" ? "الرئيسية" : "Accueil", href: "/" },
-          { label: tr(shopCopy.title) },
-        ]} />
-      </div>
       {/* Le fallback est rendu dans le HTML statique : les moteurs voient les produits
           même si le catalogue filtrable s'hydrate ensuite côté client. */}
       <Suspense fallback={<ShopFallback />}>

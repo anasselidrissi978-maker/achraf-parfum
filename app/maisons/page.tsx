@@ -7,7 +7,7 @@ import { SITE } from "@/lib/nav";
 import { localePath } from "@/lib/locale";
 import { pageLocale } from "@/lib/server-locale";
 import { IconArrowRight } from "@/components/ui/Icons";
-import { Breadcrumbs, SectionHeading } from "@/components/ui/misc";
+import { Breadcrumbs } from "@/components/ui/misc";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
@@ -33,24 +33,15 @@ export default async function MaisonsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
 
-      <div className="shell pt-8">
-        <Breadcrumbs items={[{ label: "Accueil", href: "/" }, { label: "Maisons" }]} />
-      </div>
-
-      <section className="shell pb-16 pt-12 lg:pb-24 lg:pt-20">
-        <Reveal>
-          <SectionHeading
-            align="left"
-            kicker="Cinq signatures"
-            title={
-              <>
-                Les maisons que nous{" "}
-                <span className="display-italic text-gold-dark">défendons</span>
-              </>
-            }
-            intro="Nous ne référençons pas des marques : nous choisissons des maisons. Chacune a sa grammaire, ses matières de prédilection, sa manière de tenir sur la peau. Voici pourquoi elles sont chez nous."
-          />
-        </Reveal>
+      <section className="border-y border-gold/15 bg-forest-deep py-8 sm:py-10 lg:py-14">
+        <div className="shell">
+          <Breadcrumbs tone="light" items={[{ label: locale === "ar" ? "الرئيسية" : "Accueil", href: "/" }, { label: locale === "ar" ? "العلامات" : "Marques" }]} />
+          <Reveal className="mt-8 text-center">
+            <p className="eyebrow text-gold-light">{locale === "ar" ? "تواقيع مختارة" : "Signatures sélectionnées"}</p>
+            <h1 className="mt-3 font-display text-[clamp(2.7rem,6vw,5rem)] font-light text-ivory">{locale === "ar" ? "علاماتنا" : "Nos marques"}</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-cream/65 sm:text-base">{locale === "ar" ? "دور عطور نختارها لجودة تركيباتها وأناقة حضورها." : "Des maisons choisies pour la qualité de leurs compositions, la tenue et l’élégance de leur signature."}</p>
+          </Reveal>
+        </div>
       </section>
 
       <div className="border-t border-forest/10">

@@ -31,6 +31,7 @@ export const translations = {
       "Parfums Arabes": { fr: "Parfums Arabes", ar: "العطور العربية" },
       Coffrets: { fr: "Coffrets", ar: "صناديق الهدايا" },
       Marques: { fr: "Marques", ar: "العلامات" },
+      IBRAQ: { fr: "IBRAQ", ar: "IBRAQ" },
     },
   },
 

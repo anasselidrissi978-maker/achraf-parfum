@@ -10,7 +10,7 @@ import { SITE } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
 
 export const metadata = { title: `${SITE.name} — ${SITE.tagline}`, description: SITE.description, alternates: { canonical: "/" } };
-const categories = [["Parfums Designer", "/inspirations"], ["Parfums de Niche", "/collections/niche"], ["Parfums Arabes", "/collections/orientale"], ["Coffrets", "/coffrets"], ["Marques", "/maisons"]] as const;
+const categories = [["Parfums Designer", "/inspirations"], ["Parfums de Niche", "/collections/niche"], ["Parfums Arabes", "/collections/orientale"], ["Coffrets", "/coffrets"], ["IBRAQ", "/ibraq"]] as const;
 
 export default async function HomePage() {
   const locale = await pageLocale();

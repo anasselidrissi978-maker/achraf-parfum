@@ -12,7 +12,7 @@ import { translations } from "@/lib/translation";
 import { cx, fold, formatPrice } from "@/lib/utils";
 import { IconClose, IconSearch } from "@/components/ui/Icons";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+const EASE = [0.19, 1, 0.22, 1] as const;
 
 /** Suggestions de recherche — noms propres, identiques dans les deux langues. */
 const SUGGESTIONS = [
@@ -127,28 +127,30 @@ export function SearchOverlay() {
     <AnimatePresence>
       {open && (
         <>
-          <motion.div
+          <motion.button
+            type="button"
+            aria-label={l.close[locale]}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
+            transition={{ duration: 0.5, ease: EASE }}
             onClick={close}
-            className="fixed inset-0 z-[190] bg-forest-deep/55 backdrop-blur-[3px]"
+            className="fixed inset-0 z-[400] cursor-default bg-black/70"
           />
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label={l.ariaDialog[locale]}
-            initial={{ y: "-100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "-100%" }}
-            transition={{ duration: 0.62, ease: EASE }}
-            className="fixed inset-x-0 top-0 z-[200] max-h-[92dvh] overflow-y-auto overscroll-contain bg-[#fffdf7] shadow-deep [-webkit-overflow-scrolling:touch]"
-            style={{ paddingTop: "env(safe-area-inset-top)" }}
+            initial={{ x: locale === "ar" ? "100%" : "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: locale === "ar" ? "100%" : "-100%" }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="fixed inset-y-0 start-0 z-[500] w-[min(18.75rem,calc(100vw-3.5rem))] overflow-y-auto overscroll-contain bg-ivory shadow-deep sm:w-[min(32rem,calc(100vw-4rem))] [-webkit-overflow-scrolling:touch]"
+            style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
           >
-            <div className="shell py-6 sm:py-8">
-              <div className="flex items-center gap-3 rounded-xl border-2 border-wine/25 bg-white px-4 py-2 shadow-sm focus-within:border-wine">
-                <IconSearch className="shrink-0 text-wine" width={24} height={24} strokeWidth={1.7} />
+            <div>
+              <div className="sticky top-0 z-10 flex h-[4.375rem] items-center gap-3 border-b border-forest/10 bg-white px-4 focus-within:border-gold">
+                <IconSearch className="shrink-0 text-forest" width={23} height={23} strokeWidth={1.45} />
                 <input
                   ref={inputRef}
                   value={q}
@@ -159,19 +161,20 @@ export function SearchOverlay() {
                   type="search"
                   placeholder={l.placeholder[locale]}
                   aria-label={l.ariaLabel[locale]}
-                  className="min-h-12 w-full bg-transparent text-base font-medium text-forest-deep placeholder:text-muted focus:outline-none sm:text-lg"
+                  className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium text-forest-deep placeholder:text-[0.78rem] placeholder:font-normal placeholder:text-muted focus:outline-none"
                 />
                 <button
+                  type="button"
                   onClick={close}
                   aria-label={l.close[locale]}
-                  className="grid size-10 shrink-0 place-items-center text-ink-soft transition-colors hover:text-forest"
+                  className="grid size-11 shrink-0 place-items-center text-forest transition-colors duration-300 hover:bg-forest-tint"
                 >
-                  <IconClose />
+                  <IconClose width={21} height={21} />
                 </button>
               </div>
 
               {q.trim().length < 2 ? (
-                <div className="grid gap-10 py-8 sm:grid-cols-2">
+                <div className="grid gap-9 px-5 py-7 sm:px-7">
                   <div>
                     <p className="eyebrow">{l.frequent[locale]}</p>
                     <ul className="mt-4 flex flex-wrap gap-2">
@@ -179,7 +182,7 @@ export function SearchOverlay() {
                         <li key={s}>
                           <button
                             onClick={() => setQ(s)}
-                            className="inline-flex h-8 items-center rounded-pill border border-forest/15 px-3.5 text-2xs text-ink-soft transition-colors hover:border-forest hover:bg-forest hover:text-cream"
+                            className="inline-flex min-h-9 items-center border border-forest/15 bg-white/55 px-3.5 text-2xs text-ink-soft transition-colors duration-300 hover:border-forest hover:bg-forest hover:text-cream"
                           >
                             {s}
                           </button>
@@ -189,13 +192,13 @@ export function SearchOverlay() {
                   </div>
                   <div>
                     <p className="eyebrow">{l.quickAccess[locale]}</p>
-                    <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm">
+                    <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                       {l.quickLinks.map((item) => (
                         <li key={item.href}>
                           <Link
                             href={localePath(locale, item.href)}
                             onClick={close}
-                            className="block py-1 text-ink-soft transition-colors hover:text-gold-dark"
+                            className="block py-1.5 text-ink-soft transition-colors duration-300 hover:text-forest"
                           >
                             {item.label[locale]}
                           </Link>
@@ -205,7 +208,7 @@ export function SearchOverlay() {
                   </div>
                 </div>
               ) : (
-                <div className="grid gap-10 py-8 lg:grid-cols-[1fr_18rem]">
+                <div className="grid gap-8 px-4 py-7 sm:px-6">
                   <div>
                     <p className="eyebrow">
                       {results.length}{" "}
@@ -216,7 +219,7 @@ export function SearchOverlay() {
                         {l.noResults[locale].replace("{q}", q)}
                       </p>
                     ) : (
-                      <ul className="mt-4 divide-y divide-forest/8">
+                      <ul className="mt-4 divide-y divide-forest/10 border-y border-forest/10">
                         {results.map((p, i) => (
                           <li key={p.slug}>
                             <Link
@@ -224,7 +227,7 @@ export function SearchOverlay() {
                               onClick={close}
                               onMouseEnter={() => setCursor(i)}
                               className={cx(
-                                "flex items-center gap-4 px-2 py-3 transition-colors",
+                                "flex items-center gap-3 px-2 py-3 transition-colors duration-300",
                                 i === cursor ? "bg-cream" : "hover:bg-cream/60",
                               )}
                             >
@@ -233,13 +236,13 @@ export function SearchOverlay() {
                                 alt=""
                                 width={120}
                                 height={150}
-                                className="h-16 w-[3.25rem] shrink-0 object-cover"
+                                className="size-16 shrink-0 bg-white object-contain"
                               />
                               <div className="min-w-0 flex-1">
                                 <p className="text-[0.65rem] uppercase tracking-[0.16em] text-gold-dark">
                                   {p.house.replace(/-/g, " ")}
                                 </p>
-                                <p className="truncate font-display text-[1.2rem] font-light text-forest-deep">
+                                <p className="line-clamp-2 font-display text-[1.05rem] font-normal leading-tight text-forest-deep">
                                   {p.name}
                                 </p>
                                 <p className="truncate text-2xs text-muted">
@@ -248,7 +251,7 @@ export function SearchOverlay() {
                                     ` · ${l.inspiredByShort[locale]} ${p.inspiredBy}`}
                                 </p>
                               </div>
-                              <span className="tnum shrink-0 text-sm">
+                              <span className="tnum shrink-0 text-xs font-semibold text-forest">
                                 {formatPrice(p.price)}
                               </span>
                             </Link>
@@ -260,7 +263,7 @@ export function SearchOverlay() {
                       <Link
                         href={localePath(locale, `/boutique?q=${encodeURIComponent(q)}`)}
                         onClick={close}
-                        className="mt-6 inline-block text-2xs uppercase tracking-[0.18em] text-gold-dark link-underline"
+                        className="mt-6 inline-block text-2xs uppercase tracking-[0.18em] text-forest link-underline"
                       >
                         {l.seeAll[locale]} →
                       </Link>
@@ -268,7 +271,7 @@ export function SearchOverlay() {
                   </div>
 
                   {(matchedHouses.length > 0 || matchedDesigners.length > 0) && (
-                    <aside className="space-y-8 border-forest/8 lg:border-l lg:pl-8">
+                    <aside className="space-y-7 border-t border-forest/10 pt-6">
                       {matchedHouses.length > 0 && (
                         <div>
                           <p className="eyebrow">{l.houses[locale]}</p>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { designers, families, houses } from "@/lib/catalog";
 import type { Product } from "@/lib/types";
-import type { Locale } from "@/lib/locale";
+import { localePath, type Locale } from "@/lib/locale";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { shopCopy } from "@/lib/translation";
 import { cx, fold, genderLabel } from "@/lib/utils";
@@ -208,15 +209,24 @@ export function ShopClient({
   );
 
   return (
-    <div className="shell pb-24 pt-10 lg:pt-14">
+    <section className="pb-24">
       {title && (
-        <header className="max-w-3xl">
-          <h1 className="text-d2">{title}</h1>
-          {intro && <p className="mt-5 text-base leading-relaxed text-muted">{intro}</p>}
-        </header>
+        <>
+          <header className="border-y border-gold/15 bg-forest-deep py-8 text-center sm:py-10">
+            <div className="shell">
+              <h1 className="font-display text-[clamp(2.5rem,5vw,4rem)] font-light text-ivory">{title}</h1>
+              {intro && <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-cream/65 sm:text-base">{intro}</p>}
+            </div>
+          </header>
+          <div className="shell mt-5 flex items-center gap-2 text-xs text-muted">
+            <Link href={localePath(locale, "/")} className="transition-colors duration-300 hover:text-forest">{locale === "ar" ? "الرئيسية" : "Accueil"}</Link>
+            <span aria-hidden className="text-gold">/</span>
+            <span className="font-semibold text-forest-deep">{title}</span>
+          </div>
+        </>
       )}
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-14">
+      <div className="shell mt-8 grid gap-10 sm:mt-10 lg:grid-cols-[16rem_1fr] lg:gap-12">
         {/* Filtres — colonne */}
         <aside className="hidden lg:block">
           <div className="sticky top-32 max-h-[calc(100dvh-10rem)] overflow-y-auto pr-3 no-scrollbar">
@@ -242,7 +252,7 @@ export function ShopClient({
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setDrawer(true)}
-                className="inline-flex h-10 items-center gap-2 border border-forest/20 px-4 text-2xs uppercase tracking-[0.14em] text-forest-deep lg:hidden"
+                className="inline-flex h-11 items-center gap-2 border border-forest/20 bg-white/55 px-4 text-2xs font-semibold uppercase tracking-[0.12em] text-forest-deep transition-colors duration-300 hover:border-forest hover:bg-forest hover:text-white lg:hidden"
               >
                 <IconFilter width={15} height={15} />
                 {tr(c.filterBy)}
@@ -267,7 +277,7 @@ export function ShopClient({
                   onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
                   placeholder={tr(c.searchPlaceholder)}
                   aria-label={tr(c.searchPlaceholder)}
-                  className="w-40 border-b border-forest/15 bg-transparent py-1.5 pl-6 text-sm placeholder:text-faint focus:border-gold focus:outline-none"
+                  className="h-10 w-44 border border-forest/15 bg-white/55 py-1.5 pl-8 pr-3 text-sm placeholder:text-faint focus:border-gold focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -276,7 +286,7 @@ export function ShopClient({
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
-                  className="cursor-pointer border-b border-forest/15 bg-transparent py-1.5 pr-1 text-2xs uppercase tracking-[0.1em] text-forest-deep focus:border-gold focus:outline-none"
+                  className="h-10 cursor-pointer border border-forest/15 bg-white/55 px-3 text-2xs uppercase tracking-[0.08em] text-forest-deep focus:border-gold focus:bg-white focus:outline-none"
                 >
                   {SORTS.map((s) => (
                     <option key={s.id} value={s.id}>{s.label}</option>
@@ -353,7 +363,7 @@ export function ShopClient({
               }
             />
           ) : view === "grid" ? (
-            <ProductGrid products={visible} className="mt-10" />
+            <ProductGrid products={visible} className="mt-8" />
           ) : (
             <div className="mt-6">
               {visible.map((p, i) => (
@@ -402,7 +412,7 @@ export function ShopClient({
       >
         <div className="px-6 py-6">{panel}</div>
       </Drawer>
-    </div>
+    </section>
   );
 }
 

@@ -5717,11 +5717,11 @@
    "story": "Gulf Orchid s'adresse à celles qui aiment les parfums qui se remarquent. Des florales riches, des fonds vanillés, une signature immédiatement reconnaissable.",
    "signature": "Des florales opulentes et une tenue remarquable.",
    "ambience": {
-    "bg": "#fdf7f7",
-    "surface": "#f6e9ea",
-    "fg": "#3a1f28",
-    "accent": "#b07a80",
-    "accentSoft": "#e2c1c5",
+    "bg": "#faf7f0",
+    "surface": "#eee9dd",
+    "fg": "#0b2e23",
+    "accent": "#9a7b3e",
+    "accentSoft": "#dbc99b",
     "dark": false
    },
    "hero": "/img/editorial/hulm-editorial.jpg"

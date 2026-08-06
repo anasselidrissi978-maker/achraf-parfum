@@ -1,5 +1,3 @@
-import { houses } from "./catalog";
-
 export interface NavLink {
   label: string;
   href: string;
@@ -26,7 +24,7 @@ export const primaryNav: NavItem[] = [
   { label: "Parfums de Niche", href: "/collections/niche" },
   { label: "Parfums Arabes", href: "/collections/orientale" },
   { label: "Coffrets", href: "/coffrets" },
-  { label: "Marques", href: "/maisons", columns: [{ title: "Nos marques", links: [{ label: "IBRAQ", href: "/#ibraq", hint: "Depuis 1929" }, ...houses.map((house) => ({ label: house.name, href: `/maisons/${house.slug}`, hint: house.origin }))], viewAll: { label: "Toutes les marques", href: "/maisons" } }] },
+  { label: "IBRAQ", href: "/ibraq" },
 ];
 
 export const footerNav: NavColumn[] = [
@@ -43,9 +41,7 @@ export const footerNav: NavColumn[] = [
   {
     title: "Découvrir",
     links: [
-      { label: "Nos maisons", href: "/maisons" },
-      { label: "IBRAQ", href: "/#ibraq" },
-      { label: "Toutes les marques", href: "/maisons" },
+      { label: "IBRAQ", href: "/ibraq" },
     ],
   },
   {

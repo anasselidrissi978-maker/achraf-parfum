@@ -7,31 +7,33 @@
 
 @theme {
   /* ---- Couleurs de marque ---- */
-  --color-ink: #17201b;
-  --color-ink-soft: #3d443e;
-  --color-muted: #6f736c;
-  --color-faint: #9a9d96;
+  --color-ink: #18231e;
+  --color-ink-soft: #3f4a44;
+  --color-muted: #6e766f;
+  --color-faint: #9aa09b;
 
-  --color-forest: #13392c;
-  --color-forest-deep: #0b241c;
-  --color-forest-soft: #2a5344;
-  --color-forest-tint: #eaefe9;
+  --color-forest: #0b2e23;
+  --color-forest-deep: #071f18;
+  --color-forest-soft: #153d30;
+  --color-forest-tint: #e8eeea;
 
   --color-sage: #97a891;
   --color-sage-light: #c9d2c3;
   --color-sage-tint: #f0f3ee;
 
-  --color-stone: #e4dccf;
-  --color-cream: #f3eee4;
-  --color-ivory: #faf8f3;
+  --color-stone: #e8e5de;
+  --color-cream: #f2ece0;
+  --color-ivory: #faf7f0;
   --color-paper: #ffffff;
 
-  --color-gold: #be9f60;
-  --color-gold-light: #e0cb99;
-  --color-gold-pale: #f2e9d5;
-  --color-gold-dark: #96793f;
+  --color-gold: #c7a760;
+  --color-gold-light: #e2cf9e;
+  --color-gold-pale: #f2e9d4;
+  --color-gold-dark: #9a7b3e;
 
-  --color-wine: #6d2233;
+  /* Alias historique : les anciens composants restent compatibles,
+     mais toute l'interface utilise désormais le vert de marque. */
+  --color-wine: #0b2e23;
   --color-danger: #9b2c2c;
   --color-success: #2f6b4f;
 
@@ -70,7 +72,7 @@
   --shadow-deep: 0 32px 80px -24px rgb(11 36 28 / 0.32);
 
   /* ---- Courbes & durées ---- */
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
   --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 
