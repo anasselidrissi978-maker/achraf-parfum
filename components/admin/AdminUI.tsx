@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { AdminIcon } from "./AdminIcon";
 
-export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: { label: string; href: string } }) {
+export function PageHeader({ eyebrow, title, description, action, children }: { eyebrow?: string; title: string; description?: string; action?: { label: string; href: string }; children?: React.ReactNode }) {
   return <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
     <div>
       {eyebrow && <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-gold-dark">{eyebrow}</p>}
       <h1 className="font-display text-4xl font-normal text-forest-deep sm:text-5xl">{title}</h1>
       {description && <p className="mt-2 max-w-2xl text-sm text-muted">{description}</p>}
     </div>
-    {action && <Link href={action.href} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-forest px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-forest-soft"><AdminIcon name="plus" className="size-4" />{action.label}</Link>}
+    <div className="flex items-center gap-3">
+      {children}
+      {action && <Link href={action.href} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-forest px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-forest-soft"><AdminIcon name="plus" className="size-4" />{action.label}</Link>}
+    </div>
   </div>;
 }
 

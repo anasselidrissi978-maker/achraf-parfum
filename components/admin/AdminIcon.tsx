@@ -3,7 +3,7 @@ import type { SVGProps } from "react";
 export type AdminIconName =
   | "dashboard" | "products" | "orders" | "clients" | "brands" | "categories"
   | "stocks" | "stats" | "settings" | "menu" | "close" | "logout" | "plus" | "edit" | "trash" | "arrow"
-  | "search" | "bell" | "calendar" | "duplicate" | "check" | "eye";
+  | "search" | "bell" | "calendar" | "duplicate" | "check" | "eye" | "upload" | "download";
 
 const paths: Record<AdminIconName, React.ReactNode> = {
   dashboard: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
@@ -28,6 +28,8 @@ const paths: Record<AdminIconName, React.ReactNode> = {
   duplicate: <><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></>,
   check: <path d="m5 12 4 4L19 6"/>,
   eye: <><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></>,
+  upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,
+  download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>,
 };
 
 export function AdminIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: AdminIconName }) {
