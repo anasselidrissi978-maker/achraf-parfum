@@ -32,6 +32,7 @@ export interface Database {
           id: string; name: string; slug: string; description: string | null; description_ar: string | null; sku: string | null;
           price: number; compare_at_price: number | null; stock: number; category_id: string | null;
           brand_id: string | null; gender: ProductGender; concentration: string | null; size_ml: number | null;
+          olfactory_family: string | null;
           notes_top: string[]; notes_heart: string[]; notes_base: string[]; image_url: string | null;
           gallery: string[]; availability: ProductAvailability; low_stock_threshold: number; is_active: boolean; is_featured: boolean;
           display_order: number; seo_title: string | null; seo_description: string | null; created_at: string; updated_at: string;
@@ -40,6 +41,7 @@ export interface Database {
           id?: string; name: string; slug: string; description?: string | null; description_ar?: string | null; sku?: string | null;
           price?: number; compare_at_price?: number | null; stock?: number; category_id?: string | null;
           brand_id?: string | null; gender?: ProductGender; concentration?: string | null; size_ml?: number | null;
+          olfactory_family?: string | null;
           notes_top?: string[]; notes_heart?: string[]; notes_base?: string[]; image_url?: string | null;
           gallery?: string[]; availability?: ProductAvailability; low_stock_threshold?: number; is_active?: boolean; is_featured?: boolean;
           display_order?: number; seo_title?: string | null; seo_description?: string | null; created_at?: string; updated_at?: string;

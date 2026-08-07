@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { collectionProducts, collections, getCollection } from "@/lib/catalog";
+import { collections, getCollection } from "@/lib/catalog";
+import { getPublicCatalog } from "@/lib/public-catalog";
 import { COLLECTION_COVER } from "@/lib/covers";
 import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
@@ -27,7 +28,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const c = getCollection(slug);
   if (!c) return {};
-  const n = collectionProducts(c).length;
+  const { products } = await getPublicCatalog();
+  const n = products.filter(c.filter).length;
   return {
     title: c.title,
     description: `${c.longDescription} ${n} parfums disponibles chez Achraf Parfum, livrés partout au Maroc.`,
@@ -44,7 +46,8 @@ export default async function CollectionPage({
   const c = getCollection(slug);
   if (!c) notFound();
 
-  const items = collectionProducts(c);
+  const { products } = await getPublicCatalog();
+  const items = products.filter(c.filter);
   const min = items.length ? Math.min(...items.map((p) => p.price)) : 0;
   const others = collections.filter((x) => x.slug !== slug);
 

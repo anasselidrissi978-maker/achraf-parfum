@@ -89,7 +89,7 @@ export default async function DesignerPage({
             tone="light"
             items={[
               { label: "Accueil", href: "/" },
-              { label: "Inspirations", href: "/inspirations" },
+              { label: "Parfums Designer", href: "/boutique?inspiration=1" },
               { label: d.name },
             ]}
           />
@@ -202,7 +202,7 @@ export default async function DesignerPage({
           </ul>
           <div className="mt-10">
             <ButtonLink
-              href={localePath(locale, "/inspirations")}
+              href={localePath(locale, "/boutique?inspiration=1")}
               variant="outline"
               icon={<IconArrowRight width={15} height={15} />}
             >

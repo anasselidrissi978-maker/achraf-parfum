@@ -1,6 +1,6 @@
 export type Gender = "homme" | "femme" | "mixte";
 export type Status = "in" | "low" | "soon";
-export type Concentration = "extrait" | "edp" | "edt";
+export type Concentration = string;
 
 export interface Notes {
   top: string[];
@@ -15,9 +15,13 @@ export interface ProductImages {
 }
 
 export interface Product {
+  id?: string;
   slug: string;
   name: string;
   house: string;
+  brandName: string;
+  category: string;
+  categoryLabel: string;
   inspiredBy: string | null;
   inspiredHouse: string | null;
   inspiredSlug: string | null;
@@ -44,6 +48,11 @@ export interface Product {
   isNew: boolean;
   isBestSeller: boolean;
   images: ProductImages;
+  gallery: string[];
+  description: string;
+  descriptionAr: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
 }
 
 export interface Ambience {

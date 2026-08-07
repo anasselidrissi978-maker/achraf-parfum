@@ -47,6 +47,7 @@ type Filters = {
   prix: string[];
   saison: string[];
   concentration: string[];
+  inspiration: boolean;
   promo: boolean;
   nouveau: boolean;
   dispo: boolean;
@@ -61,6 +62,7 @@ const EMPTY: Filters = {
   prix: [],
   saison: [],
   concentration: [],
+  inspiration: false,
   promo: false,
   nouveau: false,
   dispo: false,
@@ -77,6 +79,7 @@ function readParams(sp: URLSearchParams): Filters {
     prix: list("prix"),
     saison: list("saison"),
     concentration: list("concentration"),
+    inspiration: sp.get("inspiration") === "1",
     promo: sp.get("promo") === "1",
     nouveau: sp.get("nouveau") === "1",
     dispo: sp.get("dispo") === "1",
@@ -144,6 +147,7 @@ export function ShopClient({
       if (filters.createur.length && !filters.createur.includes(p.inspiredSlug ?? "")) return false;
       if (filters.concentration.length && !filters.concentration.includes(p.concentration))
         return false;
+      if (filters.inspiration && !p.inspiredSlug) return false;
       if (filters.saison.length && !filters.saison.some((s) => p.seasons.includes(s)))
         return false;
       if (filters.prix.length) {
@@ -185,7 +189,8 @@ export function ShopClient({
     filters.genre.length + filters.maison.length + filters.famille.length +
     filters.createur.length + filters.prix.length + filters.saison.length +
     filters.concentration.length +
-    (filters.promo ? 1 : 0) + (filters.nouveau ? 1 : 0) + (filters.dispo ? 1 : 0);
+    (filters.inspiration ? 1 : 0) + (filters.promo ? 1 : 0) +
+    (filters.nouveau ? 1 : 0) + (filters.dispo ? 1 : 0);
 
   const reset = () => {
     setFilters({ ...EMPTY, q: filters.q });
@@ -428,6 +433,7 @@ function chipList(f: Filters, locale: Locale) {
   f.prix.forEach((v) => out.push({ key: `p${v}`, group: "prix", value: v, label: (c.priceBands as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
   f.saison.forEach((v) => out.push({ key: `s${v}`, group: "saison", value: v, label: (c.seasons as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
   f.concentration.forEach((v) => out.push({ key: `k${v}`, group: "concentration", value: v, label: (c.concentrations as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
+  if (f.inspiration) out.push({ key: "inspiration", group: "inspiration", value: "1", label: locale === "ar" ? "عطور المصممين" : "Parfums Designer", bool: true });
   if (f.promo) out.push({ key: "promo", group: "promo", value: "1", label: locale === "ar" ? "عرض خاص" : "En promotion", bool: true });
   if (f.nouveau) out.push({ key: "nv", group: "nouveau", value: "1", label: locale === "ar" ? "الجديد" : "Nouveautés", bool: true });
   if (f.dispo) out.push({ key: "dispo", group: "dispo", value: "1", label: locale === "ar" ? "متوفر" : "En stock", bool: true });

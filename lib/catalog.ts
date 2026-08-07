@@ -1,29 +1,17 @@
-import raw from "./data/catalog.json";
 import { PRICES_PUBLISHED } from "./pricing";
 import type { Designer, Family, House, Product } from "./types";
 
 /* ------------------------------------------------------------------
-   Source unique de vérité du catalogue.
-   Le JSON est généré depuis les visuels & catalogues fournisseurs ;
-   cette couche l'expose typé, indexé et mémoïsé.
+   Compatibilité des anciennes pages éditoriales.
+   Le catalogue produit public est désormais chargé depuis Supabase par
+   `lib/public-catalog.ts`. Ces tableaux restent volontairement vides afin
+   qu'aucune ancienne donnée ne puisse réapparaître.
 ------------------------------------------------------------------- */
 
-export const products = raw.products as unknown as Product[];
-
-export const houses: House[] = Object.entries(
-  raw.houses as unknown as Record<string, Omit<House, "slug">>,
-).map(([slug, h]) => ({ ...h, slug }));
-
-export const designers: Designer[] = Object.values(
-  raw.designers as unknown as Record<string, Designer>,
-).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "fr"));
-
-export const families: Family[] = Object.entries(
-  raw.families as unknown as Record<string, { label: string; desc: string }>,
-)
-  .map(([slug, f]) => ({ slug, ...f }))
-  .filter((f) => products.some((p) => p.family === f.slug))
-  .sort((a, b) => a.label.localeCompare(b.label, "fr"));
+export const products: Product[] = [];
+export const houses: House[] = [];
+export const designers: Designer[] = [];
+export const families: Family[] = [];
 
 /* ---------------------------- Index ---------------------------- */
 
@@ -142,7 +130,7 @@ export const collections: Collection[] = [
     description: "Les interprétations les plus pointues du catalogue.",
     longDescription:
       "Pour les nez avertis : les compositions les plus complexes, celles dont on parle sur les forums, celles qui font tourner les têtes sans que personne ne devine.",
-    filter: (p) => p.concentration === "extrait" && p.intensity >= 8,
+    filter: (p) => p.category === "parfums-de-niche" || p.category === "niche",
     tone: "#26202c",
   },
   {

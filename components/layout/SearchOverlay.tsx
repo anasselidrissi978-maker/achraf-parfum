@@ -16,7 +16,7 @@ const EASE = [0.19, 1, 0.22, 1] as const;
 
 /** Suggestions de recherche — noms propres, identiques dans les deux langues. */
 const SUGGESTIONS = [
-  "IBRAQ", "RiiFFS", "Nusuk", "Riviera de Milán", "Gulf Orchid", "Maison Asrar",
+  "IBRAQ", "Gissah", "RiiFFS", "Nusuk", "Riviera de Milán", "Gulf Orchid", "Maison Asrar",
 ];
 
 /* Index de recherche pré-calculé — nom, maison, famille, notes, inspiration. */
@@ -297,7 +297,7 @@ export function SearchOverlay() {
                             {matchedDesigners.map((d) => (
                               <li key={d.slug}>
                                 <Link
-                                  href={localePath(locale, `/inspirations/${d.slug}`)}
+                                  href={localePath(locale, `/boutique?createur=${encodeURIComponent(d.slug)}`)}
                                   onClick={close}
                                   className="text-ink-soft transition-colors hover:text-gold-dark"
                                 >

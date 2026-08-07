@@ -27,7 +27,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["", 1, "daily"],
     ["/boutique", 0.95, "daily"],
     ["/maisons", 0.8, "monthly"],
-    ["/inspirations", 0.85, "weekly"],
     ["/collections", 0.8, "monthly"],
     ["/nouveautes", 0.9, "weekly"],
     ["/promotions", 0.9, "daily"],

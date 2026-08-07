@@ -20,7 +20,7 @@ export interface NavItem {
 export const primaryNav: NavItem[] = [
   { label: "Accueil", href: "/" },
   { label: "Boutique", href: "/boutique" },
-  { label: "Parfums Designer", href: "/inspirations" },
+  { label: "Parfums Designer", href: "/boutique?inspiration=1" },
   { label: "Parfums de Niche", href: "/collections/niche" },
   { label: "Dupes Original", href: "/collections/orientale" },
   { label: "Coffrets", href: "/coffrets" },
@@ -32,7 +32,7 @@ export const footerNav: NavColumn[] = [
     title: "Boutique",
     links: [
       { label: "Tous les parfums", href: "/boutique" },
-      { label: "Parfums Designer", href: "/inspirations" },
+      { label: "Parfums Designer", href: "/boutique?inspiration=1" },
       { label: "Parfums de Niche", href: "/collections/niche" },
       { label: "Dupes Original", href: "/collections/orientale" },
       { label: "Coffrets", href: "/coffrets" },

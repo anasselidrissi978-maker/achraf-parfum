@@ -10,6 +10,7 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { CompareBar } from "@/components/product/CompareBar";
 import { QuickView } from "@/components/product/QuickView";
 import { Toaster } from "@/components/ui/Toaster";
+import { CatalogProvider } from "@/components/catalog/CatalogProvider";
 import { CONTACT, SITE } from "@/lib/nav";
 import {
   getPreferredLocale,
@@ -25,6 +26,7 @@ import {
   SEO_TITLE,
 } from "@/lib/seo";
 import { translations } from "@/lib/translation";
+import { getPublicCatalog } from "@/lib/public-catalog";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -149,6 +151,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = isAdmin
     ? "fr"
     : getPreferredLocale(headerStore, cookieStore.get(LOCALE_COOKIE)?.value);
+  const catalog = isAdmin ? null : await getPublicCatalog();
 
   return (
     <html
@@ -161,7 +164,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {isAdmin ? (
           children
         ) : (
-          <>
+          <CatalogProvider catalog={catalog!}>
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}
@@ -186,7 +189,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <QuickView />
             <CompareBar />
             <Toaster />
-          </>
+          </CatalogProvider>
         )}
       </body>
     </html>

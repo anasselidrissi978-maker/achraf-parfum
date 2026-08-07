@@ -61,21 +61,7 @@ export function ScentNotes({ product: p }: { product: Product }) {
 
   const filled = TIERS.filter((t) => p.notes?.[t.key]?.length);
 
-  if (filled.length === 0) {
-    return (
-      <section
-        aria-label={l.title[locale]}
-        className="mt-8 border-y border-gold/30 bg-cream/35 px-5 py-6 sm:px-7"
-      >
-        <h2 className="text-2xs font-medium uppercase tracking-[0.24em] text-gold-dark">
-          {l.title[locale]}
-        </h2>
-        <p className="mt-4 font-display text-[1.15rem] font-light italic text-muted">
-          {l.pending[locale]}
-        </p>
-      </section>
-    );
-  }
+  if (filled.length === 0) return null;
 
   return (
     <section

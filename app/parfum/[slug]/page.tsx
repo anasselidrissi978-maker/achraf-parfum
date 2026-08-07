@@ -7,6 +7,7 @@ import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { BuyBox } from "@/components/product/BuyBox";
+import { ScentNotes } from "@/components/product/ScentNotes";
 import { Breadcrumbs } from "@/components/ui/misc";
 
 export function generateStaticParams() {
@@ -89,5 +90,5 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         }
       : {}),
   };
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /><div className="shell pt-6 sm:pt-8"><Breadcrumbs items={[{ label: "Accueil", href: "/" }, { label: "Boutique", href: "/boutique" }, { label: product.name }]} /></div><section className="shell grid gap-8 pb-20 pt-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16 lg:pt-10"><div className="overflow-hidden rounded-2xl bg-[#f7f0e4]"><Image src={product.images.card} alt={product.name} width={1000} height={1250} priority sizes="(max-width: 1024px) 100vw, 52vw" className="ratio-bottle w-full object-cover" /></div><div className="lg:sticky lg:top-28"><BuyBox product={product} /></div></section></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /><div className="shell pt-6 sm:pt-8"><Breadcrumbs items={[{ label: "Accueil", href: "/" }, { label: "Boutique", href: "/boutique" }, { label: product.name }]} /></div><section className="shell grid gap-8 pb-20 pt-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16 lg:pt-10"><div className="overflow-hidden rounded-2xl bg-[#f7f0e4]"><Image src={product.images.card} alt={product.name} width={1000} height={1250} priority sizes="(max-width: 1024px) 100vw, 52vw" className="ratio-bottle w-full object-cover" /></div><div className="lg:sticky lg:top-28"><BuyBox product={product} /><ScentNotes product={product} /></div></section></>;
 }

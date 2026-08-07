@@ -5,7 +5,7 @@ import { fold } from "@/lib/utils";
 
 const requested = [
   { display: "Maison Asrar", aliases: ["Maison Asrar", "Asrar"] },
-  { display: "9issa", aliases: ["9issa", "Qissa"] },
+  { display: "Gissah", aliases: ["Gissah", "Gessah", "Qissa"] },
   { display: "Riff", aliases: ["Riff", "Riiffs", "RiiFFS"] },
   { display: "Ibraq", aliases: ["Ibraq", "IBRAQ"] },
 ] as const;

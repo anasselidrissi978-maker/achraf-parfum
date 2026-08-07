@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { productsByHouse } from "@/lib/catalog";
+import { getPublicCatalog } from "@/lib/public-catalog";
 import { localePath } from "@/lib/locale";
 import { CONTACT } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
@@ -25,9 +25,10 @@ export default async function IbraqPage({
   searchParams: Promise<{ genre?: string }>;
 }) {
   const locale = await pageLocale();
+  const { products } = await getPublicCatalog();
   const { genre } = await searchParams;
   const selected = genders.find((gender) => gender.value === genre);
-  const ibraqProducts = productsByHouse("ibraq");
+  const ibraqProducts = products.filter((product) => product.house === "ibraq");
   const visibleProducts = selected
     ? ibraqProducts.filter((product) => product.gender === selected.productGender)
     : ibraqProducts;

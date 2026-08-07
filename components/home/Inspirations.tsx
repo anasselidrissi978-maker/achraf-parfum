@@ -32,7 +32,7 @@ export async function Inspirations() {
               clairement sa référence olfactive.
             </p>
             <Link
-              href={localePath(locale, "/inspirations")}
+              href={localePath(locale, "/boutique?inspiration=1")}
               className="group mt-9 inline-flex items-center gap-3 text-2xs uppercase tracking-[0.2em] text-forest link-underline"
             >
               Explorer les {designers.length} marques
