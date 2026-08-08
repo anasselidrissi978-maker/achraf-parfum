@@ -79,7 +79,11 @@ function mapProduct(row: JoinedProduct): Product {
     colors: [],
     isNew: false,
     isBestSeller: row.is_featured,
-    images: { card: primaryImage, hero: primaryImage, compare: primaryImage },
+    images: {
+  hero: orderedGallery[0] ?? primaryImage,
+  card: orderedGallery[1] ?? orderedGallery[0] ?? primaryImage,
+  compare: orderedGallery[2] ?? orderedGallery[0] ?? primaryImage,
+  },
     gallery: orderedGallery.length ? orderedGallery : [primaryImage],
     description: row.description ?? "",
     descriptionAr: row.description_ar,
