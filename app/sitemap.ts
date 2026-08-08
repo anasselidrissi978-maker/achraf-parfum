@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { collections, designers, houses, products } from "@/lib/catalog";
+import { collections, designers, houses } from "@/lib/catalog";
+import { getPublicCatalog } from "@/lib/public-catalog";
 import { articles } from "@/lib/data/journal";
 import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
 
@@ -20,8 +21,9 @@ function localizedEntries(
   }));
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const { products } = await getPublicCatalog();
 
   const statics: [string, number, ChangeFrequency][] = [
     ["", 1, "daily"],
