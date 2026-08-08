@@ -1,29 +1,32 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { products } from "@/lib/catalog";
+import { getPublicCatalog } from "@/lib/public-catalog";
 import { SITE } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
 import { shopCopy } from "@/lib/translation";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ShopClient } from "@/components/shop/ShopClient";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "La boutique — tous nos parfums",
   description:
-    `${products.length} parfums sélectionnés et éprouvés : RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid, Maison Asrar. Filtrez par famille olfactive, genre, saison ou marque de créateur.`,
-};
-
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: "La boutique — Achraf Parfum",
-  url: `${SITE.url}/boutique`,
-  numberOfItems: products.length,
+    "30 parfums orientaux sélectionnés et éprouvés : Riiffs, Gulf Orchid, Maison Asrar. Filtrez par famille olfactive, genre ou marque. Livraison partout au Maroc.",
 };
 
 export default async function BoutiquePage() {
   const locale = await pageLocale();
   const tr = (obj: { fr: string; ar: string }) => obj[locale];
+  const { products } = await getPublicCatalog();
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "La boutique — Achraf Parfum",
+    url: `${SITE.url}/boutique`,
+    numberOfItems: products.length,
+  };
 
   return (
     <>
@@ -31,8 +34,6 @@ export default async function BoutiquePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      {/* Le fallback est rendu dans le HTML statique : les moteurs voient les produits
-          même si le catalogue filtrable s'hydrate ensuite côté client. */}
       <Suspense fallback={<ShopFallback />}>
         <ShopClient
           allProducts={products}
@@ -53,7 +54,7 @@ function ShopFallback() {
           <div key={i} className="h-8 w-full skeleton" />
         ))}
       </div>
-      <ProductGrid products={products.slice(0, 16)} priorityCount={4} />
+      <ProductGrid products={[]} priorityCount={4} />
     </div>
   );
 }
