@@ -31,34 +31,92 @@ export async function signOut() {
   redirect("/admin/login");
 }
 
+async function optimizeImage(file: File) {
+  const sharp = (await import("sharp")).default;
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  return sharp(buffer)
+    .rotate()
+    .resize({
+      width: 1800,
+      height: 1800,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({
+      quality: 95,
+      effort: 6,
+    })
+    .toBuffer();
+}
+
 async function uploadProductImage(formData: FormData, slug: string) {
   const file = formData.get("image");
-  if (!(file instanceof File) || file.size === 0) return optional(formData, "current_image");
-  if (file.size > 5 * 1024 * 1024) throw new Error("L’image ne doit pas dépasser 5 Mo.");
-  if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) throw new Error("Format d’image non accepté.");
+
+  if (!(file instanceof File) || file.size === 0) {
+    return optional(formData, "current_image");
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error("L’image ne doit pas dépasser 10 Mo.");
+  }
 
   const supabase = await requireAdmin();
-  const extension = file.name.split(".").pop()?.toLowerCase() || "webp";
-  const path = `${slug}/${crypto.randomUUID()}.${extension}`;
-  const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type, upsert: false });
+
+  const optimized = await optimizeImage(file);
+
+  const path = `${slug}/${crypto.randomUUID()}.webp`;
+
+  const { error } = await supabase.storage
+    .from("product-images")
+    .upload(path, optimized, {
+      contentType: "image/webp",
+      upsert: false,
+    });
+
   if (error) throw new Error(error.message);
-  return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+
+  return supabase.storage
+    .from("product-images")
+    .getPublicUrl(path).data.publicUrl;
 }
 
 async function uploadGallery(formData: FormData, slug: string) {
   const current = list(formData, "current_gallery");
-  const files = formData.getAll("gallery").filter((value): value is File => value instanceof File && value.size > 0);
+
+  const files = formData
+    .getAll("gallery")
+    .filter(
+      (value): value is File =>
+        value instanceof File && value.size > 0,
+    );
+
   if (!files.length) return current;
+
   const supabase = await requireAdmin();
-  const urls = await Promise.all(files.map(async (file) => {
-    if (file.size > 5 * 1024 * 1024) throw new Error("Chaque image doit peser moins de 5 Mo.");
-    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) throw new Error("Format de galerie non accepté.");
-    const extension = file.name.split(".").pop()?.toLowerCase() || "webp";
-    const path = `${slug}/gallery-${crypto.randomUUID()}.${extension}`;
-    const { error } = await supabase.storage.from("product-images").upload(path, file, { contentType: file.type });
-    if (error) throw new Error(error.message);
-    return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
-  }));
+
+  const urls = await Promise.all(
+    files.map(async (file) => {
+      const optimized = await optimizeImage(file);
+
+      const path = `${slug}/gallery-${crypto.randomUUID()}.webp`;
+
+      const { error } = await supabase.storage
+        .from("product-images")
+        .upload(path, optimized, {
+          contentType: "image/webp",
+          upsert: false,
+        });
+
+      if (error) throw new Error(error.message);
+
+      return supabase.storage
+        .from("product-images")
+        .getPublicUrl(path).data.publicUrl;
+    }),
+  );
+
   return [...current, ...urls];
 }
 

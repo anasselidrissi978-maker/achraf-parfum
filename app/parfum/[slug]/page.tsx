@@ -7,6 +7,7 @@ import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { BuyBox } from "@/components/product/BuyBox";
+import { Gallery } from "@/components/product/Gallery";
 import { ScentNotes } from "@/components/product/ScentNotes";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { Breadcrumbs } from "@/components/ui/misc";
@@ -237,18 +238,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {/* Hero : image + buy box */}
       <section className="shell grid gap-8 pb-10 pt-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-16 lg:pt-10">
-        {/* Image */}
-        <div className="overflow-hidden rounded-2xl bg-[#f7f0e4]">
-          <Image
-            src={product.images.card}
-            alt={`${product.name} — ${product.brandName}`}
-            width={1000}
-            height={1250}
-            priority
-            sizes="(max-width: 1024px) 100vw, 52vw"
-            className="ratio-bottle w-full object-cover"
-          />
-        </div>
+       {/* Galerie produit */}
+<div>
+  <Gallery product={product} />
+</div>
 
         {/* Colonne droite */}
         <div className="lg:sticky lg:top-28 space-y-0">

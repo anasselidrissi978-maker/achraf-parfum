@@ -13,7 +13,7 @@ import type { Product } from "./types";
    Rien d'autre à modifier, toutes les surfaces repassent en montants réels.
 ------------------------------------------------------------------- */
 
-export const PRICES_PUBLISHED = false;
+export const PRICES_PUBLISHED = true;
 
 /** Libellé long — fiche produit, panier, listes. */
 export const pricePendingLabel: LocalizedText = {
