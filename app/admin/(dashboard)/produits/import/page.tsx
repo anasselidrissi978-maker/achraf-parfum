@@ -90,7 +90,7 @@ export default function ImportPage() {
           </div>
 
           <div className="mt-4 rounded-sm bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
-            <strong>Avant d'importer :</strong> les marques et catégories doivent déjà exister dans le dashboard.
+            <strong>Avant d&apos;importer :</strong> les marques et catégories doivent déjà exister dans le dashboard.
             Créez-les dans{" "}
             <Link href="/admin/marques" className="underline">Marques</Link> et{" "}
             <Link href="/admin/categories" className="underline">Catégories</Link> si besoin.

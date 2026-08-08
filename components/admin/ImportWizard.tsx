@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { importProducts, type ImportReport, type ImportRowResult } from "@/app/admin/import-actions";
 import { AdminIcon } from "./AdminIcon";
 
@@ -157,9 +158,9 @@ export function ImportWizard() {
           </div>
 
           <div className="flex justify-between">
-            <a href="/admin/produits" className="h-10 inline-flex items-center rounded-sm bg-forest px-5 text-sm font-semibold text-white hover:bg-forest/90">
+            <Link href="/admin/produits" className="h-10 inline-flex items-center rounded-sm bg-forest px-5 text-sm font-semibold text-white hover:bg-forest/90">
               Voir les produits →
-            </a>
+            </Link>
             <button onClick={reset} className="h-10 rounded-sm border border-stone bg-white px-5 text-sm text-ink-soft hover:border-ink-soft">
               Nouvel import
             </button>

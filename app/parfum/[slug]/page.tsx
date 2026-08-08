@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProduct, getPublicCatalog } from "@/lib/public-catalog";
-import { SITE } from "@/lib/nav";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
@@ -12,12 +11,7 @@ import { ScentNotes } from "@/components/product/ScentNotes";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { Breadcrumbs } from "@/components/ui/misc";
 
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const { products } = await getPublicCatalog();
-  return products.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
