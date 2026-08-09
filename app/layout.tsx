@@ -184,8 +184,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
             <Footer />
 
-            <CartDrawer />
-            <SearchOverlay />
+                   <CartDrawer />
+            <SearchOverlay products={catalog?.products ?? []} />
             <QuickView />
             <CompareBar />
             <Toaster />
