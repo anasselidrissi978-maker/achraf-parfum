@@ -11,6 +11,7 @@ import { useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice } from "@/lib/utils";
 import { useCartTotals } from "@/components/layout/CartDrawer";
+import { createOrder } from "./actions";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox, Input, Radio, Select, Textarea } from "@/components/ui/Field";
 import {
@@ -88,6 +89,7 @@ export default function CommandePage() {
   const [f, setF] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setF((s) => ({ ...s, [k]: v }));
@@ -124,40 +126,65 @@ export default function CommandePage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!validate(3)) {
       toast({ title: "Veuillez accepter les conditions", tone: "danger" });
       return;
     }
     setSubmitting(true);
-    const ref = `AP-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    setTimeout(() => {
-      try {
-        sessionStorage.setItem(
-          "ap-order",
-          JSON.stringify({
-            ref,
-            total,
-            email: f.email,
-            prenom: f.prenom,
-            ville: f.ville,
-            mode: f.mode,
-            paiement: f.paiement,
-            items: t.items.map((i) => ({
-              slug: i.product.slug,
-              name: i.product.name,
-              qty: i.line.qty,
-              price: i.product.price,
-              image: i.product.images.card,
-            })),
-          }),
-        );
-      } catch {
-        /* stockage indisponible — la confirmation reste générique */
-      }
-      clear();
-      router.push(localePath(locale, "/commande/confirmation"));
-    }, 1100);
+    setOrderError(null);
+
+    const result = await createOrder({
+      prenom: f.prenom,
+      nom: f.nom,
+      email: f.email,
+      tel: f.tel,
+      adresse: f.adresse,
+      complement: f.complement,
+      ville: f.ville,
+      cp: f.cp,
+      mode: f.mode,
+      paiement: f.paiement,
+      cadeau: f.cadeau,
+      message: f.message,
+      items: t.items.map((i) => ({ slug: i.product.slug, qty: i.line.qty })),
+    });
+
+    if (!result.success) {
+      setSubmitting(false);
+      setOrderError(result.error ?? "Une erreur est survenue. Merci de réessayer.");
+      toast({ title: "Commande non enregistrée", body: result.error, tone: "danger" });
+      return;
+    }
+
+    // La commande existe déjà en base à ce stade — sessionStorage ne sert
+    // qu'à afficher la page de confirmation, ce n'est pas la source de vérité.
+    try {
+      sessionStorage.setItem(
+        "ap-order",
+        JSON.stringify({
+          ref: result.orderNumber,
+          total,
+          email: f.email,
+          prenom: f.prenom,
+          ville: f.ville,
+          mode: f.mode,
+          paiement: f.paiement,
+          whatsappLink: result.whatsappLink,
+          items: t.items.map((i) => ({
+            slug: i.product.slug,
+            name: i.product.name,
+            qty: i.line.qty,
+            price: i.product.price,
+            image: i.product.images.card,
+          })),
+        }),
+      );
+    } catch {
+      /* stockage indisponible — la confirmation reste générique */
+    }
+    clear();
+    router.push(localePath(locale, "/commande/confirmation"));
   };
 
   if (t.count === 0) {
@@ -468,6 +495,11 @@ export default function CommandePage() {
           </AnimatePresence>
 
           {/* Navigation */}
+          {orderError && (
+            <p className="mt-10 border border-danger/25 bg-danger/5 px-4 py-3 text-sm text-danger">
+              {orderError}
+            </p>
+          )}
           <div className="mt-12 flex flex-wrap gap-3">
             {step > 0 && (
               <Button

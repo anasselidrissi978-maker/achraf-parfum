@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-import { crossSell, getProduct } from "@/lib/catalog";
+import { crossSell } from "@/lib/catalog";
+import { useCatalogIndex } from "@/components/catalog/CatalogProvider";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
 import { COUPONS, useCart, useUI } from "@/lib/store";
@@ -18,10 +19,11 @@ import { EmptyState } from "@/components/ui/misc";
 export function useCartTotals() {
   const lines = useCart((s) => s.lines);
   const coupon = useCart((s) => s.coupon);
+  const catalogIndex = useCatalogIndex();
 
   return useMemo(() => {
     const items = lines
-      .map((l) => ({ line: l, product: getProduct(l.slug)! }))
+      .map((l) => ({ line: l, product: catalogIndex.get(l.slug)! }))
       .filter((x) => x.product);
     const subtotal = items.reduce((n, x) => n + x.product.price * x.line.qty, 0);
     const saved = items.reduce(
@@ -44,7 +46,7 @@ export function useCartTotals() {
       total: afterCoupon + shipping,
       missingForFree: Math.max(0, SITE.freeShippingFrom - afterCoupon),
     };
-  }, [lines, coupon]);
+  }, [lines, coupon, catalogIndex]);
 }
 
 export function CartDrawer() {

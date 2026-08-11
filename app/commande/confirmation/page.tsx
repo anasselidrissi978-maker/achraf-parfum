@@ -25,6 +25,7 @@ interface Order {
   ville: string;
   mode: string;
   paiement: string;
+  whatsappLink?: string;
   items: { slug: string; name: string; qty: number; price: number; image: string }[];
 }
 
@@ -172,13 +173,13 @@ export default function ConfirmationPage() {
                 Suivre ma commande
               </ButtonLink>
               <a
-                href={CONTACT.whatsapp}
+                href={order?.whatsappLink ?? CONTACT.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-12 items-center gap-2.5 border border-forest/20 px-7 text-2xs uppercase tracking-[0.16em] text-forest transition-colors hover:bg-forest hover:text-cream"
               >
                 <IconWhatsapp width={16} height={16} />
-                Une question ?
+                {order?.whatsappLink ? "Confirmer sur WhatsApp" : "Une question ?"}
               </a>
             </div>
           </div>

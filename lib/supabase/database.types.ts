@@ -87,7 +87,27 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: { is_admin: { Args: Record<PropertyKey, never>; Returns: boolean } };
+    Functions: {
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      create_order: {
+        Args: {
+          p_full_name: string;
+          p_phone: string;
+          p_email: string | null;
+          p_customer_address: string | null;
+          p_customer_city: string | null;
+          p_payment_method: string | null;
+          p_shipping_address: string | null;
+          p_order_city: string | null;
+          p_notes: string | null;
+          p_subtotal: number;
+          p_delivery_fee: number;
+          p_total: number;
+          p_items: Json;
+        };
+        Returns: { order_id: string; order_number: string }[];
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
