@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
+import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import type { OrderStatus, PaymentStatus, ProductAvailability, ProductGender } from "@/lib/supabase/database.types";
+import type { Database, OrderStatus, PaymentStatus, ProductAvailability, ProductGender } from "@/lib/supabase/database.types";
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 const optional = (formData: FormData, key: string) => text(formData, key) || null;
@@ -13,6 +14,29 @@ const list = (formData: FormData, key: string) => text(formData, key).split(",")
 
 function slugify(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Traduit une erreur Postgres/Supabase en message exploitable par l\u2019admin. */
+function friendlyDbError(error: PostgrestError, slug: string): string {
+  if (error.code === "23505") {
+    if (error.message.includes("slug")) {
+      return `Le slug \u00ab ${slug} \u00bb est d\u00e9j\u00e0 utilis\u00e9 par un autre produit. Modifiez le champ \u00ab Slug \u00bb (ou le nom du produit) puis r\u00e9essayez.`;
+    }
+    if (error.message.includes("sku")) {
+      return "Cette r\u00e9f\u00e9rence / SKU est d\u00e9j\u00e0 utilis\u00e9e par un autre produit. Changez-la puis r\u00e9essayez.";
+    }
+    return "Une valeur unique (slug ou r\u00e9f\u00e9rence) est d\u00e9j\u00e0 utilis\u00e9e par un autre produit.";
+  }
+  if (error.code === "42501" || error.message.toLowerCase().includes("row-level security")) {
+    return "Acc\u00e8s refus\u00e9 par la base de donn\u00e9es (permissions). Reconnectez-vous en administrateur puis r\u00e9essayez.";
+  }
+  return error.message || "Erreur inconnue lors de l\u2019enregistrement.";
+}
+
+/** Message affich\u00e9 quand une exception JS (upload, validation\u2026) est lev\u00e9e. */
+function friendlyThrown(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return "Une erreur inattendue est survenue. Merci de r\u00e9essayer.";
 }
 
 async function requireAdmin() {
@@ -32,26 +56,43 @@ export async function signOut() {
 }
 
 async function optimizeImage(file: File) {
-  const sharp = (await import("sharp")).default;
+  let sharp: typeof import("sharp").default;
+  try {
+    sharp = (await import("sharp")).default;
+  } catch (err) {
+    console.error("[admin] sharp indisponible:", err);
+    throw new Error(
+      "Le traitement d’image (module « sharp ») a échoué sur le serveur. Réessayez, ou contactez le support technique si le problème persiste.",
+    );
+  }
 
   const buffer = Buffer.from(await file.arrayBuffer());
 
-  return sharp(buffer)
-    .rotate()
-    .resize({
-      width: 1800,
-      height: 1800,
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .webp({
-      quality: 95,
-      effort: 6,
-    })
-    .toBuffer();
+  try {
+    return await sharp(buffer)
+      .rotate()
+      .resize({
+        width: 1800,
+        height: 1800,
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .webp({
+        quality: 95,
+        effort: 6,
+      })
+      .toBuffer();
+  } catch (err) {
+    console.error("[admin] échec de l’optimisation d’image:", err);
+    throw new Error("Impossible de traiter cette image. Vérifiez qu’il s’agit bien d’un fichier JPG, PNG, WebP ou AVIF valide.");
+  }
 }
 
-async function uploadProductImage(formData: FormData, slug: string) {
+async function uploadProductImage(
+  supabase: SupabaseClient<Database>,
+  formData: FormData,
+  slug: string,
+) {
   const file = formData.get("image");
 
   if (!(file instanceof File) || file.size === 0) {
@@ -61,8 +102,6 @@ async function uploadProductImage(formData: FormData, slug: string) {
   if (file.size > 10 * 1024 * 1024) {
     throw new Error("L’image ne doit pas dépasser 10 Mo.");
   }
-
-  const supabase = await requireAdmin();
 
   const optimized = await optimizeImage(file);
 
@@ -75,14 +114,18 @@ async function uploadProductImage(formData: FormData, slug: string) {
       upsert: false,
     });
 
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(`Échec de l’envoi de l’image : ${error.message}`);
 
   return supabase.storage
     .from("product-images")
     .getPublicUrl(path).data.publicUrl;
 }
 
-async function uploadGallery(formData: FormData, slug: string) {
+async function uploadGallery(
+  supabase: SupabaseClient<Database>,
+  formData: FormData,
+  slug: string,
+) {
   const current = list(formData, "current_gallery");
 
   const files = formData
@@ -93,8 +136,6 @@ async function uploadGallery(formData: FormData, slug: string) {
     );
 
   if (!files.length) return current;
-
-  const supabase = await requireAdmin();
 
   const urls = await Promise.all(
     files.map(async (file) => {
@@ -109,7 +150,7 @@ async function uploadGallery(formData: FormData, slug: string) {
           upsert: false,
         });
 
-      if (error) throw new Error(error.message);
+      if (error) throw new Error(`Échec de l’envoi d’une image de galerie : ${error.message}`);
 
       return supabase.storage
         .from("product-images")
@@ -120,14 +161,45 @@ async function uploadGallery(formData: FormData, slug: string) {
   return [...current, ...urls];
 }
 
-export async function saveProduct(formData: FormData) {
-  const supabase = await requireAdmin();
+export interface SaveProductState {
+  error: string | null;
+}
+
+export const SAVE_PRODUCT_INITIAL_STATE: SaveProductState = { error: null };
+
+/**
+ * Créée/modifie un produit. Compatible `useActionState` : au lieu de faire
+ * planter la page (et de perdre le formulaire) sur une erreur Supabase, on
+ * renvoie `{ error }` que le formulaire affiche en ligne. `redirect()` n’est
+ * appelé que sur le chemin de succès, jamais depuis un bloc try/catch de
+ * cette fonction — sinon sa navigation serait avalée comme une erreur.
+ */
+export async function saveProduct(
+  _prevState: SaveProductState,
+  formData: FormData,
+): Promise<SaveProductState> {
+  let supabase: SupabaseClient<Database>;
+  try {
+    supabase = await requireAdmin();
+  } catch (err) {
+    unstable_rethrow(err); // laisse passer les redirect() internes (ex. /admin/login)
+    return { error: friendlyThrown(err) };
+  }
+
   const id = optional(formData, "id");
   const name = text(formData, "name");
-  if (!name) throw new Error("Le nom du produit est obligatoire.");
+  if (!name) return { error: "Le nom du produit est obligatoire." };
   const slug = slugify(text(formData, "slug") || name);
-  const imageUrl = await uploadProductImage(formData, slug);
-  const gallery = await uploadGallery(formData, slug);
+
+  let imageUrl: string | null;
+  let gallery: string[];
+  try {
+    imageUrl = await uploadProductImage(supabase, formData, slug);
+    gallery = await uploadGallery(supabase, formData, slug);
+  } catch (err) {
+    return { error: friendlyThrown(err) };
+  }
+
   const stock = Math.max(0, number(formData, "stock"));
   const lowStockThreshold = Math.max(0, number(formData, "low_stock_threshold"));
   const availability: ProductAvailability = stock === 0 ? "out_of_stock" : stock <= lowStockThreshold ? "low_stock" : (text(formData, "availability") as ProductAvailability || "available");
@@ -142,8 +214,15 @@ export async function saveProduct(formData: FormData) {
     is_active: formData.get("is_active") === "on", is_featured: formData.get("is_featured") === "on",
     display_order: number(formData, "display_order"), seo_title: optional(formData, "seo_title"), seo_description: optional(formData, "seo_description"),
   };
-  const result = id ? await supabase.from("products").update(payload).eq("id", id) : await supabase.from("products").insert(payload);
-  if (result.error) throw new Error(result.error.message);
+
+  const result = id
+    ? await supabase.from("products").update(payload).eq("id", id)
+    : await supabase.from("products").insert(payload);
+
+  if (result.error) {
+    return { error: friendlyDbError(result.error as PostgrestError, slug) };
+  }
+
   revalidatePath("/admin/produits");
   redirect("/admin/produits");
 }

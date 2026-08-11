@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Product } from "@/lib/types";
 import { IconClose } from "@/components/ui/Icons";
@@ -24,17 +24,17 @@ export function Gallery({ product }: { product: Product }) {
   const currentImage =
     images[activeIndex] || "/img/product-placeholder.svg";
 
-  const previous = () => {
+  const previous = useCallback(() => {
     setActiveIndex((index) =>
       index === 0 ? images.length - 1 : index - 1,
     );
-  };
+  }, [images.length]);
 
-  const next = () => {
+  const next = useCallback(() => {
     setActiveIndex((index) =>
       index === images.length - 1 ? 0 : index + 1,
     );
-  };
+  }, [images.length]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -50,7 +50,7 @@ export function Gallery({ product }: { product: Product }) {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [lightboxOpen]);
+  }, [lightboxOpen, previous, next]);
 
   return (
     <>
@@ -59,7 +59,7 @@ export function Gallery({ product }: { product: Product }) {
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className="group relative flex h-[650px] w-full items-center justify-center overflow-hidden bg-transparent"
+          className="group relative flex max-h-[70vh] w-full items-center justify-center overflow-hidden bg-transparent"
           aria-label={`Agrandir ${product.name}`}
         >
           <AnimatePresence mode="wait">
@@ -69,8 +69,11 @@ export function Gallery({ product }: { product: Product }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="flex h-full w-full items-center justify-center"
+              className="flex items-center justify-center"
             >
+              {/* Pas de ratio ni de hauteur fixes : l'image garde ses
+                  proportions réelles (carrée, portrait ou paysage), bornée
+                  uniquement en hauteur pour ne pas déborder de l'écran. */}
               <Image
                 src={currentImage}
                 alt={`${product.name} — photo ${activeIndex + 1}`}
@@ -79,7 +82,7 @@ export function Gallery({ product }: { product: Product }) {
                 priority={activeIndex === 0}
                 quality={100}
                 sizes="(max-width:1024px)100vw,45vw"
-                className="h-full w-auto object-contain drop-shadow-2xl"
+                className="h-auto max-h-[70vh] w-auto max-w-full object-contain drop-shadow-2xl"
               />
             </motion.div>
           </AnimatePresence>
@@ -98,18 +101,21 @@ export function Gallery({ product }: { product: Product }) {
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Afficher la photo ${index + 1}`}
-                className={`relative h-[90px] w-[90px] overflow-hidden rounded-lg border transition-all duration-300 ${
+                className={`flex h-[90px] w-[90px] items-center justify-center overflow-hidden rounded-lg border p-1 transition-all duration-300 ${
                   activeIndex === index
                     ? "border-gold scale-105"
                     : "border-neutral-200 hover:border-gold"
                 }`}
               >
+                {/* Hauteur fixe pour l'alignement de la rangée, largeur
+                    libre : chaque miniature garde son ratio réel. */}
                 <Image
                   src={image}
                   alt=""
-                  fill
+                  width={90}
+                  height={90}
                   sizes="90px"
-                  className="object-contain p-1"
+                  className="h-full max-h-full w-auto max-w-full object-contain"
                 />
               </button>
             ))}

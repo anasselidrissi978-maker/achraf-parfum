@@ -1,11 +1,25 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
-import { saveProduct } from "@/app/admin/actions";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { SAVE_PRODUCT_INITIAL_STATE, saveProduct } from "@/app/admin/actions";
 import type { Database } from "@/lib/supabase/database.types";
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "./AdminUI";
 
 type Product = Database["public"]["Tables"]["products"]["Row"];
 type Brand = Database["public"]["Tables"]["brands"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
+
+function SubmitButton({ isEdit }: { isEdit: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <button className={primaryButtonClass} disabled={pending} aria-busy={pending}>
+      {pending ? "Enregistrement…" : isEdit ? "Enregistrer les modifications" : "Créer le produit"}
+    </button>
+  );
+}
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return <section className="rounded-md border border-stone bg-cream/35 p-5 shadow-whisper sm:p-7">
@@ -15,10 +29,19 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 export function ProductForm({ product, brands, categories }: { product?: Product; brands: Brand[]; categories: Category[] }) {
-  return <form action={saveProduct} className="space-y-6">
+  const [state, formAction] = useActionState(saveProduct, SAVE_PRODUCT_INITIAL_STATE);
+
+  return <form action={formAction} className="space-y-6">
     {product && <input type="hidden" name="id" value={product.id} />}
     <input type="hidden" name="current_image" value={product?.image_url ?? ""} />
     <input type="hidden" name="current_gallery" value={product?.gallery.join(",") ?? ""} />
+
+    {state.error && (
+      <div role="alert" className="rounded-md border border-danger/30 bg-danger/8 px-4 py-3.5 text-sm text-danger">
+        <p className="font-medium">L’enregistrement a échoué</p>
+        <p className="mt-1">{state.error}</p>
+      </div>
+    )}
 
     <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_390px]">
       <div className="space-y-6">
@@ -57,7 +80,21 @@ export function ProductForm({ product, brands, categories }: { product?: Product
 
       <div className="space-y-6">
         <Section title="Visuels">
-          {product?.image_url && <div className="aspect-[4/5] rounded-sm border border-stone bg-white bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(\"${product.image_url.replaceAll('"', '')}\")` }} />}
+          {product?.image_url && (
+            // Pas de ratio imposé : l'aperçu garde les proportions réelles
+            // de l'image (carrée, portrait ou paysage), juste bornée en
+            // hauteur pour rester lisible dans la colonne.
+            <div className="flex max-h-[420px] items-center justify-center overflow-hidden rounded-sm border border-stone bg-white p-2">
+              <Image
+                src={product.image_url}
+                alt=""
+                width={800}
+                height={1000}
+                sizes="390px"
+                className="h-auto max-h-[400px] w-auto max-w-full object-contain"
+              />
+            </div>
+          )}
           <label className={`${labelClass} mt-5`} htmlFor="image">Image principale</label><input className="block w-full text-xs text-muted file:mr-3 file:rounded-sm file:border-0 file:bg-forest-tint file:px-4 file:py-2.5 file:text-xs file:font-medium file:text-forest" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" />
           <label className={`${labelClass} mt-5`} htmlFor="gallery">Galerie</label><input className="block w-full text-xs text-muted file:mr-3 file:rounded-sm file:border-0 file:bg-forest-tint file:px-4 file:py-2.5 file:text-xs file:font-medium file:text-forest" id="gallery" name="gallery" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" />
           <p className="mt-2 text-[11px] leading-5 text-faint">JPG, PNG, WebP ou AVIF · 5 Mo maximum par image. {product?.gallery.length ? `${product.gallery.length} image(s) déjà enregistrée(s).` : ""}</p>
@@ -81,6 +118,12 @@ export function ProductForm({ product, brands, categories }: { product?: Product
         </Section>
       </div>
     </div>
-    <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-3 rounded-md border border-gold/20 bg-ivory/95 p-4 shadow-lift backdrop-blur-md sm:flex-row sm:justify-end"><Link href="/admin/produits" className={secondaryButtonClass}>Annuler</Link><button className={primaryButtonClass}>{product ? "Enregistrer les modifications" : "Créer le produit"}</button></div>
+    {state.error && (
+      <div role="alert" className="rounded-md border border-danger/30 bg-danger/8 px-4 py-3.5 text-sm text-danger">
+        <p className="font-medium">L’enregistrement a échoué</p>
+        <p className="mt-1">{state.error}</p>
+      </div>
+    )}
+    <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-3 rounded-md border border-gold/20 bg-ivory/95 p-4 shadow-lift backdrop-blur-md sm:flex-row sm:justify-end"><Link href="/admin/produits" className={secondaryButtonClass}>Annuler</Link><SubmitButton isEdit={!!product} /></div>
   </form>;
 }
