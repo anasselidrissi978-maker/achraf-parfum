@@ -4,13 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { SAVE_PRODUCT_INITIAL_STATE, saveProduct } from "@/app/admin/actions";
+import { saveProduct, type SaveProductState } from "@/app/admin/actions";
 import type { Database } from "@/lib/supabase/database.types";
 import { inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from "./AdminUI";
 
 type Product = Database["public"]["Tables"]["products"]["Row"];
 type Brand = Database["public"]["Tables"]["brands"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
+
+// Un fichier "use server" ne peut exporter que des fonctions async : la
+// valeur initiale de l'état du formulaire vit donc ici, côté client, pas
+// dans app/admin/actions.ts.
+const SAVE_PRODUCT_INITIAL_STATE: SaveProductState = { error: null };
 
 function SubmitButton({ isEdit }: { isEdit: boolean }) {
   const { pending } = useFormStatus();

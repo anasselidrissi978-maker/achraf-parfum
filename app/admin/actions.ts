@@ -165,8 +165,6 @@ export interface SaveProductState {
   error: string | null;
 }
 
-export const SAVE_PRODUCT_INITIAL_STATE: SaveProductState = { error: null };
-
 /**
  * Créée/modifie un produit. Compatible `useActionState` : au lieu de faire
  * planter la page (et de perdre le formulaire) sur une erreur Supabase, on
