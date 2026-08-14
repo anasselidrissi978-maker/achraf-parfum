@@ -164,7 +164,7 @@ export default function CommandePage() {
         "ap-order",
         JSON.stringify({
           ref: result.orderNumber,
-          total,
+          total: result.total ?? total,
           email: f.email,
           prenom: f.prenom,
           ville: f.ville,

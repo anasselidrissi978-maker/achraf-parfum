@@ -100,12 +100,16 @@ export interface Database {
           p_shipping_address: string | null;
           p_order_city: string | null;
           p_notes: string | null;
-          p_subtotal: number;
-          p_delivery_fee: number;
-          p_total: number;
+          p_fulfillment_mode: "domicile" | "boutique";
           p_items: Json;
         };
-        Returns: { order_id: string; order_number: string }[];
+        Returns: {
+          order_id: string;
+          order_number: string;
+          order_subtotal: number;
+          order_delivery_fee: number;
+          order_total: number;
+        }[];
       };
     };
     Enums: Record<string, never>;

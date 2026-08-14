@@ -88,7 +88,7 @@ export async function proxy(request: NextRequest) {
   const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
   const locale = LOCALES.find((candidate) => candidate === cookieLocale) ?? DEFAULT_LOCALE;
   const url = new URL(request.url);
-  url.pathname = `/${locale}${pathname}`;
+  url.pathname = pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
   url.search = search;
 
   const response = NextResponse.redirect(url);

@@ -104,7 +104,7 @@ export const CONTACT = {
 export const SITE = {
   name: "Achraf Parfum",
   tagline: "Votre parfum, la couronne de votre élégance",
-  url: "https://achrafparfum.ma",
+  url: "https://www.achrafparfum.ma",
   description:
     "Découvrez Achraf Parfum, votre boutique de parfums au Maroc. Parfums homme, femme, designer, de niche, dupes originales et collections IBRAQ. Livraison partout au Maroc.",
   freeShippingFrom: 500,

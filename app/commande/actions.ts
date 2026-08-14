@@ -2,7 +2,7 @@
 
 import { getPublicProduct } from "@/lib/public-catalog";
 import { createClient } from "@/lib/supabase/server";
-import { CONTACT, SITE } from "@/lib/nav";
+import { CONTACT } from "@/lib/nav";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 
 export interface CreateOrderItemInput {
@@ -30,6 +30,9 @@ export interface CreateOrderResult {
   success: boolean;
   orderNumber?: string;
   orderId?: string;
+  subtotal?: number;
+  deliveryFee?: number;
+  total?: number;
   whatsappLink?: string;
   error?: string;
 }
@@ -44,8 +47,8 @@ const GENERIC_ERROR =
  * L'écriture (customers → orders → order_items → order_status_history) est
  * exécutée comme une seule transaction côté base : en cas d'échec sur
  * n'importe quelle étape, tout est annulé automatiquement — jamais de
- * commande partielle. Les prix sont recalculés côté serveur depuis le
- * catalogue Supabase, jamais depuis les montants envoyés par le client.
+ * commande partielle. La base relit les produits et calcule elle-même tous
+ * les montants ; l'action ne lui transmet que les slugs et quantités.
  */
 export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
   const prenom = input.prenom.trim();
@@ -54,6 +57,15 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
 
   if (!input.items.length) {
     return { success: false, error: "Votre panier est vide." };
+  }
+  if (input.items.length > 20) {
+    return { success: false, error: "Votre panier contient trop d'articles différents." };
+  }
+  if (input.items.some((item) => !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 10)) {
+    return { success: false, error: "La quantité demandée est invalide." };
+  }
+  if (new Set(input.items.map((item) => item.slug)).size !== input.items.length) {
+    return { success: false, error: "Votre panier contient un article en double." };
   }
   if (!prenom || !nom || !tel) {
     return { success: false, error: "Informations client incomplètes." };
@@ -70,11 +82,6 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
     item: CreateOrderItemInput;
     product: NonNullable<Awaited<ReturnType<typeof getPublicProduct>>>;
   }[];
-
-  const subtotal = lines.reduce((n, l) => n + l.product.price * l.item.qty, 0);
-  const deliveryFee =
-    input.mode === "boutique" ? 0 : subtotal >= SITE.freeShippingFrom ? 0 : SITE.shippingFlat;
-  const total = subtotal + deliveryFee;
 
   const shippingAddress =
     input.mode === "boutique"
@@ -97,15 +104,10 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
     p_shipping_address: shippingAddress,
     p_order_city: input.mode === "boutique" ? CONTACT.city : input.ville,
     p_notes: notes,
-    p_subtotal: subtotal,
-    p_delivery_fee: deliveryFee,
-    p_total: total,
+    p_fulfillment_mode: input.mode,
     p_items: lines.map((l) => ({
-      product_id: l.product.id ?? null,
-      product_name: l.product.name,
+      slug: l.product.slug,
       quantity: l.item.qty,
-      unit_price: l.product.price,
-      total: l.product.price * l.item.qty,
     })),
   });
 
@@ -114,7 +116,16 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
     return { success: false, error: GENERIC_ERROR };
   }
 
-  const { order_id: orderId, order_number: orderNumber } = data[0];
+  const {
+    order_id: orderId,
+    order_number: orderNumber,
+    order_subtotal: rawSubtotal,
+    order_delivery_fee: rawDeliveryFee,
+    order_total: rawTotal,
+  } = data[0];
+  const subtotal = Number(rawSubtotal);
+  const deliveryFee = Number(rawDeliveryFee);
+  const total = Number(rawTotal);
 
   const productLines = lines.map((l) => `• ${l.product.name} × ${l.item.qty}`).join("\n");
   const messageParts = [
@@ -129,5 +140,5 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   if (PRICES_PUBLISHED) messageParts.push(`Total : ${total} MAD`);
   const whatsappLink = `https://wa.me/${CONTACT.whatsappNumber}?text=${encodeURIComponent(messageParts.join("\n\n"))}`;
 
-  return { success: true, orderNumber, orderId, whatsappLink };
+  return { success: true, orderNumber, orderId, subtotal, deliveryFee, total, whatsappLink };
 }
