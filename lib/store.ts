@@ -185,6 +185,7 @@ interface UIState {
   closeSearch: () => void;
   toggleMenu: (v?: boolean) => void;
   setQuickView: (slug: string | null) => void;
+  closeOverlays: () => void;
   toast: (t: Omit<Toast, "id">) => void;
   dismiss: (id: number) => void;
 }
@@ -203,6 +204,8 @@ export const useUI = create<UIState>((set) => ({
   closeSearch: () => set({ searchOpen: false }),
   toggleMenu: (v) => set((s) => ({ menuOpen: v ?? !s.menuOpen })),
   setQuickView: (slug) => set({ quickView: slug }),
+  closeOverlays: () =>
+    set({ cartOpen: false, searchOpen: false, menuOpen: false, quickView: null }),
   toast: (t) =>
     set((s) => {
       const id = ++toastId;

@@ -106,7 +106,7 @@ export function CartDrawer() {
                 {totalPendingLabel.fr}
               </p>
             )}
-            <ButtonLink href={localePath(locale, "/commande")} block size="lg">
+            <ButtonLink href={localePath(locale, "/commande")} onClick={close} block size="lg">
               Passer commande
             </ButtonLink>
             <button

@@ -5,6 +5,7 @@ import { CartDrawer } from "@/components/layout/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { RouteOverlayReset } from "@/components/layout/RouteOverlayReset";
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { CompareBar } from "@/components/product/CompareBar";
@@ -177,6 +178,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </a>
 
             <SmoothScroll />
+            <RouteOverlayReset />
             <Header />
             <MobileNav />
 
