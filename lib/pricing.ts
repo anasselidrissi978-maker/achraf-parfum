@@ -27,6 +27,12 @@ export const pricePendingShort: LocalizedText = {
   ar: "قريبًا",
 };
 
+/** Produit dont le prix n'est pas renseigné (0 en base) : jamais « 0 MAD ». */
+export const priceOnRequestLabel: LocalizedText = {
+  fr: "Prix sur demande",
+  ar: "السعر عند الطلب",
+};
+
 /** Montant total d'une commande, tant que les prix ne sont pas publiés. */
 export const totalPendingLabel: LocalizedText = {
   fr: "Montant confirmé à la commande",

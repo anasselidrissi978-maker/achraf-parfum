@@ -1,5 +1,6 @@
 "use client";
 
+import { specLine } from "@/lib/perfume";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -9,7 +10,7 @@ import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { CONTACT } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
-import { cx, formatPrice } from "@/lib/utils";
+import { cx, formatPrice, formatProductPrice } from "@/lib/utils";
 import { useCartTotals } from "@/components/layout/CartDrawer";
 import { createOrder } from "./actions";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -556,11 +557,11 @@ export default function CommandePage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-forest-deep">{p.name}</p>
-                    <p className="truncate text-2xs text-muted">{p.size} ml</p>
+                    <p className="truncate text-2xs text-muted">{specLine(p)}</p>
                   </div>
                   {PRICES_PUBLISHED && (
                     <span className="tnum shrink-0 text-sm">
-                      {formatPrice(p.price * line.qty)}
+                      {formatProductPrice(p.price * line.qty)}
                     </span>
                   )}
                 </li>

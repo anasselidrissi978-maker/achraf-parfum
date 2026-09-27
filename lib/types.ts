@@ -1,5 +1,6 @@
 export type Gender = "homme" | "femme" | "mixte";
 export type Status = "in" | "low" | "soon";
+/** Code de concentration (`edp`, `extrait`…) ou "" si non renseignée. */
 export type Concentration = string;
 
 export interface Notes {
@@ -26,13 +27,20 @@ export interface Product {
   inspiredHouse: string | null;
   inspiredSlug: string | null;
   gender: Gender;
+  /** Slug de la famille olfactive, "" si non renseignée. */
   family: string;
+  /** Libellé tel que saisi (« Orientale boisée »), "" si non renseigné. */
   familyLabel: string;
+  /** Facettes de la famille pour le filtre (« Orientale », « Boisée »). */
+  familyTags: string[];
   familyDesc: string;
   notes: Notes;
   concentration: Concentration;
+  /** « Eau de Parfum », « Extrait de Parfum »… ou "" si non renseignée. */
   concentrationLabel: string;
+  /** Contenance en ml, 0 si non renseignée. */
   size: number;
+  /** Prix en MAD, 0 si non renseigné (jamais affiché comme « 0 MAD »). */
   price: number;
   compareAt: number | null;
   rating: number;

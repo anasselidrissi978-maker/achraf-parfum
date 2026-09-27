@@ -1,5 +1,6 @@
 "use client";
 
+import { specLine } from "@/lib/perfume";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,7 +11,7 @@ import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
 import { COUPONS, useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
-import { cx, formatPrice } from "@/lib/utils";
+import { cx, formatPrice, formatProductPrice } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/Button";
 import { IconBag, IconClose } from "@/components/ui/Icons";
 import { Drawer } from "@/components/ui/Overlay";
@@ -191,7 +192,7 @@ export function CartDrawer() {
                         {p.name}
                       </Link>
                       <p className="text-2xs text-muted">
-                        {p.concentrationLabel} · {p.size} ml
+                        {specLine(p)}
                       </p>
                     </div>
                     <button
@@ -223,7 +224,7 @@ export function CartDrawer() {
                     </div>
                     {PRICES_PUBLISHED && (
                       <span className={cx("tnum text-sm", p.compareAt && "text-wine")}>
-                        {formatPrice(p.price * line.qty)}
+                        {formatProductPrice(p.price * line.qty)}
                       </span>
                     )}
                   </div>
@@ -254,7 +255,7 @@ export function CartDrawer() {
                         {p.name}
                       </Link>
                       {PRICES_PUBLISHED && (
-                        <span className="tnum text-2xs text-muted">{formatPrice(p.price)}</span>
+                        <span className="tnum text-2xs text-muted">{formatProductPrice(p.price)}</span>
                       )}
                     </div>
                     <button

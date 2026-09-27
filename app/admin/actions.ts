@@ -5,6 +5,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { cleanConcentration, normalizeGender, normalizeNotes, toDbGender } from "@/lib/perfume";
 import type { Database, OrderStatus, PaymentStatus, ProductAvailability, ProductGender } from "@/lib/supabase/database.types";
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
@@ -188,6 +189,9 @@ export async function saveProduct(
   const name = text(formData, "name");
   if (!name) return { error: "Le nom du produit est obligatoire." };
   const slug = slugify(text(formData, "slug") || name);
+  const normalizedGender = normalizeGender(text(formData, "gender"));
+  if (!normalizedGender) return { error: "Le genre est obligatoire : homme, femme ou mixte." };
+  const gender: ProductGender = toDbGender(normalizedGender);
 
   let imageUrl: string | null;
   let gallery: string[];
@@ -205,9 +209,9 @@ export async function saveProduct(
     name, slug, description: optional(formData, "description"), description_ar: optional(formData, "description_ar"), sku: optional(formData, "sku"),
     price: number(formData, "price"), compare_at_price: optional(formData, "compare_at_price") ? number(formData, "compare_at_price") : null,
     stock, low_stock_threshold: lowStockThreshold, category_id: optional(formData, "category_id"), brand_id: optional(formData, "brand_id"),
-    gender: text(formData, "gender") as ProductGender, concentration: optional(formData, "concentration"),
+    gender, concentration: cleanConcentration(optional(formData, "concentration")),
     size_ml: optional(formData, "size_ml") ? number(formData, "size_ml") : null,
-    notes_top: list(formData, "notes_top"), notes_heart: list(formData, "notes_heart"), notes_base: list(formData, "notes_base"),
+    notes_top: normalizeNotes(list(formData, "notes_top")), notes_heart: normalizeNotes(list(formData, "notes_heart")), notes_base: normalizeNotes(list(formData, "notes_base")),
     image_url: imageUrl, gallery, availability,
     is_active: formData.get("is_active") === "on", is_featured: formData.get("is_featured") === "on",
     display_order: number(formData, "display_order"), seo_title: optional(formData, "seo_title"), seo_description: optional(formData, "seo_description"),

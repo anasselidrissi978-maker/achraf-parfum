@@ -3,6 +3,13 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { Database } from "@/lib/supabase/database.types";
 import type { Product } from "@/lib/types";
+import {
+  cleanText,
+  familyTags,
+  normalizeConcentration,
+  normalizeGender,
+  normalizeNotes,
+} from "@/lib/perfume";
 
 type ProductRow = Database["public"]["Tables"]["products"]["Row"];
 type BrandRow = Database["public"]["Tables"]["brands"]["Row"];
@@ -39,9 +46,11 @@ const imageFallback = "/img/product-placeholder.svg";
 function mapProduct(row: JoinedProduct): Product {
   const orderedGallery = Array.from(new Set([row.image_url, ...row.gallery].filter(Boolean))) as string[];
   const primaryImage = orderedGallery[0] ?? imageFallback;
-  const familyLabel = row.olfactory_family?.trim() || row.categories?.name || "";
-  const concentrationLabel = row.concentration?.trim() || "Parfum";
-  const size = row.size_ml ?? 0;
+  // La catégorie (homme/femme/unisexe) n'est pas une famille olfactive : aucun repli.
+  const familyLabel = cleanText(row.olfactory_family) ?? "";
+  // « 8 h » / « 3 jours » saisis comme concentration ne sont jamais affichés comme telle.
+  const concentration = normalizeConcentration(row.concentration);
+  const description = cleanText(row.description) ?? "";
   const status = row.availability === "draft" || row.availability === "out_of_stock"
     ? "soon"
     : row.availability === "low_stock" ? "low" : "in";
@@ -49,23 +58,29 @@ function mapProduct(row: JoinedProduct): Product {
   return {
     id: row.id,
     slug: row.slug,
-    name: row.name,
+    name: cleanText(row.name) ?? row.slug,
     house: row.brands?.slug ?? "sans-marque",
-    brandName: row.brands?.name ?? "Achraf Parfum",
+    brandName: cleanText(row.brands?.name) ?? "",
     category: row.categories?.slug ?? "sans-categorie",
     categoryLabel: row.categories?.name ?? "",
     inspiredBy: null,
     inspiredHouse: null,
     inspiredSlug: null,
-    gender: row.gender === "unisexe" ? "mixte" : row.gender,
-    family: slugify(familyLabel || "non-classee"),
+    // Contrainte base : homme | femme | unisexe → boutique : homme | femme | mixte.
+    gender: normalizeGender(row.gender) ?? "mixte",
+    family: familyLabel ? slugify(familyLabel) : "",
     familyLabel,
-    familyDesc: row.description ?? "",
-    notes: { top: row.notes_top, heart: row.notes_heart, base: row.notes_base },
-    concentration: slugify(concentrationLabel),
-    concentrationLabel,
-    size,
-    price: Number(row.price),
+    familyTags: familyTags(familyLabel),
+    familyDesc: description,
+    notes: {
+      top: normalizeNotes(row.notes_top),
+      heart: normalizeNotes(row.notes_heart),
+      base: normalizeNotes(row.notes_base),
+    },
+    concentration: concentration?.code ?? "",
+    concentrationLabel: concentration?.label ?? "",
+    size: row.size_ml && row.size_ml > 0 ? row.size_ml : 0,
+    price: Number(row.price) > 0 ? Number(row.price) : 0,
     compareAt: row.compare_at_price === null ? null : Number(row.compare_at_price),
     rating: 0,
     reviewCount: 0,
@@ -79,14 +94,10 @@ function mapProduct(row: JoinedProduct): Product {
     colors: [],
     isNew: false,
     isBestSeller: row.is_featured,
-    images: {
-  hero: orderedGallery[0] ?? primaryImage,
-  card: orderedGallery[0] ?? primaryImage,
-  compare: orderedGallery[0] ?? primaryImage,
-},
+    images: { hero: primaryImage, card: primaryImage, compare: primaryImage },
     gallery: orderedGallery.length ? orderedGallery : [primaryImage],
-    description: row.description ?? "",
-    descriptionAr: row.description_ar,
+    description,
+    descriptionAr: cleanText(row.description_ar),
     seoTitle: row.seo_title,
     seoDescription: row.seo_description,
   };

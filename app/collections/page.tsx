@@ -11,7 +11,7 @@ import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "Nos collections",
   description:
-    "Homme, Femme, Unisexe, Orientale, Niche, Luxe, Été, Hiver — huit collections pour naviguer dans notre catalogue selon votre humeur, votre saison ou votre budget.",
+    "Homme, Femme, Mixte, Orientale, Niche, Luxe, Été, Hiver — huit collections pour naviguer dans notre catalogue selon votre humeur, votre saison ou votre budget.",
 };
 
 export default async function CollectionsPage() {

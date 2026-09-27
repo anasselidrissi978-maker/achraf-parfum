@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getPublicCatalog } from "@/lib/public-catalog";
 import { localePath } from "@/lib/locale";
+import { normalizeGender } from "@/lib/perfume";
 import { CONTACT } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
 import { ProductGrid } from "@/components/product/ProductCard";
@@ -10,13 +11,13 @@ import { IconWhatsapp } from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
   title: "IBRAQ",
-  description: "Découvrez la sélection IBRAQ Homme, Femme et Unisexe chez Achraf Parfum.",
+  description: "Découvrez la sélection IBRAQ Homme, Femme et Mixte chez Achraf Parfum.",
 };
 
 const genders = [
   { value: "homme", productGender: "homme", fr: "Homme", ar: "رجال" },
   { value: "femme", productGender: "femme", fr: "Femme", ar: "نساء" },
-  { value: "unisexe", productGender: "mixte", fr: "Unisexe", ar: "للجنسين" },
+  { value: "unisexe", productGender: "mixte", fr: "Mixte", ar: "للجنسين" },
 ] as const;
 
 export default async function IbraqPage({
@@ -27,7 +28,8 @@ export default async function IbraqPage({
   const locale = await pageLocale();
   const { products } = await getPublicCatalog();
   const { genre } = await searchParams;
-  const selected = genders.find((gender) => gender.value === genre);
+  // Accepte aussi ?genre=mixte, unisex…
+  const selected = genders.find((gender) => gender.productGender === normalizeGender(genre));
   const ibraqProducts = products.filter((product) => product.house === "ibraq");
   const visibleProducts = selected
     ? ibraqProducts.filter((product) => product.gender === selected.productGender)

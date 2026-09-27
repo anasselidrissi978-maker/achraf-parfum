@@ -7,9 +7,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
+import {
+  matchesProductSearch,
+  matchesSearchFields,
+  normalizeSearchText,
+} from "@/lib/product-search";
 import { useUI } from "@/lib/store";
 import { translations } from "@/lib/translation";
-import { cx, fold, formatPrice } from "@/lib/utils";
+import { cx, fold, formatProductPrice } from "@/lib/utils";
 import { IconClose, IconSearch } from "@/components/ui/Icons";
 
 const EASE = [0.19, 1, 0.22, 1] as const;
@@ -44,32 +49,15 @@ export function SearchOverlay({
   const searchIndex = useMemo(() => {
     return products.map((p) => ({
       p,
-      hay: fold(
-        [
-          p.name,
-          p.house,
-          p.brandName ?? "",
-          p.categoryLabel ?? "",
-          p.familyLabel ?? "",
-          p.gender ?? "",
-          p.inspiredBy ?? "",
-          p.inspiredHouse ?? "",
-          p.concentrationLabel ?? "",
-          ...(p.notes?.top ?? []),
-          ...(p.notes?.heart ?? []),
-          ...(p.notes?.base ?? []),
-          ...(p.seasons ?? []),
-        ].join(" "),
-      ),
-      name: fold(p.name),
-      insp: fold(
+      name: normalizeSearchText(p.name),
+      insp: normalizeSearchText(
         `${p.inspiredBy ?? ""} ${p.inspiredHouse ?? ""}`,
       ),
     }));
   }, [products]);
 
   const results = useMemo(() => {
-    const needle = fold(q.trim());
+    const needle = normalizeSearchText(q);
 
     if (needle.length < 2) {
       return [];
@@ -82,7 +70,7 @@ export function SearchOverlay({
         let score = 0;
 
         for (const term of terms) {
-          if (!entry.hay.includes(term)) {
+          if (!matchesProductSearch(entry.p, term)) {
             return null;
           }
 
@@ -148,16 +136,14 @@ export function SearchOverlay({
   }, [products]);
 
   const matchedHouses = useMemo(() => {
-    const needle = fold(q.trim());
+    const needle = normalizeSearchText(q);
 
     if (needle.length < 2) {
       return [];
     }
 
     return houses
-      .filter((house) =>
-        fold(house.name).includes(needle),
-      )
+      .filter((house) => matchesSearchFields([house.name, house.slug], needle))
       .slice(0, 3);
   }, [q, houses]);
 
@@ -199,16 +185,14 @@ export function SearchOverlay({
   }, [products]);
 
   const matchedDesigners = useMemo(() => {
-    const needle = fold(q.trim());
+    const needle = normalizeSearchText(q);
 
     if (needle.length < 2) {
       return [];
     }
 
     return designers
-      .filter((designer) =>
-        fold(designer.name).includes(needle),
-      )
+      .filter((designer) => matchesSearchFields([designer.name, designer.slug], needle))
       .slice(0, 4);
   }, [q, designers]);
 
@@ -567,9 +551,7 @@ export function SearchOverlay({
                                 </div>
 
                                 <span className="tnum shrink-0 text-xs font-semibold text-forest">
-                                  {formatPrice(
-                                    product.price,
-                                  )}
+                                  {formatProductPrice(product.price, locale)}
                                 </span>
                               </Link>
                             </li>

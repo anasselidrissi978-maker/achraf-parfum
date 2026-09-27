@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProduct, getPublicCatalog } from "@/lib/public-catalog";
+import { specLine } from "@/lib/perfume";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
+import { genderLabel } from "@/lib/utils";
 import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { BuyBox } from "@/components/product/BuyBox";
@@ -26,7 +28,11 @@ export async function generateMetadata({
   const title = product.seoTitle ?? `${product.name} — ${product.brandName} | Achraf Parfum`;
   const description =
     product.seoDescription ??
-    `${product.name}, parfum ${product.gender} par ${product.brandName}. ${product.concentrationLabel}${product.size ? ` ${product.size}ml` : ""}. Livraison partout au Maroc, paiement à la livraison.`;
+    [
+      `${product.name}, parfum ${genderLabel(product.gender).toLowerCase()} par ${product.brandName}.`,
+      specLine(product) ? `${specLine(product)}.` : "",
+      "Livraison partout au Maroc, paiement à la livraison.",
+    ].filter(Boolean).join(" ");
 
   return {
     title,
@@ -50,18 +56,19 @@ export async function generateMetadata({
 
 function ProductSpecs({ product }: { product: Awaited<ReturnType<typeof getPublicProduct>> }) {
   if (!product) return null;
+  // Seules les informations connues sont affichées : rien n'est déduit ni complété.
   const specs = [
-    { label: "Marque", value: product.brandName },
-    { label: "Concentration", value: product.concentrationLabel },
+    product.concentrationLabel ? { label: "Concentration", value: product.concentrationLabel } : null,
     product.size ? { label: "Contenance", value: `${product.size} ml` } : null,
-    { label: "Genre", value: product.gender === "femme" ? "Femme" : product.gender === "homme" ? "Homme" : "Mixte / Unisexe" },
     product.familyLabel ? { label: "Famille olfactive", value: product.familyLabel } : null,
   ].filter(Boolean) as { label: string; value: string }[];
 
+  if (!specs.length) return null;
+
   return (
-    <div className="mt-12 border-t border-forest/10 pt-10">
+    <div className="mt-8">
       <h2 className="text-2xs font-semibold uppercase tracking-[0.22em] text-gold-dark">
-        Fiche technique
+        Caractéristiques
       </h2>
       <dl className="mt-5 divide-y divide-forest/8">
         {specs.map((s) => (
@@ -82,26 +89,17 @@ function ProductFaq({ product }: { product: Awaited<ReturnType<typeof getPublicP
     ...(product.notes.heart ?? []),
     ...(product.notes.base ?? []),
   ];
-  const notesSentence = allNotes.length
-    ? allNotes.slice(0, 5).join(", ") + (allNotes.length > 5 ? "…" : "")
-    : "des matières soigneusement sélectionnées";
-
+  // Pas de question sur les notes si la pyramide n'est pas renseignée.
   const faqs = [
-    {
-      q: `Quelles sont les notes olfactives de ${product.name} ?`,
-      a: `${product.name} de ${product.brandName} s'articule autour de ${notesSentence}. La pyramide complète est visible dans la section Notes olfactives ci-dessus.`,
-    },
+    ...(allNotes.length
+      ? [{
+          q: `Quelles sont les notes olfactives de ${product.name} ?`,
+          a: `${product.name} de ${product.brandName} s'articule autour de ${allNotes.slice(0, 5).join(", ")}${allNotes.length > 5 ? "…" : "."} La pyramide complète est visible dans la section Notes olfactives ci-dessus.`,
+        }]
+      : []),
     {
       q: `${product.name} est-il disponible en livraison au Maroc ?`,
       a: `Oui, ${product.name} est livré partout au Maroc avec le service Achraf Parfum. La livraison est disponible à Casablanca, Rabat, Marrakech, Fès, Tanger et dans toutes les autres villes. Le paiement se fait à la livraison.`,
-    },
-    {
-      q: `Quelle est la longévité de ${product.name} ?`,
-      a: `${product.name} est un${product.concentrationLabel.toLowerCase().startsWith("e") ? "" : "e"} ${product.concentrationLabel} de ${product.brandName}, une concentration${product.concentrationLabel.includes("Extrait") ? " très concentrée offrant une tenue exceptionnelle de 8 à 12 heures" : " qui offre généralement une tenue de 4 à 8 heures selon la peau"}.`,
-    },
-    {
-      q: `${product.name} convient-il à quelle occasion ?`,
-      a: `${product.name} est un parfum ${product.gender === "homme" ? "masculin" : product.gender === "femme" ? "féminin" : "mixte"} de ${product.brandName} qui se prête à ${product.concentrationLabel.includes("Extrait") ? "des occasions spéciales et soirées élégantes" : "une utilisation quotidienne comme pour des occasions spéciales"}.`,
     },
   ];
 
@@ -173,9 +171,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       ? { image: [product.images.hero] }
       : {}),
     brand: { "@type": "Brand", name: product.brandName },
-    category: `Parfum ${product.gender}`,
+    category: `Parfum ${genderLabel(product.gender).toLowerCase()}`,
     additionalProperty: [
-      { "@type": "PropertyValue", name: "Concentration", value: product.concentrationLabel },
+      ...(product.concentrationLabel ? [{ "@type": "PropertyValue", name: "Concentration", value: product.concentrationLabel }] : []),
       ...(product.size ? [{ "@type": "PropertyValue", name: "Contenance", value: `${product.size} ml` }] : []),
       ...allNotes.map((note) => ({ "@type": "PropertyValue", name: "Note olfactive", value: note })),
     ],
@@ -204,7 +202,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           "@type": "Answer",
           text: allNotes.length
             ? `${product.name} de ${product.brandName} s'articule autour de : ${allNotes.join(", ")}.`
-            : `${product.name} est un parfum ${product.gender} de ${product.brandName}.`,
+            : `${product.name} est un parfum ${genderLabel(product.gender).toLowerCase()} de ${product.brandName}.`,
         },
       },
       {
@@ -245,8 +243,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {/* Colonne droite */}
         <div className="lg:sticky lg:top-28 space-y-0">
           <BuyBox product={product} />
-          <ScentNotes product={product} />
           <ProductSpecs product={product} />
+          <ScentNotes product={product} />
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cx, formatPrice } from "@/lib/utils";
 import type { Locale } from "@/lib/locale";
-import { PRICES_PUBLISHED, pricePendingLabel } from "@/lib/pricing";
+import { PRICES_PUBLISHED, priceOnRequestLabel, pricePendingLabel } from "@/lib/pricing";
 import { IconStar } from "./Icons";
 
 /* ------------------------------- Badge ------------------------------- */
@@ -93,7 +93,8 @@ export function Price({
     lg: "text-[1.5rem] leading-none",
   }[size];
 
-  if (!PRICES_PUBLISHED) {
+  // Prix non publié, ou non renseigné (0 en base) : un libellé, jamais « 0 MAD ».
+  if (!PRICES_PUBLISHED || !(value > 0)) {
     return (
       <span
         className={cx(
@@ -102,7 +103,7 @@ export function Price({
           className,
         )}
       >
-        {pricePendingLabel[locale]}
+        {PRICES_PUBLISHED ? priceOnRequestLabel[locale] : pricePendingLabel[locale]}
       </span>
     );
   }

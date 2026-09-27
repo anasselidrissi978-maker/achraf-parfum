@@ -1,5 +1,7 @@
 import clsx, { type ClassValue } from "clsx";
-import { PRICES_PUBLISHED, pricePendingLabel } from "./pricing";
+import type { Locale } from "./locale";
+import { GENDER_LABELS, normalizeGender } from "./perfume";
+import { PRICES_PUBLISHED, priceOnRequestLabel, pricePendingLabel } from "./pricing";
 
 export const cx = (...inputs: ClassValue[]) => clsx(inputs);
 
@@ -24,6 +26,10 @@ export const formatAmount = (n: number) =>
  */
 export const formatPrice = (n: number) =>
   PRICES_PUBLISHED ? formatAmount(n) : pricePendingLabel.fr;
+
+/** Prix unitaire d'un produit : « Prix sur demande » s'il n'est pas renseigné. */
+export const formatProductPrice = (n: number, locale: Locale = "fr") =>
+  n > 0 ? formatPrice(n) : PRICES_PUBLISHED ? priceOnRequestLabel[locale] : pricePendingLabel[locale];
 
 export const formatNumber = (n: number) =>
   new Intl.NumberFormat("fr-MA").format(n);
@@ -54,8 +60,9 @@ export const fold = (s: string) =>
 export const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
-export const genderLabel = (g: string) =>
-  g === "homme" ? "Homme" : g === "femme" ? "Femme" : "Unisexe";
+/** Libellé du genre : Homme | Femme | Mixte (toute variante est normalisée). */
+export const genderLabel = (g: string, locale: Locale = "fr") =>
+  GENDER_LABELS[normalizeGender(g) ?? "mixte"][locale];
 
 export const statusLabel = (s: string) =>
   s === "in" ? "En stock" : s === "low" ? "Dernières pièces" : "Bientôt disponible";

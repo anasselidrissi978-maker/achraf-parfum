@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "La boutique — tous nos parfums",
   description:
-    "30 parfums orientaux sélectionnés et éprouvés : Riiffs, Gulf Orchid, Maison Asrar. Filtrez par famille olfactive, genre ou marque. Livraison partout au Maroc.",
+    "Parfums orientaux sélectionnés : Ibraq, Gulf Orchid, Maison Asrar, Riiffs, Gissah. Filtrez par marque, genre ou prix. Livraison partout au Maroc.",
 };
 
 export default async function BoutiquePage() {

@@ -1,5 +1,6 @@
 "use client";
 
+import { specLine } from "@/lib/perfume";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -9,7 +10,7 @@ import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { CONTACT, SITE } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
-import { cx, formatPrice } from "@/lib/utils";
+import { cx, formatPrice, formatProductPrice } from "@/lib/utils";
 import { useCartTotals } from "@/components/layout/CartDrawer";
 import { ButtonLink } from "@/components/ui/Button";
 import { Quantity } from "@/components/ui/Field";
@@ -129,7 +130,7 @@ export default function PanierPage() {
                             </Link>
                           </h2>
                           <p className="mt-1 text-2xs text-muted">
-                            {p.familyLabel} · {p.concentrationLabel} · {p.size} ml
+                            {specLine(p, [p.familyLabel])}
                           </p>
                           {p.inspiredBy && (
                             <p className="mt-1 text-2xs italic text-faint">
@@ -162,7 +163,7 @@ export default function PanierPage() {
                                 p.compareAt && "text-wine",
                               )}
                             >
-                              {formatPrice(p.price * line.qty)}
+                              {formatProductPrice(p.price * line.qty)}
                             </p>
                             {p.compareAt && (
                               <p className="tnum text-2xs text-success">
@@ -214,7 +215,7 @@ export default function PanierPage() {
                           </Link>
                           <p className="truncate text-2xs text-muted">{p.familyLabel}</p>
                           {PRICES_PUBLISHED && (
-                            <p className="tnum mt-1 text-sm">{formatPrice(p.price)}</p>
+                            <p className="tnum mt-1 text-sm">{formatProductPrice(p.price)}</p>
                           )}
                         </div>
                         <button

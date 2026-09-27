@@ -105,7 +105,7 @@ export const translations = {
     },
     men: { label: { fr: "Pour Homme", ar: "للرجل" }, hint: { fr: "Boisés · Aromatiques", ar: "خشبية · عطرية" } },
     women: { label: { fr: "Pour Femme", ar: "للمرأة" }, hint: { fr: "Florales · Gourmandes", ar: "زهرية · حلوة" } },
-    unisex: { label: { fr: "Unisexe", ar: "للجنسين" }, hint: { fr: "Ambres · Oud", ar: "عنبر · عود" } },
+    unisex: { label: { fr: "Mixte", ar: "للجنسين" }, hint: { fr: "Ambres · Oud", ar: "عنبر · عود" } },
     sets: { label: { fr: "Coffrets", ar: "صناديق الهدايا" }, hint: { fr: "L'art d'offrir", ar: "فنّ الإهداء" } },
     fresh: { label: { fr: "Nouveautés", ar: "الجديد" }, hint: { fr: "Derniers arrivages", ar: "أحدث الوصولات" } },
     deals: { label: { fr: "Promotions", ar: "عروض" }, hint: { fr: "Offres limitées", ar: "عروض محدودة" } },
@@ -483,8 +483,8 @@ export const faqCopy = {
 export const shopCopy = {
   title: { fr: "La boutique", ar: "المتجر" },
   intro: {
-    fr: "Fragrances orientales sélectionnées et éprouvées. Filtrez par famille, par saison, ou par le parfum de créateur que vous cherchez à retrouver.",
-    ar: "عطريات شرقية مختارة ومجرَّبة. صفّي حسب العائلة، الموسم، أو العطر المستوحى.",
+    fr: "Fragrances orientales sélectionnées et éprouvées. Filtrez par marque, par genre ou par prix pour trouver la vôtre.",
+    ar: "عطريات شرقية مختارة ومجرَّبة. صفّي حسب العلامة، الفئة أو السعر.",
   },
   sorts: {
     pertinence: { fr: "Pertinence", ar: "الأنسب" },
@@ -520,9 +520,9 @@ export const shopCopy = {
     "500+": { fr: "Plus de 500 MAD", ar: "أكثر من 500 درهم" },
   },
   genders: {
-    homme: { fr: "Pour homme", ar: "للرجل" },
-    femme: { fr: "Pour femme", ar: "للمرأة" },
-    mixte: { fr: "Unisexe", ar: "للجنسين" },
+    homme: { fr: "Homme", ar: "للرجل" },
+    femme: { fr: "Femme", ar: "للمرأة" },
+    mixte: { fr: "Mixte", ar: "للجنسين" },
   },
   seasons: {
     Printemps: { fr: "Printemps", ar: "الربيع" },

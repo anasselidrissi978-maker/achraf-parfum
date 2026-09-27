@@ -2,14 +2,15 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { designers, families, houses } from "@/lib/catalog";
 import type { Product } from "@/lib/types";
 import { localePath, type Locale } from "@/lib/locale";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { shopCopy } from "@/lib/translation";
-import { cx, fold, genderLabel } from "@/lib/utils";
+import { hasPrice } from "@/lib/perfume";
+import { matchesProductSearch, matchesSearchFields } from "@/lib/product-search";
+import { cx, genderLabel } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import {
   IconClose,
@@ -37,6 +38,50 @@ const PRICE_BANDS = [
 const GENDERS = ["homme", "femme", "mixte"] as const;
 const SEASONS = ["Printemps", "Été", "Automne", "Hiver"] as const;
 const CONCENTRATIONS = ["extrait", "edp"] as const;
+
+type FacetOption = { slug: string; label: string };
+
+const familySlug = (tag: string) =>
+  tag.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+const hasFamilyTag = (p: Product, slug: string) =>
+  p.familyTags.some((tag) => familySlug(tag) === slug);
+
+/** Un produit sans prix renseigné n'entre dans aucune tranche de prix. */
+const inPriceBand = (p: Product, band: { min: number; max: number }) =>
+  hasPrice(p) && p.price >= band.min && p.price <= band.max;
+
+function productFacets(products: Product[]) {
+  const houses = new Map<string, FacetOption>();
+  const families = new Map<string, FacetOption>();
+  const designers = new Map<string, FacetOption>();
+
+  products.forEach((product) => {
+    houses.set(product.house, {
+      slug: product.house,
+      label: product.brandName || product.house.replaceAll("-", " "),
+    });
+
+    product.familyTags.forEach((tag) => {
+      const slug = familySlug(tag);
+      families.set(slug, { slug, label: tag });
+    });
+
+    if (product.inspiredSlug) {
+      designers.set(product.inspiredSlug, {
+        slug: product.inspiredSlug,
+        label: product.inspiredHouse || product.inspiredBy || product.inspiredSlug.replaceAll("-", " "),
+      });
+    }
+  });
+
+  const byLabel = (a: FacetOption, b: FacetOption) => a.label.localeCompare(b.label, "fr");
+  return {
+    houses: Array.from(houses.values()).sort(byLabel),
+    families: Array.from(families.values()).sort(byLabel),
+    designers: Array.from(designers.values()).sort(byLabel),
+  };
+}
 
 type Filters = {
   q: string;
@@ -116,7 +161,7 @@ export function ShopClient({
   const [page, setPage] = useState(1);
   const [drawer, setDrawer] = useState(false);
 
-  const deferredQ = useDeferredValue(filters.q);
+  const facets = useMemo(() => productFacets(allProducts), [allProducts]);
 
   useEffect(() => {
     setFilters(readParams(new URLSearchParams(sp.toString())));
@@ -139,12 +184,13 @@ export function ShopClient({
   useEffect(() => setPage(1), [filters, sort]);
 
   const filtered = useMemo(() => {
-    const needle = fold(deferredQ.trim());
     let out = allProducts.filter((p) => {
       if (filters.genre.length && !filters.genre.includes(p.gender)) return false;
-      if (filters.maison.length && !filters.maison.includes(p.house)) return false;
-      if (filters.famille.length && !filters.famille.includes(p.family)) return false;
-      if (filters.createur.length && !filters.createur.includes(p.inspiredSlug ?? "")) return false;
+      if (filters.maison.length && !filters.maison.some((value) =>
+        matchesSearchFields([p.house, p.brandName], value))) return false;
+      if (filters.famille.length && !filters.famille.some((value) => hasFamilyTag(p, value))) return false;
+      if (filters.createur.length && !filters.createur.some((value) =>
+        matchesSearchFields([p.inspiredSlug, p.inspiredBy, p.inspiredHouse], value))) return false;
       if (filters.concentration.length && !filters.concentration.includes(p.concentration))
         return false;
       if (filters.inspiration && !p.inspiredSlug) return false;
@@ -152,35 +198,29 @@ export function ShopClient({
         return false;
       if (filters.prix.length) {
         const ok = filters.prix.some((id) => {
-          const b = PRICE_BANDS.find((x) => x.id === id)!;
-          return p.price >= b.min && p.price <= b.max;
+          const b = PRICE_BANDS.find((x) => x.id === id);
+          return b ? inPriceBand(p, b) : false;
         });
         if (!ok) return false;
       }
       if (filters.promo && !p.compareAt) return false;
       if (filters.nouveau && !p.isNew) return false;
       if (filters.dispo && p.status === "soon") return false;
-      if (needle) {
-        const hay = fold(
-          [p.name, p.house, p.familyLabel, p.inspiredBy ?? "", p.inspiredHouse ?? "",
-            ...p.notes.top, ...p.notes.heart, ...p.notes.base].join(" "),
-        );
-        if (!needle.split(/\s+/).every((t) => hay.includes(t))) return false;
-      }
+      if (!matchesProductSearch(p, filters.q)) return false;
       return true;
     });
 
     out = [...out].sort((a, b) => {
       switch (sort) {
         case "nouveau": return Number(b.isNew) - Number(a.isNew) || a.name.localeCompare(b.name, "fr");
-        case "prix-asc": return a.price - b.price;
-        case "prix-desc": return b.price - a.price;
+        case "prix-asc": return Number(hasPrice(b)) - Number(hasPrice(a)) || a.price - b.price;
+        case "prix-desc": return Number(hasPrice(b)) - Number(hasPrice(a)) || b.price - a.price;
         default: return 0;
       }
     });
 
     return out;
-  }, [allProducts, filters, deferredQ, sort]);
+  }, [allProducts, filters, sort]);
 
   const visible = filtered.slice(0, page * PER_PAGE);
   const hasMore = visible.length < filtered.length;
@@ -193,7 +233,9 @@ export function ShopClient({
     (filters.nouveau ? 1 : 0) + (filters.dispo ? 1 : 0);
 
   const reset = () => {
-    setFilters({ ...EMPTY, q: filters.q });
+    setFilters({ ...EMPTY });
+    setSort("pertinence");
+    setPage(1);
     router.replace("?", { scroll: false });
   };
 
@@ -209,6 +251,7 @@ export function ShopClient({
       lockedHouse={lockedHouse}
       lockedDesigner={lockedDesigner}
       products={allProducts}
+      facets={facets}
       locale={locale}
     />
   );
@@ -336,7 +379,7 @@ export function ShopClient({
                 transition={{ duration: 0.4, ease: EASE }}
                 className="flex flex-wrap gap-2 overflow-hidden pt-4"
               >
-                {chipList(filters, locale).map((chip) => (
+                {chipList(filters, locale, facets).map((chip) => (
                   <li key={chip.key}>
                     <button
                       onClick={() =>
@@ -423,13 +466,13 @@ export function ShopClient({
 
 /* --------------------------- Jetons actifs --------------------------- */
 
-function chipList(f: Filters, locale: Locale) {
+function chipList(f: Filters, locale: Locale, facets: ReturnType<typeof productFacets>) {
   const c = shopCopy;
   const out: { key: string; group: string; value: string; label: string; bool?: boolean }[] = [];
   f.genre.forEach((v) => out.push({ key: `g${v}`, group: "genre", value: v, label: (c.genders as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? genderLabel(v) }));
-  f.maison.forEach((v) => out.push({ key: `m${v}`, group: "maison", value: v, label: houses.find((h) => h.slug === v)?.name ?? v }));
-  f.famille.forEach((v) => out.push({ key: `f${v}`, group: "famille", value: v, label: families.find((x) => x.slug === v)?.label ?? v }));
-  f.createur.forEach((v) => out.push({ key: `c${v}`, group: "createur", value: v, label: designers.find((d) => d.slug === v)?.name ?? v }));
+  f.maison.forEach((v) => out.push({ key: `m${v}`, group: "maison", value: v, label: facets.houses.find((h) => matchesSearchFields([h.slug, h.label], v))?.label ?? v }));
+  f.famille.forEach((v) => out.push({ key: `f${v}`, group: "famille", value: v, label: facets.families.find((x) => matchesSearchFields([x.slug, x.label], v))?.label ?? v }));
+  f.createur.forEach((v) => out.push({ key: `c${v}`, group: "createur", value: v, label: facets.designers.find((d) => matchesSearchFields([d.slug, d.label], v))?.label ?? v }));
   f.prix.forEach((v) => out.push({ key: `p${v}`, group: "prix", value: v, label: (c.priceBands as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
   f.saison.forEach((v) => out.push({ key: `s${v}`, group: "saison", value: v, label: (c.seasons as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
   f.concentration.forEach((v) => out.push({ key: `k${v}`, group: "concentration", value: v, label: (c.concentrations as Record<string, { fr: string; ar: string }>)[v]?.[locale] ?? v }));
@@ -490,7 +533,7 @@ function Check({ checked, onChange, label, count }: { checked: boolean; onChange
 }
 
 function FilterPanel({
-  filters, toggle, setFilters, lockedHouse, lockedDesigner, products, locale,
+  filters, toggle, setFilters, lockedHouse, lockedDesigner, products, facets, locale,
 }: {
   filters: Filters;
   toggle: (k: keyof Filters, v: string) => void;
@@ -498,6 +541,7 @@ function FilterPanel({
   lockedHouse?: string;
   lockedDesigner?: string;
   products: Product[];
+  facets: ReturnType<typeof productFacets>;
   locale: Locale;
 }) {
   const c = shopCopy;
@@ -521,52 +565,59 @@ function FilterPanel({
       {PRICES_PUBLISHED && (
         <Group title={tr(c.priceLabel)}>
           {PRICE_BANDS.map((b) => (
-            <Check key={b.id} checked={filters.prix.includes(b.id)} onChange={() => toggle("prix", b.id)} label={(c.priceBands as Record<string, { fr: string; ar: string }>)[b.id]?.[locale] ?? b.id} count={countBy((p) => p.price >= b.min && p.price <= b.max)} />
+            <Check key={b.id} checked={filters.prix.includes(b.id)} onChange={() => toggle("prix", b.id)} label={(c.priceBands as Record<string, { fr: string; ar: string }>)[b.id]?.[locale] ?? b.id} count={countBy((p) => inPriceBand(p, b))} />
           ))}
         </Group>
       )}
 
       {!lockedHouse && (
         <Group title={tr(c.houseLabel)}>
-          {houses.map((h) => {
+          {facets.houses.map((h) => {
             const n = countBy((p) => p.house === h.slug);
             if (!n) return null;
-            return <Check key={h.slug} checked={filters.maison.includes(h.slug)} onChange={() => toggle("maison", h.slug)} label={h.name} count={n} />;
+            return <Check key={h.slug} checked={filters.maison.includes(h.slug)} onChange={() => toggle("maison", h.slug)} label={h.label} count={n} />;
           })}
         </Group>
       )}
 
-      <Group title={tr(c.familyLabel)} defaultOpen={false}>
-        <div className="max-h-64 overflow-y-auto pr-2">
-          {families.map((f) => {
-            const n = countBy((p) => p.family === f.slug);
+      {/* Un groupe n'apparaît que si le catalogue renseigne cette information. */}
+      {facets.families.length > 0 && (
+        <Group title={tr(c.familyLabel)} defaultOpen={false}>
+          <div className="max-h-64 overflow-y-auto pr-2">
+            {facets.families.map((f) => {
+              const n = countBy((p) => hasFamilyTag(p, f.slug));
+              if (!n) return null;
+              return <Check key={f.slug} checked={filters.famille.includes(f.slug)} onChange={() => toggle("famille", f.slug)} label={f.label} count={n} />;
+            })}
+          </div>
+        </Group>
+      )}
+
+      {CONCENTRATIONS.some((id) => products.some((p) => p.concentration === id)) && (
+        <Group title={tr(c.concentrationLabel)} defaultOpen={false}>
+          {CONCENTRATIONS.map((id) => {
+            const n = countBy((p) => p.concentration === id);
             if (!n) return null;
-            return <Check key={f.slug} checked={filters.famille.includes(f.slug)} onChange={() => toggle("famille", f.slug)} label={f.label} count={n} />;
+            return <Check key={id} checked={filters.concentration.includes(id)} onChange={() => toggle("concentration", id)} label={(c.concentrations as Record<string, { fr: string; ar: string }>)[id]?.[locale] ?? id} count={n} />;
           })}
-        </div>
-      </Group>
+        </Group>
+      )}
 
-      <Group title={tr(c.concentrationLabel)} defaultOpen={false}>
-        {CONCENTRATIONS.map((id) => {
-          const n = countBy((p) => p.concentration === id);
-          if (!n) return null;
-          return <Check key={id} checked={filters.concentration.includes(id)} onChange={() => toggle("concentration", id)} label={(c.concentrations as Record<string, { fr: string; ar: string }>)[id]?.[locale] ?? id} count={n} />;
-        })}
-      </Group>
-
-      <Group title={tr(c.seasonLabel)} defaultOpen={false}>
-        {SEASONS.map((s) => (
-          <Check key={s} checked={filters.saison.includes(s)} onChange={() => toggle("saison", s)} label={(c.seasons as Record<string, { fr: string; ar: string }>)[s]?.[locale] ?? s} count={countBy((p) => p.seasons.includes(s))} />
-        ))}
-      </Group>
+      {products.some((p) => p.seasons.length > 0) && (
+        <Group title={tr(c.seasonLabel)} defaultOpen={false}>
+          {SEASONS.map((s) => (
+            <Check key={s} checked={filters.saison.includes(s)} onChange={() => toggle("saison", s)} label={(c.seasons as Record<string, { fr: string; ar: string }>)[s]?.[locale] ?? s} count={countBy((p) => p.seasons.includes(s))} />
+          ))}
+        </Group>
+      )}
 
       {!lockedDesigner && (
         <Group title={tr(c.designerLabel)} defaultOpen={false}>
           <div className="max-h-72 overflow-y-auto pr-2">
-            {designers.map((d) => {
+            {facets.designers.map((d) => {
               const n = countBy((p) => p.inspiredSlug === d.slug);
               if (!n) return null;
-              return <Check key={d.slug} checked={filters.createur.includes(d.slug)} onChange={() => toggle("createur", d.slug)} label={d.name} count={n} />;
+              return <Check key={d.slug} checked={filters.createur.includes(d.slug)} onChange={() => toggle("createur", d.slug)} label={d.label} count={n} />;
             })}
           </div>
         </Group>

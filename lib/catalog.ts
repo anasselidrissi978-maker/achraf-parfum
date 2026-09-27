@@ -102,7 +102,7 @@ export const collections: Collection[] = [
   },
   {
     slug: "unisexe",
-    title: "Collection Unisexe",
+    title: "Collection Mixte",
     kicker: "Pour tous",
     description: "Des signatures qui échappent aux catégories.",
     longDescription:

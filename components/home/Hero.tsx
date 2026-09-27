@@ -99,7 +99,7 @@ export function Hero() {
 
       <div className="pointer-events-none absolute bottom-0 left-[-25%] right-[-20%] z-10 h-[50%] sm:left-[-18%] sm:right-[-15%] sm:h-[53%] lg:left-[25%] lg:right-[-1%] lg:h-[96%] xl:left-[27%] xl:h-[98%]">
         <Image
-          src="/img/ibraq/ibraq-reference-trio-cutout.png"
+          src="/img/ibraq/ibraq-reference-trio-cutout-clean.png"
           alt={locale === "ar" ? "ثلاثة عطور فاخرة مع مكونات عطرية" : "Trois parfums de luxe entourés de leurs ingrédients olfactifs"}
           fill
           priority

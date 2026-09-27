@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { cleanConcentration, normalizeGender, normalizeNotes, toDbGender } from "@/lib/perfume";
 import type { ProductGender, ProductAvailability } from "@/lib/supabase/database.types";
 
 export type ImportRowResult = {
@@ -165,9 +166,15 @@ export async function importProducts(formData: FormData): Promise<ImportReport> 
       }
     }
 
-    const genderRaw = col(r, "genre", "gender").toLowerCase();
-    const genderMap: Record<string, ProductGender> = { homme: "homme", man: "homme", men: "homme", femme: "femme", woman: "femme", women: "femme", unisexe: "unisexe", unisex: "unisexe", mixte: "unisexe" };
-    const gender: ProductGender = genderMap[genderRaw] ?? "unisexe";
+    // Genre obligatoire : plus de repli silencieux vers « unisexe ».
+    const genderRaw = col(r, "genre", "gender");
+    const normalizedGender = normalizeGender(genderRaw);
+    if (!normalizedGender) {
+      errors++;
+      results.push({ row: rowNum, name, sku, status: "error", reason: genderRaw ? `Genre « ${genderRaw} » non reconnu : homme, femme ou mixte.` : "Genre manquant : homme, femme ou mixte." });
+      continue;
+    }
+    const gender: ProductGender = toDbGender(normalizedGender);
 
     const price = num(col(r, "prix", "price"));
     const compareAtPrice = num(col(r, "ancien_prix", "prix_barre", "compare_at_price", "promo"));
@@ -190,12 +197,12 @@ export async function importProducts(formData: FormData): Promise<ImportReport> 
       brand_id: brandId,
       category_id: categoryId,
       gender,
-      concentration: col(r, "concentration") || null,
+      concentration: cleanConcentration(col(r, "concentration")),
       size_ml: num(col(r, "taille_ml", "size_ml", "volume")) || null,
       olfactory_family: col(r, "famille_olfactive", "olfactory_family") || null,
-      notes_top: list(col(r, "notes_tete", "notes_top", "notes_tête")),
-      notes_heart: list(col(r, "notes_coeur", "notes_heart", "notes_cœur")),
-      notes_base: list(col(r, "notes_fond", "notes_base")),
+      notes_top: normalizeNotes(list(col(r, "notes_tete", "notes_top", "notes_tête"))),
+      notes_heart: normalizeNotes(list(col(r, "notes_coeur", "notes_heart", "notes_cœur"))),
+      notes_base: normalizeNotes(list(col(r, "notes_fond", "notes_base"))),
       image_url: col(r, "image_url", "image", "photo") || null,
       gallery: list(col(r, "galerie", "gallery", "images")).filter(Boolean),
       availability,
