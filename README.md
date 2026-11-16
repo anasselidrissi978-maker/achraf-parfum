@@ -112,3 +112,19 @@ revanche des visuels et catalogues que vous avez fournis.
 | Prix, stocks et coordonnées réels | Mise en production |
 | Export des avis clients | Remplacer les avis d'exemple |
 | Accès Instagram | Remplacer la grille statique |
+
+---
+
+## Mesure d'audience GA4
+
+Le flux Web Achraf Parfum utilise `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-HWMGS82VCQ`.
+Renseigner cette variable pour la compilation locale et dans les environnements
+Vercel concernés. La balise Google n'est chargée sur la boutique qu'après
+acceptation de la mesure d'audience ; elle n'est pas chargée dans l'administration.
+Le visiteur peut modifier son choix dans le pied de page.
+
+Les pages vues initiales sont envoyées par la balise Google. Pour les changements
+de page sans rechargement dans Next.js, activer **Mesure améliorée → Pages vues →
+Modifications des pages basées sur l'historique du navigateur** dans le flux Web.
+Ne pas ajouter en parallèle une balise GA4 dans le conteneur GTM, afin d'éviter
+des pages vues en double.

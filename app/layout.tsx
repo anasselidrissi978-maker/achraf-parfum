@@ -12,6 +12,7 @@ import { CompareBar } from "@/components/product/CompareBar";
 import { QuickView } from "@/components/product/QuickView";
 import { Toaster } from "@/components/ui/Toaster";
 import { CatalogProvider } from "@/components/catalog/CatalogProvider";
+import { AnalyticsConsent } from "@/components/analytics/AnalyticsConsent";
 import { CONTACT, SITE } from "@/lib/nav";
 import {
   getPreferredLocale,
@@ -191,6 +192,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <QuickView />
             <CompareBar />
             <Toaster />
+            <AnalyticsConsent />
           </CatalogProvider>
         )}
       </body>

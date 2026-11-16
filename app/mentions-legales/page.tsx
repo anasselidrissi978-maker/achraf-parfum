@@ -62,6 +62,7 @@ const SECTIONS = [
       "Partage — Vos données ne sont ni vendues, ni louées, ni cédées à des tiers à des fins commerciales. Elles sont transmises au transporteur uniquement pour permettre la livraison.",
       "Vos droits — Conformément à la loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel, vous disposez d'un droit d'accès, de rectification et d'opposition. Pour l'exercer, écrivez-nous à " + CONTACT.email + ".",
       "Stockage local — Le site utilise le stockage local de votre navigateur pour conserver votre panier, vos favoris et vos comparaisons. Ces informations restent sur votre appareil et ne sont pas transmises à nos serveurs.",
+      "Mesure d'audience — Avec votre accord, Google Analytics reçoit les pages consultées pour mesurer la fréquentation du site. Les données ne servent pas à la publicité personnalisée. Vous pouvez refuser ou retirer votre accord via « Choix de confidentialité » en bas de chaque page.",
     ],
   },
   {
@@ -69,8 +70,8 @@ const SECTIONS = [
     title: "Cookies & mesure d'audience",
     body: [
       "Ce site n'utilise pas de cookies publicitaires ni de traceurs tiers à des fins de profilage.",
-      "Seul le stockage local strictement nécessaire au fonctionnement du panier et des favoris est employé. Il ne nécessite pas de consentement préalable.",
-      "Si une solution de mesure d'audience est ajoutée ultérieurement, un bandeau de consentement conforme sera mis en place.",
+      "Le stockage local nécessaire au panier et aux favoris fonctionne sans consentement préalable. Votre choix de mesure d'audience est aussi conservé sur votre appareil.",
+      "Google Analytics n'est chargé qu'après votre accord. Il peut alors déposer des cookies de mesure d'audience. Le refus n'empêche pas l'utilisation du site ; vous pouvez modifier votre choix à tout moment via « Choix de confidentialité » en bas de page.",
     ],
   },
   {
