@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
+import { brandPath } from "@/lib/brand-path";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import {
   matchesProductSearch,
@@ -609,7 +610,7 @@ export function SearchOverlay({
                                   <Link
                                     href={localePath(
                                       locale,
-                                      `/maisons/${house.slug}`,
+                                      brandPath(house.slug),
                                     )}
                                     onClick={
                                       close

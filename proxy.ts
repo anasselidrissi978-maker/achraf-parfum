@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/supabase/database.types";
+import { getHouse } from "@/lib/catalog";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 const LOCALES = ["fr", "ar"] as const;
@@ -28,6 +29,30 @@ export async function proxy(request: NextRequest) {
 
   if (pathname.startsWith("/_next") || isPublicAsset(pathname) || isMetadataAsset(pathname)) {
     return NextResponse.next();
+  }
+
+  // L'ancienne page éditoriale IBRAQ n'existe plus. Rediriger avant la
+  // réécriture de locale évite un passage par /maisons/[slug].
+  const legacyIbraq = pathname.match(/^\/(fr|ar)\/maisons\/ibraq\/?$/);
+  if (legacyIbraq) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = `/${legacyIbraq[1]}/ibraq`;
+    return NextResponse.redirect(destination, 301);
+  }
+
+  // Les seules pages /maisons/[slug] éditoriales sont celles du catalogue
+  // statique. Pour un slug absent, transmettre un vrai statut 404 au robot.
+  const houseMatch = pathname.match(/^\/(fr|ar)\/maisons\/([^/]+)\/?$/);
+  if (houseMatch && !getHouse(houseMatch[2])) {
+    const notFoundUrl = request.nextUrl.clone();
+    notFoundUrl.pathname = "/_not-found";
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-achraf-locale", houseMatch[1]);
+    requestHeaders.set("x-achraf-pathname", pathname);
+    return NextResponse.rewrite(notFoundUrl, {
+      status: 404,
+      request: { headers: requestHeaders },
+    });
   }
 
   const localizedAdmin = pathname.match(/^\/(?:fr|ar)(\/admin(?:\/.*)?$)/);
