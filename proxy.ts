@@ -8,6 +8,14 @@ import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supaba
 const LOCALES = ["fr", "ar"] as const;
 const DEFAULT_LOCALE = "fr" as const;
 const LOCALE_COOKIE = "achraf_locale";
+// Slugs des anciennes pages éditoriales et slugs des marques encore présentes
+// dans le catalogue public. Riviera de Milán n'a plus de marque ni de produits.
+const LEGACY_HOUSE_BRANDS: Record<string, string> = {
+  riiffs: "riiffs-perfumes",
+  nusuk: "sunuk",
+  "gulf-orchid": "gulf-orchid",
+  asrar: "maison-asrar",
+};
 
 const stripLocale = (pathname: string) => {
   const match = pathname.match(/^\/(fr|ar)(\/.*|$)/);
@@ -40,10 +48,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, 301);
   }
 
-  // Les seules pages /maisons/[slug] éditoriales sont celles du catalogue
-  // statique. Pour un slug absent, transmettre un vrai statut 404 au robot.
+  // Conserver les pages éditoriales encore actives. Une ancienne marque qui
+  // possède des produits mène directement à sa sélection filtrée ; les autres
+  // slugs reçoivent une vraie 404 plutôt qu'une redirection vers toute la boutique.
   const houseMatch = pathname.match(/^\/(fr|ar)\/maisons\/([^/]+)\/?$/);
   if (houseMatch && !getHouse(houseMatch[2])) {
+    const brandSlug = LEGACY_HOUSE_BRANDS[houseMatch[2]];
+    if (brandSlug) {
+      const destination = request.nextUrl.clone();
+      destination.pathname = `/${houseMatch[1]}/boutique`;
+      destination.searchParams.set("maison", brandSlug);
+      return NextResponse.redirect(destination, 301);
+    }
+
     const notFoundUrl = request.nextUrl.clone();
     notFoundUrl.pathname = "/_not-found";
     const requestHeaders = new Headers(request.headers);
