@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProduct, getPublicCatalog } from "@/lib/public-catalog";
+import { brandPath } from "@/lib/brand-path";
 import { specLine } from "@/lib/perfume";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { genderLabel } from "@/lib/utils";
@@ -227,7 +228,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           items={[
             { label: "Accueil", href: "/" },
             { label: "Boutique", href: "/boutique" },
-            { label: product.brandName, href: `/maisons/${product.house}` },
+            { label: product.brandName, href: brandPath(product.house) },
             { label: product.name },
           ]}
         />

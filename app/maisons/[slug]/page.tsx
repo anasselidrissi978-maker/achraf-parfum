@@ -17,9 +17,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 
-export function generateStaticParams() {
-  return houses.map((h) => ({ slug: h.slug }));
-}
+// La page lit la locale depuis les en-têtes de la requête. La générer en SSG
+// avec une liste de maisons vide provoque DYNAMIC_SERVER_USAGE sur Vercel.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -48,9 +48,9 @@ export default async function HousePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const locale = await pageLocale();
   const house = getHouse(slug);
   if (!house) notFound();
+  const locale = await pageLocale();
 
   const items = productsByHouse(slug);
   const best = [...items].sort((a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount).slice(0, 8);
