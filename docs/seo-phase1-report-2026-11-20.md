@@ -1,6 +1,6 @@
 # Achraf Parfum — phase 1 SEO, rapport avant/après
 
-Date : 20 novembre 2026. Branche : `fix/seo-catalog-pagination-phase1`. Base : `origin/main` au commit `832c415` (correction 5xx déjà fusionnée). Aucun déploiement ni changement de données.
+Date : 20 novembre 2026. Branche : `fix/seo-catalog-pagination-phase1`. Base : `origin/main` au commit `832c415` (correction 5xx déjà fusionnée). Aucun déploiement en production ni changement de données.
 
 ## Résultats
 
@@ -34,7 +34,7 @@ Date : 20 novembre 2026. Branche : `fix/seo-catalog-pagination-phase1`. Base : `
 
 ## Limites et suite
 
-- Ces contrôles portent sur un build local de la branche et sur l'état public relevé le 20 novembre. Ils ne prouvent pas encore le comportement après déploiement ; la production reste inchangée jusqu'au GO explicite.
+- Ces contrôles portent sur un build local de la branche et sur l'état public relevé le 20 novembre. Ils ne prouvent pas encore le comportement après déploiement en production ; la production reste inchangée jusqu'au GO explicite. La PR peut déclencher des prévisualisations Vercel automatiques.
 - La validation Search Console lancée le 18 novembre pour les erreurs 5xx reste à suivre dans Search Console. Les données d'indexation actuelles ne sont pas accessibles avec le compte disponible ; ce rapport mesure l'accès et les liens HTML, pas l'indexation effective par Google.
 - Certaines fiches et pages de collection AR contiennent encore des textes produit en français lorsque les traductions source manquent. Leur traduction éditoriale relève de la phase suivante et ne doit pas être inventée.
 - Les collections sans produit restent accessibles via leurs URL historiques et le sitemap. Leur contenu et leur stratégie d'indexation pourront être revus séparément sans casser les 306 URL existantes.
