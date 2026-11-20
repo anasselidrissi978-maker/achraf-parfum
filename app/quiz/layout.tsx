@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { pageLocale } from "@/lib/server-locale";
 
-export const metadata: Metadata = {
-  title: "Trouver votre parfum",
-  description:
-    "Répondez à quelques questions simples pour trouver le parfum Achraf Parfum qui correspond à vos goûts.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await pageLocale();
+  return locale === "ar"
+    ? {
+        title: "اعثر على عطرك",
+        description: "أجب عن ثلاثة أسئلة لاكتشاف عطور أشرف بارفان الأقرب إلى تفضيلاتك.",
+      }
+    : {
+        title: "Trouver votre parfum",
+        description: "Répondez à trois questions pour découvrir les parfums Achraf Parfum qui correspondent à vos goûts.",
+      };
+}
 
 export default function QuizLayout({ children }: { children: React.ReactNode }) {
   return children;

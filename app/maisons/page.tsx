@@ -1,141 +1,99 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { houses, productsByHouse } from "@/lib/catalog";
-import { HOUSE_COVER } from "@/lib/covers";
-import { SITE } from "@/lib/nav";
+import { getPublicCatalog } from "@/lib/public-catalog";
 import { localePath } from "@/lib/locale";
+import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Breadcrumbs } from "@/components/ui/misc";
-import { Reveal } from "@/components/ui/Reveal";
 
-export const metadata: Metadata = {
-  title: "Nos maisons de parfum",
-  description:
-    "RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid, Maison Asrar — cinq maisons de parfumerie orientale sélectionnées par Achraf Parfum. Découvrez leur histoire et leur signature.",
-};
-
-const schema = {
-  "@context": "https://schema.org",
-  "@type": "CollectionPage",
-  name: "Nos maisons — Achraf Parfum",
-  url: `${SITE.url}/maisons`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await pageLocale();
+  return locale === "ar"
+    ? {
+        title: "علامات العطور المتوفرة",
+        description: "اكتشف علامات العطور المتوفرة حاليًا لدى أشرف بارفان وتصفح عطور كل علامة.",
+      }
+    : {
+        title: "Nos marques de parfum",
+        description: "Découvrez les marques de parfum actuellement disponibles chez Achraf Parfum et leurs références livrées partout au Maroc.",
+      };
+}
 
 export default async function MaisonsPage() {
   const locale = await pageLocale();
+  const { brands } = await getPublicCatalog();
+  const availableBrands = brands.filter((brand) => brand.count > 0);
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: locale === "ar" ? "علامات العطور — أشرف بارفان" : "Nos marques — Achraf Parfum",
+    url: localizedPageUrl(locale, "/maisons"),
+    numberOfItems: availableBrands.length,
+  };
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
-
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <section className="border-y border-gold/15 bg-forest-deep py-8 sm:py-10 lg:py-14">
         <div className="shell">
-          <Breadcrumbs tone="light" items={[{ label: locale === "ar" ? "الرئيسية" : "Accueil", href: "/" }, { label: locale === "ar" ? "العلامات" : "Marques" }]} />
-          <Reveal className="mt-8 text-center">
-            <p className="eyebrow text-gold-light">{locale === "ar" ? "تواقيع مختارة" : "Signatures sélectionnées"}</p>
-            <h1 className="mt-3 font-display text-[clamp(2.7rem,6vw,5rem)] font-light text-ivory">{locale === "ar" ? "علاماتنا" : "Nos marques"}</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-cream/65 sm:text-base">{locale === "ar" ? "دور عطور نختارها لجودة تركيباتها وأناقة حضورها." : "Des maisons choisies pour la qualité de leurs compositions, la tenue et l’élégance de leur signature."}</p>
-          </Reveal>
+          <Breadcrumbs
+            tone="light"
+            items={[
+              { label: locale === "ar" ? "الرئيسية" : "Accueil", href: "/" },
+              { label: locale === "ar" ? "العلامات" : "Marques" },
+            ]}
+          />
+          <div className="mt-8 text-center">
+            <p className="eyebrow text-gold-light">
+              {locale === "ar" ? "تواقيع مختارة" : "Signatures sélectionnées"}
+            </p>
+            <h1 className="mt-3 font-display text-[clamp(2.7rem,6vw,5rem)] font-light text-ivory">
+              {locale === "ar" ? "علاماتنا" : "Nos marques"}
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-cream/65 sm:text-base">
+              {locale === "ar"
+                ? "تصفح علامات العطور المتوفرة حاليًا واختر العطر المناسب لك."
+                : "Parcourez les marques réellement disponibles dans notre catalogue."}
+            </p>
+          </div>
         </div>
       </section>
 
-      <div className="border-t border-forest/10">
-        {houses.map((h, i) => {
-          const items = productsByHouse(h.slug);
-          const reverse = i % 2 === 1;
-          const a = h.ambience;
-
-          return (
-            <section
-              key={h.slug}
-              className="ambience border-b border-forest/10"
-              style={
-                {
-                  "--amb-bg": a.bg,
-                  "--amb-fg": a.fg,
-                  "--amb-accent": a.accent,
-                  "--amb-accent-soft": a.accentSoft,
-                } as React.CSSProperties
-              }
-            >
-              <div
-                className={`grid lg:grid-cols-2 ${reverse ? "lg:[direction:rtl]" : ""}`}
-              >
+      <section className="shell py-14 sm:py-20">
+        {availableBrands.length > 0 ? (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {availableBrands.map((brand) => (
+              <li key={brand.slug}>
                 <Link
-                  href={localePath(locale, `/maisons/${h.slug}`)}
-                  className="group relative min-h-[22rem] overflow-hidden lg:min-h-[34rem] lg:[direction:ltr]"
-                  aria-label={`Découvrir ${h.name}`}
+                  href={localePath(locale, `/boutique?maison=${encodeURIComponent(brand.slug)}`)}
+                  className="group flex min-h-52 flex-col justify-between border border-forest/12 bg-cream/35 p-7 transition-colors duration-300 hover:border-gold hover:bg-cream sm:p-9"
                 >
-                  <Image
-                    src={HOUSE_COVER[h.slug] ?? HOUSE_COVER.riiffs}
-                    alt={`${h.name}, maison de parfum`}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-[1.8s] ease-[var(--ease-expo)] group-hover:scale-[1.06]"
-                  />
-                  <span
-                    className="absolute inset-0 transition-opacity duration-700 group-hover:opacity-70"
-                    style={{ background: `${a.bg}44` }}
-                  />
+                  <span className="text-2xs uppercase tracking-[0.18em] text-gold-dark">
+                    {locale === "ar" ? "علامة عطور" : "Maison de parfum"}
+                  </span>
+                  <span className="mt-7 font-display text-3xl text-forest-deep">{brand.name}</span>
+                  <span className="mt-6 flex items-center justify-between text-sm text-muted">
+                    <span>
+                      {brand.count} {locale === "ar" ? "عطر" : `parfum${brand.count > 1 ? "s" : ""}`}
+                    </span>
+                    <IconArrowRight width={19} height={19} className="text-gold-dark transition-transform group-hover:translate-x-1" />
+                  </span>
                 </Link>
-
-                <div className="flex flex-col justify-center px-[var(--spacing-gutter)] py-14 lg:py-20 lg:[direction:ltr]">
-                  <Reveal>
-                    <div
-                      className="flex flex-wrap items-center gap-x-4 gap-y-2 text-2xs uppercase tracking-[0.2em]"
-                      style={{ color: a.accent }}
-                    >
-                      <span>{h.origin}</span>
-                      <span className="size-1 rotate-45" style={{ background: a.accent }} />
-                      <span>{h.founded}</span>
-                      <span className="size-1 rotate-45" style={{ background: a.accent }} />
-                      <span>{items.length} parfums</span>
-                    </div>
-
-                    <h2
-                      className="mt-5 text-d2"
-                      style={{ color: "var(--amb-fg)" }}
-                    >
-                      {h.name}
-                    </h2>
-
-                    <p
-                      className="mt-4 font-display text-[1.4rem] font-light italic leading-snug"
-                      style={{ color: a.accentSoft }}
-                    >
-                      « {h.tagline} »
-                    </p>
-
-                    <p
-                      className="mt-6 max-w-lg text-base leading-relaxed"
-                      style={{ color: "var(--amb-muted)" }}
-                    >
-                      {h.story}
-                    </p>
-
-                    <Link
-                      href={localePath(locale, `/maisons/${h.slug}`)}
-                      className="group/cta mt-9 inline-flex items-center gap-3 border px-7 py-3.5 text-2xs uppercase tracking-[0.2em] transition-colors duration-500"
-                      style={{ borderColor: a.accent + "77", color: a.accent }}
-                    >
-                      Entrer dans l&apos;univers
-                      <IconArrowRight
-                        width={15}
-                        height={15}
-                        className="transition-transform duration-500 ease-[var(--ease-expo)] group-hover/cta:translate-x-1"
-                      />
-                    </Link>
-                  </Reveal>
-                </div>
-              </div>
-            </section>
-          );
-        })}
-      </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mx-auto max-w-xl border border-forest/12 bg-cream/35 p-8 text-center">
+            <p className="text-base text-muted">
+              {locale === "ar" ? "لا توجد علامات متوفرة حاليًا." : "Aucune marque disponible pour le moment."}
+            </p>
+            <Link href={localePath(locale, "/boutique")} className="mt-5 inline-block text-sm font-semibold text-forest underline">
+              {locale === "ar" ? "زيارة المتجر" : "Voir la boutique"}
+            </Link>
+          </div>
+        )}
+      </section>
     </>
   );
 }

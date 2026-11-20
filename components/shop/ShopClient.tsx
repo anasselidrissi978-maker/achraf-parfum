@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { Product } from "@/lib/types";
 import { localePath, type Locale } from "@/lib/locale";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
+import { CATALOG_PAGE_SIZE } from "@/lib/catalog-pagination";
 import { shopCopy } from "@/lib/translation";
 import { hasPrice } from "@/lib/perfume";
 import { matchesProductSearch, matchesSearchFields } from "@/lib/product-search";
@@ -24,8 +25,6 @@ import { EmptyState } from "@/components/ui/misc";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const PER_PAGE = 16;
-
 const SORT_IDS = ["pertinence", "nouveau", "prix-asc", "prix-desc"] as const;
 
 const PRICE_BANDS = [
@@ -138,6 +137,8 @@ export function ShopClient({
   lockedHouse,
   lockedDesigner,
   locale = "fr",
+  seoPagination = false,
+  currentPage = 1,
 }: {
   allProducts: Product[];
   title?: string;
@@ -145,6 +146,8 @@ export function ShopClient({
   lockedHouse?: string;
   lockedDesigner?: string;
   locale?: Locale;
+  seoPagination?: boolean;
+  currentPage?: number;
 }) {
   const sp = useSearchParams();
   const router = useRouter();
@@ -158,7 +161,7 @@ export function ShopClient({
   const [filters, setFilters] = useState<Filters>(() => readParams(new URLSearchParams(sp.toString())));
   const [sort, setSort] = useState<string>(sp.get("tri") ?? "pertinence");
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [page, setPage] = useState(1);
+  const [loadMorePage, setLoadMorePage] = useState(1);
   const [drawer, setDrawer] = useState(false);
 
   const facets = useMemo(() => productFacets(allProducts), [allProducts]);
@@ -166,7 +169,7 @@ export function ShopClient({
   useEffect(() => {
     setFilters(readParams(new URLSearchParams(sp.toString())));
     setSort(sp.get("tri") ?? "pertinence");
-    setPage(1);
+    setLoadMorePage(1);
   }, [sp]);
 
   const toggle = useCallback(
@@ -181,7 +184,7 @@ export function ShopClient({
     [],
   );
 
-  useEffect(() => setPage(1), [filters, sort]);
+  useEffect(() => setLoadMorePage(1), [filters, sort]);
 
   const filtered = useMemo(() => {
     let out = allProducts.filter((p) => {
@@ -222,20 +225,23 @@ export function ShopClient({
     return out;
   }, [allProducts, filters, sort]);
 
-  const visible = filtered.slice(0, page * PER_PAGE);
-  const hasMore = visible.length < filtered.length;
-
   const activeCount =
     filters.genre.length + filters.maison.length + filters.famille.length +
     filters.createur.length + filters.prix.length + filters.saison.length +
     filters.concentration.length +
     (filters.inspiration ? 1 : 0) + (filters.promo ? 1 : 0) +
     (filters.nouveau ? 1 : 0) + (filters.dispo ? 1 : 0);
+  const showSeoPages = seoPagination && activeCount === 0 && !filters.q && sort === "pertinence";
+  const pageCount = Math.max(1, Math.ceil(filtered.length / CATALOG_PAGE_SIZE));
+  const visible = showSeoPages
+    ? filtered.slice((currentPage - 1) * CATALOG_PAGE_SIZE, currentPage * CATALOG_PAGE_SIZE)
+    : filtered.slice(0, loadMorePage * CATALOG_PAGE_SIZE);
+  const hasMore = !showSeoPages && visible.length < filtered.length;
 
   const reset = () => {
     setFilters({ ...EMPTY });
     setSort("pertinence");
-    setPage(1);
+    setLoadMorePage(1);
     router.replace("?", { scroll: false });
   };
 
@@ -420,6 +426,34 @@ export function ShopClient({
             </div>
           )}
 
+          {showSeoPages && pageCount > 1 && (
+            <nav aria-label={locale === "ar" ? "صفحات المتجر" : "Pages de la boutique"} className="mt-14 flex flex-wrap items-center justify-center gap-2">
+              {currentPage > 1 && (
+                <Link href={localePath(locale, `/boutique${currentPage === 2 ? "" : `?page=${currentPage - 1}`}`)} className="flex min-h-11 items-center border border-forest/15 px-4 text-sm text-forest hover:border-forest">
+                  {locale === "ar" ? "السابق" : "Précédent"}
+                </Link>
+              )}
+              {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => (
+                <Link
+                  key={number}
+                  href={localePath(locale, `/boutique${number === 1 ? "" : `?page=${number}`}`)}
+                  aria-current={number === currentPage ? "page" : undefined}
+                  className={cx(
+                    "grid min-h-11 min-w-11 place-items-center border px-3 text-sm transition-colors",
+                    number === currentPage ? "border-forest bg-forest text-white" : "border-forest/15 text-forest hover:border-forest",
+                  )}
+                >
+                  {number}
+                </Link>
+              ))}
+              {currentPage < pageCount && (
+                <Link href={localePath(locale, `/boutique?page=${currentPage + 1}`)} className="flex min-h-11 items-center border border-forest/15 px-4 text-sm text-forest hover:border-forest">
+                  {locale === "ar" ? "التالي" : "Suivant"}
+                </Link>
+              )}
+            </nav>
+          )}
+
           {hasMore && (
             <div className="mt-16 flex flex-col items-center gap-4">
               <p className="tnum text-2xs text-muted">
@@ -433,7 +467,7 @@ export function ShopClient({
                   style={{ width: `${(visible.length / filtered.length) * 100}%` }}
                 />
               </div>
-              <Button variant="outline" size="lg" onClick={() => setPage((p) => p + 1)}>
+              <Button variant="outline" size="lg" onClick={() => setLoadMorePage((p) => p + 1)}>
                 {locale === "ar" ? "عرض المزيد" : "Voir plus de parfums"}
               </Button>
             </div>
