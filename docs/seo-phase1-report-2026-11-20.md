@@ -9,7 +9,7 @@ Date : 20 novembre 2026. Branche : `fix/seo-catalog-pagination-phase1`. Base : `
 | Sitemap | 306 URL distinctes, 153 FR et 153 AR | Les mêmes 306 URL ; aucune URL retirée ni ajoutée |
 | Accès aux 306 URL | 306 réponses HTTP 200, après la correction 5xx | 306 réponses HTTP 200 ; aucune redirection nécessaire |
 | Canonicals / hreflang des 306 URL | 306 canonicals alignées ; alternates FR, AR, x-default présents | 306 canonicals alignées ; alternates FR, AR, x-default présents ; aucune balise `noindex` |
-| Fiches produit sans lien entrant depuis une URL du sitemap | 106, soit 53 par langue | Les 106 sont liées en HTML depuis la pagination de la boutique |
+| Fiches auparavant sans lien entrant depuis une URL du sitemap | 106, soit 53 par langue | Les 106 sont désormais liées en HTML depuis les pages de boutique, y compris les nouvelles pages paginées |
 | Fiches accessibles par les pages de boutique | 16 visibles par langue sur la première page, les autres derrière « Voir plus » | 125 sur 125 par langue, réparties sur 8 pages avec liens HTML numérotés |
 | Collections | 8 cartes annonçaient « 0 parfums » | 5 collections ayant des produits sont affichées avec leurs comptes réels ; les autres URL restent accessibles |
 | Nos marques | Aucune marque affichée | 6 marques actives liées à une boutique filtrée avec des produits réels |
