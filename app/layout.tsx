@@ -25,7 +25,9 @@ import {
   localizedAlternates,
   localizedPageUrl,
   SEO_DESCRIPTION,
+  SEO_DESCRIPTION_AR,
   SEO_TITLE,
+  SEO_TITLE_AR,
 } from "@/lib/seo";
 import { translations } from "@/lib/translation";
 import { getPublicCatalog } from "@/lib/public-catalog";
@@ -37,14 +39,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const localizedPath = headerStore.get("x-achraf-pathname") ?? `/${locale}`;
   const routePath = stripLocaleFromPath(localizedPath);
   const canonical = localizedPageUrl(locale, routePath);
+  const title = locale === "ar" ? SEO_TITLE_AR : SEO_TITLE;
+  const description = locale === "ar" ? SEO_DESCRIPTION_AR : SEO_DESCRIPTION;
 
   return {
     metadataBase: new URL(SITE.url),
     title: {
-      default: SEO_TITLE,
+      default: title,
       template: `%s | ${SITE.name}`,
     },
-    description: SEO_DESCRIPTION,
+    description,
     applicationName: SITE.name,
     authors: [{ name: SITE.name, url: SITE.url }],
     creator: SITE.name,
@@ -70,8 +74,8 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: locale === "ar" ? "ar_MA" : "fr_MA",
       alternateLocale: locale === "ar" ? ["fr_MA"] : ["ar_MA"],
       siteName: SITE.name,
-      title: SEO_TITLE,
-      description: SEO_DESCRIPTION,
+      title,
+      description,
       images: [
         {
           url: HERO_SHARE_IMAGE,
@@ -83,8 +87,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: SEO_TITLE,
-      description: SEO_DESCRIPTION,
+      title,
+      description,
       images: [HERO_SHARE_IMAGE],
     },
     robots: {
