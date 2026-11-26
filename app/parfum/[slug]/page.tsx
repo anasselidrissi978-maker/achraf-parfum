@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProduct, getPublicCatalog } from "@/lib/public-catalog";
 import { brandPath } from "@/lib/brand-path";
-import { specLine } from "@/lib/perfume";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { genderLabel } from "@/lib/utils";
-import { localizedPageUrl } from "@/lib/seo";
+import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
+import { productMetaDescription, productSeoTitle, productVisibleDescription } from "@/lib/product-seo";
+import { localePath } from "@/lib/locale";
 import { pageLocale } from "@/lib/server-locale";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Gallery } from "@/components/product/Gallery";
@@ -26,18 +27,16 @@ export async function generateMetadata({
   if (!product) return {};
   const locale = await pageLocale();
   const url = localizedPageUrl(locale, `/parfum/${product.slug}`);
-  const title = product.seoTitle ?? `${product.name} — ${product.brandName} | Achraf Parfum`;
-  const description =
-    product.seoDescription ??
-    [
-      `${product.name}, parfum ${genderLabel(product.gender).toLowerCase()} par ${product.brandName}.`,
-      specLine(product) ? `${specLine(product)}.` : "",
-      "Livraison partout au Maroc, paiement à la livraison.",
-    ].filter(Boolean).join(" ");
+  const title = productSeoTitle(product, locale);
+  const description = productMetaDescription(product, locale);
 
   return {
-    title,
+    title: { absolute: title },
     description,
+    alternates: {
+      canonical: url,
+      languages: localizedAlternates(`/parfum/${product.slug}`),
+    },
     openGraph: {
       type: "website",
       url,
@@ -55,13 +54,13 @@ export async function generateMetadata({
   };
 }
 
-function ProductSpecs({ product }: { product: Awaited<ReturnType<typeof getPublicProduct>> }) {
+function ProductSpecs({ product, locale }: { product: Awaited<ReturnType<typeof getPublicProduct>>; locale: "fr" | "ar" }) {
   if (!product) return null;
   // Seules les informations connues sont affichées : rien n'est déduit ni complété.
   const specs = [
-    product.concentrationLabel ? { label: "Concentration", value: product.concentrationLabel } : null,
-    product.size ? { label: "Contenance", value: `${product.size} ml` } : null,
-    product.familyLabel ? { label: "Famille olfactive", value: product.familyLabel } : null,
+    product.concentrationLabel ? { label: locale === "ar" ? "التركيز" : "Concentration", value: product.concentrationLabel } : null,
+    product.size ? { label: locale === "ar" ? "الحجم" : "Contenance", value: locale === "ar" ? `${product.size} مل` : `${product.size} ml` } : null,
+    product.familyLabel ? { label: locale === "ar" ? "العائلة العطرية" : "Famille olfactive", value: product.familyLabel } : null,
   ].filter(Boolean) as { label: string; value: string }[];
 
   if (!specs.length) return null;
@@ -69,7 +68,7 @@ function ProductSpecs({ product }: { product: Awaited<ReturnType<typeof getPubli
   return (
     <div className="mt-8">
       <h2 className="text-2xs font-semibold uppercase tracking-[0.22em] text-gold-dark">
-        Caractéristiques
+        {locale === "ar" ? "الخصائص" : "Caractéristiques"}
       </h2>
       <dl className="mt-5 divide-y divide-forest/8">
         {specs.map((s) => (
@@ -83,7 +82,7 @@ function ProductSpecs({ product }: { product: Awaited<ReturnType<typeof getPubli
   );
 }
 
-function ProductFaq({ product }: { product: Awaited<ReturnType<typeof getPublicProduct>> }) {
+function ProductFaq({ product, locale }: { product: Awaited<ReturnType<typeof getPublicProduct>>; locale: "fr" | "ar" }) {
   if (!product) return null;
   const allNotes = [
     ...(product.notes.top ?? []),
@@ -94,20 +93,24 @@ function ProductFaq({ product }: { product: Awaited<ReturnType<typeof getPublicP
   const faqs = [
     ...(allNotes.length
       ? [{
-          q: `Quelles sont les notes olfactives de ${product.name} ?`,
-          a: `${product.name} de ${product.brandName} s'articule autour de ${allNotes.slice(0, 5).join(", ")}${allNotes.length > 5 ? "…" : "."} La pyramide complète est visible dans la section Notes olfactives ci-dessus.`,
+          q: locale === "ar" ? `ما هي النوتات العطرية لـ ${product.name}؟` : `Quelles sont les notes olfactives de ${product.name} ?`,
+          a: locale === "ar"
+            ? `النوتات المسجلة لـ ${product.name}: ${allNotes.join("، ")}.`
+            : `Les notes renseignées pour ${product.name} sont : ${allNotes.join(", ")}.`,
         }]
       : []),
     {
-      q: `${product.name} est-il disponible en livraison au Maroc ?`,
-      a: `Oui, ${product.name} est livré partout au Maroc avec le service Achraf Parfum. La livraison est disponible à Casablanca, Rabat, Marrakech, Fès, Tanger et dans toutes les autres villes. Le paiement se fait à la livraison.`,
+      q: locale === "ar" ? `هل يمكن توصيل ${product.name} في المغرب؟` : `${product.name} est-il livré au Maroc ?`,
+      a: locale === "ar"
+        ? `يوفر Achraf Parfum توصيل ${product.name} في جميع أنحاء المغرب مع الدفع عند الاستلام.`
+        : `Achraf Parfum livre ${product.name} partout au Maroc avec paiement à la livraison.`,
     },
   ];
 
   return (
     <section className="mt-16 border-t border-forest/10 pt-10">
       <h2 className="font-display text-2xl font-normal text-forest-deep">
-        Questions fréquentes
+        {locale === "ar" ? "الأسئلة الشائعة" : "Questions fréquentes"}
       </h2>
       <div className="mt-6 space-y-5">
         {faqs.map((faq) => (
@@ -138,12 +141,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
 
   const productUrl = localizedPageUrl(locale, `/parfum/${product.slug}`);
+  const description = productVisibleDescription(product, locale);
+  const brandHref = brandPath(product.house);
   const availability =
     product.status === "in"
       ? "https://schema.org/InStock"
       : product.status === "low"
         ? "https://schema.org/LimitedAvailability"
-        : "https://schema.org/PreOrder";
+        : "https://schema.org/OutOfStock";
 
   // Produits similaires : même marque ou même catégorie, max 4
   const related = allProducts
@@ -152,6 +157,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         p.slug !== product.slug &&
         (p.house === product.house || p.gender === product.gender),
     )
+    .sort((a, b) => Number(b.house === product.house) - Number(a.house === product.house))
     .slice(0, 4);
 
   const allNotes = [
@@ -165,14 +171,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     "@type": "Product",
     "@id": `${productUrl}#product`,
     name: product.name,
-    description: product.familyDesc || product.seoDescription || `${product.name} par ${product.brandName}`,
+    description,
     sku: product.slug,
     url: productUrl,
     ...(product.images.hero !== "/img/product-placeholder.svg"
       ? { image: [product.images.hero] }
       : {}),
-    brand: { "@type": "Brand", name: product.brandName },
-    category: `Parfum ${genderLabel(product.gender).toLowerCase()}`,
+    ...(product.brandName ? { brand: { "@type": "Brand", name: product.brandName } } : {}),
+    category: locale === "ar"
+      ? `عطر ${genderLabel(product.gender, locale)}`
+      : `Parfum ${genderLabel(product.gender).toLowerCase()}`,
     additionalProperty: [
       ...(product.concentrationLabel ? [{ "@type": "PropertyValue", name: "Concentration", value: product.concentrationLabel }] : []),
       ...(product.size ? [{ "@type": "PropertyValue", name: "Contenance", value: `${product.size} ml` }] : []),
@@ -192,45 +200,36 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       : {}),
   };
 
-  const faqSchema = {
+  const breadcrumbItems = [
+    { name: locale === "ar" ? "الرئيسية" : "Accueil", path: "/" },
+    { name: locale === "ar" ? "المتجر" : "Boutique", path: "/boutique" },
+    ...(product.brandName ? [{ name: product.brandName, path: brandHref }] : []),
+    { name: product.name, path: `/parfum/${product.slug}` },
+  ];
+  const breadcrumbSchema = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: `Quelles sont les notes olfactives de ${product.name} ?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: allNotes.length
-            ? `${product.name} de ${product.brandName} s'articule autour de : ${allNotes.join(", ")}.`
-            : `${product.name} est un parfum ${genderLabel(product.gender).toLowerCase()} de ${product.brandName}.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: `${product.name} est-il disponible en livraison au Maroc ?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Oui, ${product.name} est livré partout au Maroc avec paiement à la livraison via Achraf Parfum.`,
-        },
-      },
-    ],
+    "@type": "BreadcrumbList",
+    "@id": `${productUrl}#breadcrumb`,
+    itemListElement: breadcrumbItems.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: localizedPageUrl(locale, item.path),
+    })),
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
       {/* Breadcrumbs */}
       <div className="shell pt-6 sm:pt-8">
         <Breadcrumbs
-          items={[
-            { label: "Accueil", href: "/" },
-            { label: "Boutique", href: "/boutique" },
-            { label: product.brandName, href: brandPath(product.house) },
-            { label: product.name },
-          ]}
+          items={breadcrumbItems.map((item, index) => ({
+            label: item.name,
+            href: index === breadcrumbItems.length - 1 ? undefined : item.path,
+          }))}
         />
       </div>
 
@@ -244,26 +243,29 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {/* Colonne droite */}
         <div className="lg:sticky lg:top-28 space-y-0">
           <BuyBox product={product} />
-          <ProductSpecs product={product} />
+          <ProductSpecs product={product} locale={locale} />
           <ScentNotes product={product} />
         </div>
       </section>
 
       {/* Description longue */}
-      {product.familyDesc && (
-        <section className="shell border-t border-forest/10 py-12">
+      <section className="shell border-t border-forest/10 py-12">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl font-normal text-forest-deep">
-              À propos de {product.name}
+              {locale === "ar" ? `حول ${product.name}` : `À propos de ${product.name}`}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted">{product.familyDesc}</p>
+            <p className="mt-4 text-base leading-relaxed text-muted">{description}</p>
+            {product.brandName && (
+              <Link href={localePath(locale, brandHref)} className="mt-5 inline-block text-sm font-medium text-gold-dark hover:text-forest-deep">
+                {locale === "ar" ? `اكتشف عطور ${product.brandName}` : `Découvrir les parfums ${product.brandName}`} →
+              </Link>
+            )}
           </div>
         </section>
-      )}
 
       {/* FAQ */}
       <div className="shell pb-12">
-        <ProductFaq product={product} />
+        <ProductFaq product={product} locale={locale} />
       </div>
 
       {/* Produits similaires */}
@@ -271,13 +273,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <section className="shell border-t border-forest/10 py-14">
           <div className="mb-8 flex items-baseline justify-between gap-4">
             <h2 className="font-display text-2xl font-normal text-forest-deep">
-              Vous aimerez aussi
+              {locale === "ar" ? "قد يعجبك أيضًا" : "Vous aimerez aussi"}
             </h2>
             <Link
-              href="/boutique"
+              href={localePath(locale, "/boutique")}
               className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-dark hover:text-forest-deep"
             >
-              Voir tout →
+              {locale === "ar" ? "عرض الكل" : "Voir tout"} →
             </Link>
           </div>
           <ProductGrid products={related} priorityCount={0} />
