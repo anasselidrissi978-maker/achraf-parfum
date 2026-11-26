@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/supabase/database.types";
 import { getHouse } from "@/lib/catalog";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
+import { CATALOG_PAGE_SIZE, hasCatalogFilters, parseCatalogPage } from "@/lib/catalog-pagination";
 
 const LOCALES = ["fr", "ar"] as const;
 const DEFAULT_LOCALE = "fr" as const;
@@ -31,6 +32,19 @@ const stripLocale = (pathname: string) => {
 const isPublicAsset = (pathname: string) => pathname.includes(".");
 const isMetadataAsset = (pathname: string) =>
   pathname === "/icon" || pathname === "/opengraph-image";
+
+function publicNotFound(request: NextRequest, locale: string) {
+  const notFoundUrl = request.nextUrl.clone();
+  notFoundUrl.pathname = "/_not-found";
+  notFoundUrl.search = "";
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-achraf-locale", locale);
+  requestHeaders.set("x-achraf-pathname", request.nextUrl.pathname);
+  return NextResponse.rewrite(notFoundUrl, {
+    status: 404,
+    request: { headers: requestHeaders },
+  });
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -61,15 +75,44 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(destination, 301);
     }
 
-    const notFoundUrl = request.nextUrl.clone();
-    notFoundUrl.pathname = "/_not-found";
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-achraf-locale", houseMatch[1]);
-    requestHeaders.set("x-achraf-pathname", pathname);
-    return NextResponse.rewrite(notFoundUrl, {
-      status: 404,
-      request: { headers: requestHeaders },
-    });
+    return publicNotFound(request, houseMatch[1]);
+  }
+
+  // Une 404 déclenchée dans la page peut être streamée après les en-têtes HTTP
+  // et répondre 200. Valider la pagination ici donne un vrai statut 404.
+  const shopMatch = pathname.match(/^\/(fr|ar)\/boutique\/?$/);
+  if (shopMatch && request.nextUrl.searchParams.has("page")) {
+    const pageValues = request.nextUrl.searchParams.getAll("page");
+    const page = pageValues.length === 1 ? parseCatalogPage(pageValues[0]) : null;
+    if (page === null) return publicNotFound(request, shopMatch[1]);
+
+    if (page > 1 && !hasCatalogFilters(Object.fromEntries(request.nextUrl.searchParams))) {
+      if (!isSupabaseConfigured) return publicNotFound(request, shopMatch[1]);
+      try {
+        const countResponse = await fetch(
+          `${supabaseUrl}/rest/v1/products?select=id&is_active=eq.true&availability=neq.draft&limit=1`,
+          {
+            method: "HEAD",
+            headers: {
+              apikey: supabaseAnonKey,
+              Authorization: `Bearer ${supabaseAnonKey}`,
+              Prefer: "count=exact",
+            },
+          },
+        );
+        const countValue = countResponse.headers.get("content-range")?.split("/")[1];
+        const count = Number(countValue);
+        if (!countResponse.ok || !countValue || !Number.isFinite(count)) throw new Error("Product count unavailable");
+        if (page > Math.max(1, Math.ceil(count / CATALOG_PAGE_SIZE))) {
+          return publicNotFound(request, shopMatch[1]);
+        }
+      } catch {
+        return new NextResponse("Catalogue temporairement indisponible", {
+          status: 503,
+          headers: { "Retry-After": "60" },
+        });
+      }
+    }
   }
 
   const localizedAdmin = pathname.match(/^\/(?:fr|ar)(\/admin(?:\/.*)?$)/);

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { products } from "@/lib/catalog";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
+import { hasPrice, specLine } from "@/lib/perfume";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import type { Product } from "@/lib/types";
 import { cx, formatPrice } from "@/lib/utils";
@@ -31,12 +32,19 @@ interface Question {
   answers: Answer[];
 }
 
-const root = (p: Product) => p.family.split("-")[0];
+const productNotes = (p: Product) =>
+  [p.familyLabel, ...p.notes.top, ...p.notes.heart, ...p.notes.base]
+    .join(" ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+const matchesNotes = (p: Product, terms: string[]) =>
+  terms.some((term) => productNotes(p).includes(term));
 
 const QUESTIONS: Question[] = [
   {
     id: "pour-qui",
-    kicker: "Question 1 sur 6",
+    kicker: "Question 1 sur 3",
     title: "Pour qui cherchez-vous ?",
     answers: [
       { id: "homme", label: "Pour un homme", score: (p) => (p.gender === "homme" ? 8 : p.gender === "mixte" ? 3 : -6) },
@@ -46,66 +54,66 @@ const QUESTIONS: Question[] = [
   },
   {
     id: "matiere",
-    kicker: "Question 2 sur 6",
+    kicker: "Question 2 sur 3",
     title: "Quelle matière vous attire le plus ?",
     intro: "Fiez-vous à votre première réaction.",
     answers: [
-      { id: "bois", label: "Le bois", hint: "Cèdre, santal, vétiver", score: (p) => (["boisee", "oud"].includes(root(p)) ? 7 : 0) },
-      { id: "fleur", label: "La fleur", hint: "Rose, jasmin, tubéreuse", score: (p) => (["florale", "chypre"].includes(root(p)) ? 7 : 0) },
-      { id: "sucre", label: "Le sucré", hint: "Vanille, caramel, praline", score: (p) => (["gourmande", "fruitee"].includes(root(p)) ? 7 : 0) },
-      { id: "frais", label: "Le frais", hint: "Agrumes, air marin, menthe", score: (p) => (["aquatique", "aromatique"].includes(root(p)) ? 7 : 0) },
-      { id: "epice", label: "L'épice & l'ambre", hint: "Safran, cannelle, encens", score: (p) => (["ambree", "epicee"].includes(root(p)) ? 7 : 0) },
-      { id: "poudre", label: "Le poudré", hint: "Iris, musc, peau propre", score: (p) => (["musquee", "poudree"].includes(root(p)) ? 7 : 0) },
-    ],
-  },
-  {
-    id: "moment",
-    kicker: "Question 3 sur 6",
-    title: "À quel moment le porterez-vous ?",
-    answers: [
-      { id: "jour", label: "Au quotidien", hint: "Bureau, courses, déjeuners", score: (p) => (p.occasions.includes("Bureau") ? 6 : 0) + (p.sillage <= 7 ? 3 : -2) },
-      { id: "soir", label: "Le soir", hint: "Dîners, sorties", score: (p) => (p.occasions.includes("Soirée") ? 6 : 0) + (p.sillage >= 8 ? 3 : 0) },
-      { id: "occasion", label: "Les grandes occasions", hint: "Mariages, fêtes", score: (p) => (p.concentration === "extrait" ? 6 : 0) + (p.intensity >= 8 ? 4 : 0) },
-      { id: "toujours", label: "Un peu tout", score: () => 2 },
-    ],
-  },
-  {
-    id: "saison",
-    kicker: "Question 4 sur 6",
-    title: "Pour quelle saison ?",
-    answers: [
-      { id: "ete", label: "L'été", hint: "Chaleur, lumière", score: (p) => (p.seasons.includes("Été") ? 6 : -2) },
-      { id: "hiver", label: "L'hiver", hint: "Froid, manteaux", score: (p) => (p.seasons.includes("Hiver") ? 6 : -2) },
-      { id: "mi-saison", label: "Le printemps ou l'automne", score: (p) => (p.seasons.includes("Printemps") || p.seasons.includes("Automne") ? 5 : 0) },
-      { id: "annee", label: "Toute l'année", score: () => 2 },
-    ],
-  },
-  {
-    id: "presence",
-    kicker: "Question 5 sur 6",
-    title: "Quelle présence souhaitez-vous ?",
-    intro: "Il n'y a pas de mauvaise réponse — seulement des contextes différents.",
-    answers: [
-      { id: "discret", label: "Discrète", hint: "On me sent quand on m'approche", score: (p) => (p.sillage <= 6 ? 7 : p.sillage <= 7 ? 3 : -4) },
-      { id: "equilibre", label: "Équilibrée", hint: "Un bras de distance", score: (p) => (p.sillage >= 7 && p.sillage <= 8 ? 7 : 2) },
-      { id: "marquee", label: "Marquée", hint: "On me remarque à l'entrée", score: (p) => (p.sillage >= 9 ? 7 : p.sillage >= 8 ? 4 : -3) },
+      { id: "bois", label: "Le bois", hint: "Cèdre, santal, vétiver", score: (p) => (matchesNotes(p, ["bois", "oud", "cedre", "santal", "vetiver"]) ? 7 : 0) },
+      { id: "fleur", label: "La fleur", hint: "Rose, jasmin, tubéreuse", score: (p) => (matchesNotes(p, ["floral", "rose", "jasmin", "tubereuse"]) ? 7 : 0) },
+      { id: "sucre", label: "Le sucré", hint: "Vanille, caramel, praline", score: (p) => (matchesNotes(p, ["gourmand", "vanille", "caramel", "praline"]) ? 7 : 0) },
+      { id: "frais", label: "Le frais", hint: "Agrumes, air marin, menthe", score: (p) => (matchesNotes(p, ["aquatique", "aromatique", "agrume", "marine", "menthe"]) ? 7 : 0) },
+      { id: "epice", label: "L'épice & l'ambre", hint: "Safran, cannelle, encens", score: (p) => (matchesNotes(p, ["ambre", "epice", "safran", "cannelle", "encens"]) ? 7 : 0) },
+      { id: "poudre", label: "Le poudré", hint: "Iris, musc, peau propre", score: (p) => (matchesNotes(p, ["poudre", "iris", "musc"]) ? 7 : 0) },
     ],
   },
   {
     id: "budget",
-    kicker: "Question 6 sur 6",
+    kicker: "Question 3 sur 3",
     title: "Quel budget avez-vous en tête ?",
     answers: [
-      { id: "b1", label: "Moins de 300 MAD", score: (p) => (p.price < 300 ? 7 : p.price < 360 ? 2 : -8) },
-      { id: "b2", label: "300 à 450 MAD", score: (p) => (p.price >= 300 && p.price <= 450 ? 7 : -3) },
-      { id: "b3", label: "Plus de 450 MAD", hint: "Je cherche l'exception", score: (p) => (p.price > 450 ? 7 : 1) },
+      { id: "b1", label: "Moins de 300 MAD", score: (p) => (hasPrice(p) ? p.price < 300 ? 7 : p.price < 360 ? 2 : -8 : 0) },
+      { id: "b2", label: "300 à 450 MAD", score: (p) => (hasPrice(p) ? p.price >= 300 && p.price <= 450 ? 7 : -3 : 0) },
+      { id: "b3", label: "Plus de 450 MAD", hint: "Je cherche l'exception", score: (p) => (hasPrice(p) ? p.price > 450 ? 7 : 1 : 0) },
       { id: "b4", label: "Peu importe", score: () => 2 },
     ],
   },
 ];
 
+const AR_QUESTIONS: Record<string, { title: string; intro?: string; answers: Record<string, { label: string; hint?: string }> }> = {
+  "pour-qui": {
+    title: "لمن تبحث عن عطر؟",
+    answers: {
+      homme: { label: "لرجل" },
+      femme: { label: "لامرأة" },
+      "peu-importe": { label: "لا يهم", hint: "أرني عطورًا تناسب الجميع" },
+    },
+  },
+  matiere: {
+    title: "ما الرائحة التي تفضلها؟",
+    intro: "اختر ما يجذبك أولًا.",
+    answers: {
+      bois: { label: "الأخشاب", hint: "الأرز والصندل ونجيل الهند" },
+      fleur: { label: "الأزهار", hint: "الورد والياسمين ومسك الروم" },
+      sucre: { label: "الروائح الحلوة", hint: "الفانيليا والكراميل" },
+      frais: { label: "الانتعاش", hint: "الحمضيات والروائح البحرية والنعناع" },
+      epice: { label: "التوابل والعنبر", hint: "الزعفران والقرفة والبخور" },
+      poudre: { label: "الروائح البودَرية", hint: "السوسن والمسك" },
+    },
+  },
+  budget: {
+    title: "ما ميزانيتك؟",
+    answers: {
+      b1: { label: "أقل من 300 درهم" },
+      b2: { label: "من 300 إلى 450 درهم" },
+      b3: { label: "أكثر من 450 درهم", hint: "أبحث عن عطر مميز" },
+      b4: { label: "لا يهم" },
+    },
+  },
+};
+
 export default function QuizPage() {
   const locale = getLocaleFromPathname(usePathname());
+  const { products } = useCatalog();
   const [step, setStep] = useState(-1);
   const [picks, setPicks] = useState<Record<string, string>>({});
 
@@ -119,16 +127,16 @@ export default function QuizPage() {
           const a = q.answers.find((x) => x.id === picks[q.id]);
           if (a) s += a.score(p);
         }
-        s += (p.rating - 4) * 2;
         if (p.isBestSeller) s += 1.5;
         return { p, s };
       })
       .sort((a, b) => b.s - a.s);
     return scored.slice(0, 3);
-  }, [picks]);
+  }, [picks, products]);
 
   const done = step >= QUESTIONS.length;
   const q = QUESTIONS[step];
+  const arQuestion = q && AR_QUESTIONS[q.id];
   const progress = ((step + 1) / QUESTIONS.length) * 100;
 
   /* ------------------------------ Intro ------------------------------ */
@@ -153,19 +161,19 @@ export default function QuizPage() {
             className="max-w-2xl"
           >
             <Crown className="h-5" />
-            <p className="eyebrow mt-7 text-gold-light">Le quiz olfactif</p>
+            <p className="eyebrow mt-7 text-gold-light">{locale === "ar" ? "اختبار العطور" : "Le quiz olfactif"}</p>
             <h1 className="mt-5 text-d1 leading-[0.94] text-cream">
-              Six questions,
+              {locale === "ar" ? "ثلاثة أسئلة،" : "Trois questions,"}
               <br />
-              <span className="display-italic text-gold-light">trois parfums</span>
+              <span className="display-italic text-gold-light">{locale === "ar" ? "ثلاثة عطور" : "trois parfums"}</span>
             </h1>
             <p className="mt-8 text-lg leading-relaxed text-cream/62">
-              Nous croisons vos réponses avec les {products.length} références du catalogue
-              — familles olfactives, intensité, saison, budget — pour ne vous proposer que
-              ce qui vous correspond vraiment.
+              {locale === "ar"
+                ? `نقارن إجاباتك مع ${products.length} عطرًا متوفرًا حسب الفئة والنوتات العطرية والميزانية لنقترح ما يناسبك.`
+                : `Nous croisons vos réponses avec les ${products.length} références du catalogue — genre, notes olfactives et budget — pour ne vous proposer que ce qui vous correspond vraiment.`}
             </p>
             <p className="mt-4 text-sm text-cream/40">
-              Deux minutes · aucune inscription · aucune donnée conservée
+              {locale === "ar" ? "دقيقتان · بدون تسجيل · لا تُحفظ إجاباتك" : "Deux minutes · aucune inscription · aucune donnée conservée"}
             </p>
             <Button
               size="lg"
@@ -174,7 +182,7 @@ export default function QuizPage() {
               icon={<IconArrowRight width={16} height={16} />}
               onClick={() => setStep(0)}
             >
-              Commencer
+              {locale === "ar" ? "ابدأ" : "Commencer"}
             </Button>
           </motion.div>
         </div>
@@ -186,7 +194,7 @@ export default function QuizPage() {
   if (done) {
     return (
       <>
-        <section className="bg-forest-deep py-16 text-center text-cream lg:py-24">
+        <section className="overflow-x-clip bg-forest-deep py-16 text-center text-cream lg:py-24">
           <div className="shell">
             <motion.div
               initial={{ scale: 0.5, opacity: 0 }}
@@ -196,14 +204,14 @@ export default function QuizPage() {
             >
               <IconSpark width={30} height={30} className="text-gold" />
             </motion.div>
-            <p className="eyebrow mt-7 text-gold-light">Votre profil olfactif</p>
+            <p className="eyebrow mt-7 text-gold-light">{locale === "ar" ? "ملفك العطري" : "Votre profil olfactif"}</p>
             <h1 className="mx-auto mt-4 max-w-3xl text-d2 text-cream">
-              Voici ce que nous vous{" "}
-              <span className="display-italic text-gold-light">recommandons</span>
+              {locale === "ar" ? "عطور نقترحها عليك" : <>Voici ce que nous vous{" "}<span className="display-italic text-gold-light">recommandons</span></>}
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-cream/60">
-              Trois parfums classés par affinité avec vos réponses. Le premier est celui
-              que nous vous ferions sentir en premier en boutique.
+              {locale === "ar"
+                ? "ثلاثة عطور مرتبة حسب تفضيلاتك. افتح بطاقة كل عطر لمعرفة تفاصيله."
+                : "Trois parfums classés par affinité avec vos réponses. Le premier est celui que nous vous ferions sentir en premier en boutique."}
             </p>
           </div>
         </section>
@@ -240,10 +248,12 @@ export default function QuizPage() {
                         i === 0 ? "bg-gold text-forest-deep" : "bg-forest-tint text-forest",
                       )}
                     >
-                      {i === 0 ? "Votre meilleure correspondance" : `Alternative ${i + 1}`}
+                      {locale === "ar"
+                        ? i === 0 ? "الأقرب إلى تفضيلاتك" : `اقتراح ${i + 1}`
+                        : i === 0 ? "Votre meilleure correspondance" : `Alternative ${i + 1}`}
                     </span>
                     <span className="text-2xs uppercase tracking-[0.18em] text-gold-dark">
-                      {p.house.replace(/-/g, " ")}
+                      {p.brandName}
                     </span>
                   </div>
 
@@ -254,11 +264,11 @@ export default function QuizPage() {
                   </h2>
 
                   <p className="mt-2 text-sm text-muted">
-                    {p.familyLabel} · {p.concentrationLabel} · {p.size} ml
+                    {[p.familyLabel, specLine(p)].filter(Boolean).join(" · ")}
                   </p>
 
                   <p className="mt-5 max-w-xl text-base leading-relaxed text-muted">
-                    {p.familyDesc}
+                    {locale === "ar" ? p.descriptionAr || p.familyDesc : p.familyDesc}
                   </p>
 
                   {p.inspiredBy && (
@@ -269,10 +279,10 @@ export default function QuizPage() {
 
                   <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-2xs">
                     {[
-                      ["Tête", p.notes.top.slice(0, 2).join(", ")],
-                      ["Cœur", p.notes.heart.slice(0, 2).join(", ")],
-                      ["Fond", p.notes.base.slice(0, 2).join(", ")],
-                    ].map(([k, v]) => (
+                      [locale === "ar" ? "المقدمة" : "Tête", p.notes.top.slice(0, 2).join(", ")],
+                      [locale === "ar" ? "القلب" : "Cœur", p.notes.heart.slice(0, 2).join(", ")],
+                      [locale === "ar" ? "القاعدة" : "Fond", p.notes.base.slice(0, 2).join(", ")],
+                    ].filter(([, value]) => value).map(([k, v]) => (
                       <div key={k}>
                         <dt className="uppercase tracking-[0.16em] text-faint">{k}</dt>
                         <dd className="mt-0.5 text-ink-soft">{v}</dd>
@@ -281,15 +291,13 @@ export default function QuizPage() {
                   </dl>
 
                   <div className="mt-8 flex flex-wrap items-center gap-5">
-                    <span className="tnum font-display text-[1.85rem] leading-none text-forest">
-                      {formatPrice(p.price)}
-                    </span>
+                    {hasPrice(p) && <span className="tnum font-display text-[1.85rem] leading-none text-forest">{formatPrice(p.price)}</span>}
                     <ButtonLink
                       href={localePath(locale, `/parfum/${p.slug}`)}
                       variant={i === 0 ? "solid" : "outline"}
                       icon={<IconArrowRight width={15} height={15} />}
                     >
-                      Voir la fiche
+                      {locale === "ar" ? "عرض العطر" : "Voir la fiche"}
                     </ButtonLink>
                   </div>
                 </div>
@@ -304,10 +312,10 @@ export default function QuizPage() {
                   setStep(-1);
                 }}
               >
-                Refaire le quiz
+                {locale === "ar" ? "إعادة الاختبار" : "Refaire le quiz"}
               </Button>
               <ButtonLink href={localePath(locale, "/boutique")} variant="ghost">
-                Explorer tout le catalogue
+                {locale === "ar" ? "تصفح جميع العطور" : "Explorer tout le catalogue"}
               </ButtonLink>
             </div>
           </div>
@@ -338,9 +346,9 @@ export default function QuizPage() {
             transition={{ duration: 0.5, ease: EASE }}
             className="w-full max-w-3xl"
           >
-            <p className="eyebrow">{q.kicker}</p>
-            <h1 className="mt-4 text-d2">{q.title}</h1>
-            {q.intro && <p className="mt-4 text-base text-muted">{q.intro}</p>}
+            <p className="eyebrow">{locale === "ar" ? `السؤال ${step + 1} من ${QUESTIONS.length}` : q.kicker}</p>
+            <h1 className="mt-4 text-d2">{locale === "ar" ? arQuestion.title : q.title}</h1>
+            {(locale === "ar" ? arQuestion.intro : q.intro) && <p className="mt-4 text-base text-muted">{locale === "ar" ? arQuestion.intro : q.intro}</p>}
 
             <ul className="mt-12 grid gap-3 sm:grid-cols-2">
               {q.answers.map((a) => {
@@ -367,7 +375,7 @@ export default function QuizPage() {
                       />
                       <span>
                         <span className="block font-display text-[1.3rem] font-light leading-tight">
-                          {a.label}
+                          {locale === "ar" ? arQuestion.answers[a.id].label : a.label}
                         </span>
                         {a.hint && (
                           <span
@@ -376,7 +384,7 @@ export default function QuizPage() {
                               active ? "text-cream/60" : "text-muted",
                             )}
                           >
-                            {a.hint}
+                            {locale === "ar" ? arQuestion.answers[a.id].hint : a.hint}
                           </span>
                         )}
                       </span>
@@ -392,14 +400,14 @@ export default function QuizPage() {
                 className="inline-flex items-center gap-2 text-2xs uppercase tracking-[0.16em] text-muted transition-colors hover:text-forest"
               >
                 <IconArrowLeft width={15} height={15} />
-                {step === 0 ? "Quitter" : "Question précédente"}
+                {locale === "ar" ? step === 0 ? "خروج" : "السؤال السابق" : step === 0 ? "Quitter" : "Question précédente"}
               </button>
               {picks[q.id] && step < QUESTIONS.length - 1 && (
                 <button
                   onClick={() => setStep((s) => s + 1)}
                   className="ml-auto inline-flex items-center gap-2 text-2xs uppercase tracking-[0.16em] text-forest link-underline"
                 >
-                  Suivant
+                  {locale === "ar" ? "التالي" : "Suivant"}
                   <IconArrowRight width={15} height={15} />
                 </button>
               )}
