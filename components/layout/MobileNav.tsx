@@ -190,8 +190,8 @@ export function MobileNav() {
             </nav>
 
             <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-forest/10 bg-cream/55 p-4">
-              <Link href={localePath("fr", path)} onClick={close} className={cx("grid min-h-10 place-items-center border border-forest/15 text-xs transition-colors", locale === "fr" ? "bg-forest text-white" : "bg-white/55 text-forest")}>FR</Link>
-              <Link href={localePath("ar", path)} onClick={close} className={cx("grid min-h-10 place-items-center border border-forest/15 text-xs transition-colors", locale === "ar" ? "bg-forest text-white" : "bg-white/55 text-forest")}>العربية</Link>
+              <a href={localePath("fr", path)} onClick={close} className={cx("grid min-h-10 place-items-center border border-forest/15 text-xs transition-colors", locale === "fr" ? "bg-forest text-white" : "bg-white/55 text-forest")}>FR</a>
+              <a href={localePath("ar", path)} onClick={close} className={cx("grid min-h-10 place-items-center border border-forest/15 text-xs transition-colors", locale === "ar" ? "bg-forest text-white" : "bg-white/55 text-forest")}>العربية</a>
             </div>
           </motion.aside>
         </>
