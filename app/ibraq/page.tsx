@@ -32,8 +32,8 @@ export async function generateMetadata({
   const url = localizedPageUrl(locale, "/ibraq");
 
   const title = locale === "ar"
-    ? `عطور IBRAQ${selected ? ` ${selected.ar}` : " — رجال، نساء، للجنسين"} | Achraf Parfum`
-    : `IBRAQ${selected ? ` ${selected.fr}` : " — Homme, Femme, Mixte"} | Achraf Parfum`;
+    ? `عطور IBRAQ${selected ? ` ${selected.ar}` : " — رجال، نساء، للجنسين"}`
+    : `IBRAQ${selected ? ` ${selected.fr}` : " — Homme, Femme, Mixte"}`;
   const description = locale === "ar"
     ? `اكتشف عطور IBRAQ${selected ? ` ${selected.ar}` : " للرجال والنساء وللجنسين"} لدى أشرف بارفان، مع التوصيل إلى جميع أنحاء المغرب والدفع عند الاستلام.`
     : `Découvrez la sélection IBRAQ${selected ? ` ${selected.fr}` : " Homme, Femme et Mixte"} chez Achraf Parfum. Livraison partout au Maroc, paiement à la livraison.`;

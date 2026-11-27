@@ -31,7 +31,9 @@ export type PublicCatalog = {
   categories: PublicCategory[];
 };
 
-const EMPTY_CATALOG: PublicCatalog = { products: [], brands: [], categories: [] };
+// Supabase limite les réponses par défaut à 1 000 lignes. Parcourir les pages
+// évite de tronquer aussi bien la boutique que les fiches du sitemap.
+const PRODUCT_PAGE_SIZE = 1000;
 
 const slugify = (value: string) => value
   .normalize("NFD")
@@ -105,24 +107,43 @@ function mapProduct(row: JoinedProduct): Product {
 
 export async function getPublicCatalog(): Promise<PublicCatalog> {
   noStore();
-  if (!isSupabaseConfigured) return EMPTY_CATALOG;
+  if (!isSupabaseConfigured) {
+    throw new Error("Public catalog unavailable: Supabase environment is missing");
+  }
 
   const supabase = await createClient();
-  const [{ data: productRows, error: productsError }, { data: brandRows }, { data: categoryRows }] = await Promise.all([
-    supabase
+  const [{ data: brandRows, error: brandsError }, { data: categoryRows, error: categoriesError }] = await Promise.all([
+    supabase.from("brands").select("id, name, slug, logo_url, display_order").eq("is_active", true).order("display_order").order("name"),
+    supabase.from("categories").select("id, name, slug, display_order").eq("is_active", true).order("display_order").order("name"),
+  ]);
+
+  if (brandsError || categoriesError) {
+    throw new Error("Public catalog unavailable: brand or category query failed");
+  }
+
+  const productRows: JoinedProduct[] = [];
+  for (let offset = 0; ; offset += PRODUCT_PAGE_SIZE) {
+    const { data, error } = await supabase
       .from("products")
       .select("*, brands(name, slug), categories(name, slug)")
       .eq("is_active", true)
       .neq("availability", "draft")
       .order("display_order")
-      .order("created_at", { ascending: false }),
-    supabase.from("brands").select("id, name, slug, logo_url, display_order").eq("is_active", true).order("display_order").order("name"),
-    supabase.from("categories").select("id, name, slug, display_order").eq("is_active", true).order("display_order").order("name"),
-  ]);
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(offset, offset + PRODUCT_PAGE_SIZE - 1);
 
-  if (productsError) return EMPTY_CATALOG;
+    if (error || !data) {
+      throw new Error("Public catalog unavailable: product query failed");
+    }
+    productRows.push(...data as JoinedProduct[]);
+    if (data.length < PRODUCT_PAGE_SIZE) break;
+  }
+  if (productRows.length === 0 || !brandRows?.length) {
+    throw new Error("Public catalog unavailable: no active products or brands returned");
+  }
 
-  const products = (productRows as JoinedProduct[] | null ?? []).map(mapProduct);
+  const products = productRows.map(mapProduct);
   const counts = new Map<string, number>();
   products.forEach((product) => counts.set(product.house, (counts.get(product.house) ?? 0) + 1));
 

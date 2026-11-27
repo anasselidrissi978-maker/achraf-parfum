@@ -60,7 +60,7 @@ export async function generateMetadata({
   const url = localizedPageUrl(locale, `/maisons/${slug}`);
 
   return {
-    title: `${title} | Achraf Parfum`,
+    title,
     description,
     alternates: {
       canonical: url,
