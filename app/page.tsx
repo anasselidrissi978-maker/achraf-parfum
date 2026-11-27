@@ -13,10 +13,10 @@ const categories = [["Parfums Designer", "/boutique?inspiration=1"], ["Parfums d
 
 export default async function HomePage() {
   const locale = await pageLocale();
-  const { products } = await getPublicCatalog();
+  const { products, brands } = await getPublicCatalog();
   return <>
     <Hero /><TrustBar />
-    <FeaturedHouses locale={locale} />
+    <FeaturedHouses locale={locale} brands={brands} />
     <nav className="border-b border-forest/10 bg-ivory" aria-label="Catégories principales"><ul className="shell flex gap-2 overflow-x-auto py-5 no-scrollbar">{categories.map(([label, href]) => <li key={href} className="shrink-0"><Link href={localePath(locale, href)} className="inline-flex min-h-11 items-center border border-forest/15 bg-white px-5 text-xs font-medium text-forest-deep hover:bg-forest hover:text-cream">{label}</Link></li>)}</ul></nav>
     <section className="section bg-ivory"><div className="shell">
       <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div className="max-w-2xl"><p className="eyebrow">La boutique</p><h2 className="mt-4 text-d3">Choisissez votre parfum, <span className="display-italic text-gold-dark">simplement</span></h2><p className="mt-5 max-w-xl text-base leading-relaxed text-muted">Une photo, un nom, une marque et un bouton pour commander. Besoin d’aide&nbsp;? Nous répondons directement sur WhatsApp.</p></div><Link href={localePath(locale, "/boutique")} className="inline-flex min-h-12 items-center justify-center gap-3 border border-forest/20 px-6 text-xs font-medium uppercase tracking-[0.15em] text-forest hover:bg-forest hover:text-cream">Voir tous les parfums<IconArrowRight width={16} height={16} /></Link></div>

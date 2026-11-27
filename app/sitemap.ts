@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { collections, designers, houses } from "@/lib/catalog";
+import { collections, designers } from "@/lib/catalog";
+import { DEDICATED_BRAND_SLUGS } from "@/lib/brand-path";
 import { getPublicCatalog } from "@/lib/public-catalog";
 import { articles } from "@/lib/data/journal";
 import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
@@ -22,7 +23,11 @@ function localizedEntries(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { products } = await getPublicCatalog();
+  const { products, brands } = await getPublicCatalog();
+  // Marques avec page dédiée réellement présentes (actives) au catalogue.
+  const dedicatedBrands = brands.filter((brand) =>
+    (DEDICATED_BRAND_SLUGS as readonly string[]).includes(brand.slug),
+  );
 
   const statics: [string, number, ChangeFrequency][] = [
     ["", 1, "daily"],
@@ -46,8 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products.flatMap((p) =>
       localizedEntries(`/parfum/${p.slug}`, p.isBestSeller ? 0.9 : 0.75, "weekly"),
     ),
-    ...houses.flatMap((h) =>
-      localizedEntries(`/maisons/${h.slug}`, 0.8, "monthly"),
+    ...dedicatedBrands.flatMap((b) =>
+      localizedEntries(`/maisons/${b.slug}`, 0.8, "monthly"),
     ),
     ...designers.flatMap((d) =>
       localizedEntries(`/inspirations/${d.slug}`, 0.8, "weekly"),

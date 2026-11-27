@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicCatalog } from "@/lib/public-catalog";
+import { brandPath } from "@/lib/brand-path";
 import { localePath } from "@/lib/locale";
 import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
@@ -66,7 +67,7 @@ export default async function MaisonsPage() {
             {availableBrands.map((brand) => (
               <li key={brand.slug}>
                 <Link
-                  href={localePath(locale, `/boutique?maison=${encodeURIComponent(brand.slug)}`)}
+                  href={localePath(locale, brandPath(brand.slug))}
                   className="group flex min-h-52 flex-col justify-between border border-forest/12 bg-cream/35 p-7 transition-colors duration-300 hover:border-gold hover:bg-cream sm:p-9"
                 >
                   <span className="text-2xs uppercase tracking-[0.18em] text-gold-dark">
