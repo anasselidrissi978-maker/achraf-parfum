@@ -2,21 +2,25 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/supabase/database.types";
-import { getHouse } from "@/lib/catalog";
+import { DEDICATED_BRAND_SLUGS } from "@/lib/brand-path";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { CATALOG_PAGE_SIZE, hasCatalogFilters, parseCatalogPage } from "@/lib/catalog-pagination";
 
 const LOCALES = ["fr", "ar"] as const;
 const DEFAULT_LOCALE = "fr" as const;
 const LOCALE_COOKIE = "achraf_locale";
-// Slugs des anciennes pages éditoriales et slugs des marques encore présentes
-// dans le catalogue public. Riviera de Milán n'a plus de marque ni de produits.
+// Anciens slugs de marques → slug réel dans le catalogue public. Les marques
+// listées dans `DEDICATED_BRAND_SLUGS` ont désormais leur propre page sous
+// `/maisons/[slug]` ; les autres restent dirigées vers la boutique filtrée.
+// Riviera de Milán n'a plus de marque ni de produits.
 const LEGACY_HOUSE_BRANDS: Record<string, string> = {
   riiffs: "riiffs-perfumes",
   nusuk: "sunuk",
   "gulf-orchid": "gulf-orchid",
   asrar: "maison-asrar",
 };
+const isDedicatedBrand = (slug: string): boolean =>
+  (DEDICATED_BRAND_SLUGS as readonly string[]).includes(slug);
 
 const stripLocale = (pathname: string) => {
   const match = pathname.match(/^\/(fr|ar)(\/.*|$)/);
@@ -62,16 +66,21 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, 301);
   }
 
-  // Conserver les pages éditoriales encore actives. Une ancienne marque qui
-  // possède des produits mène directement à sa sélection filtrée ; les autres
+  // Les marques avec une page dédiée (`DEDICATED_BRAND_SLUGS`) continuent
+  // normalement vers `/maisons/[slug]`. Un ancien slug de marque mène à sa
+  // page dédiée si elle en a une, sinon à sa sélection filtrée ; les autres
   // slugs reçoivent une vraie 404 plutôt qu'une redirection vers toute la boutique.
   const houseMatch = pathname.match(/^\/(fr|ar)\/maisons\/([^/]+)\/?$/);
-  if (houseMatch && !getHouse(houseMatch[2])) {
+  if (houseMatch && !isDedicatedBrand(houseMatch[2])) {
     const brandSlug = LEGACY_HOUSE_BRANDS[houseMatch[2]];
     if (brandSlug) {
       const destination = request.nextUrl.clone();
-      destination.pathname = `/${houseMatch[1]}/boutique`;
-      destination.searchParams.set("maison", brandSlug);
+      if (isDedicatedBrand(brandSlug)) {
+        destination.pathname = `/${houseMatch[1]}/maisons/${brandSlug}`;
+      } else {
+        destination.pathname = `/${houseMatch[1]}/boutique`;
+        destination.searchParams.set("maison", brandSlug);
+      }
       return NextResponse.redirect(destination, 301);
     }
 

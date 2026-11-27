@@ -3,23 +3,47 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getHouse, houses, productsByHouse } from "@/lib/catalog";
-import { HOUSE_COVER, HOUSE_COVER_ALT } from "@/lib/covers";
+import { getPublicCatalog } from "@/lib/public-catalog";
+import { DEDICATED_BRAND_SLUGS, brandPath } from "@/lib/brand-path";
 import { localePath } from "@/lib/locale";
-import { SITE } from "@/lib/nav";
-import { localizedPageUrl } from "@/lib/seo";
+import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
-import { HouseHero } from "@/components/house/HouseHero";
-import { ShopClient } from "@/components/shop/ShopClient";
 import { ProductGrid } from "@/components/product/ProductCard";
-import { ProductRail } from "@/components/product/ProductRail";
-import { ButtonLink } from "@/components/ui/Button";
-import { IconArrowRight } from "@/components/ui/Icons";
+import { ShopClient } from "@/components/shop/ShopClient";
+import { Breadcrumbs } from "@/components/ui/misc";
 import { Reveal } from "@/components/ui/Reveal";
+import { IconArrowRight } from "@/components/ui/Icons";
 
-// La page lit la locale depuis les en-têtes de la requête. La générer en SSG
-// avec une liste de maisons vide provoque DYNAMIC_SERVER_USAGE sur Vercel.
+// Lit la locale depuis les en-têtes de la requête : génération statique
+// impossible sans provoquer DYNAMIC_SERVER_USAGE sur Vercel.
 export const dynamic = "force-dynamic";
+
+/**
+ * Marques confirmées avec page dédiée. Toute autre marque (y compris Rayhaan,
+ * Pendora Scents, KISSA) continue de 404 ou de rediriger vers la boutique
+ * filtrée — ne pas étendre sans validation du client.
+ */
+const isDedicatedBrand = (slug: string): boolean =>
+  (DEDICATED_BRAND_SLUGS as readonly string[]).includes(slug);
+
+async function loadBrand(slug: string) {
+  const { products, brands } = await getPublicCatalog();
+  const brand = brands.find((b) => b.slug === slug);
+  const items = products.filter((p) => p.house === slug);
+  const otherBrands = brands.filter((b) => b.slug !== slug && isDedicatedBrand(b.slug));
+  return { brand, items, otherBrands };
+}
+
+function brandDescription(
+  locale: "fr" | "ar",
+  brandName: string,
+  count: number,
+): string {
+  if (locale === "ar") {
+    return `اكتشف ${count} ${count > 1 ? "عطرًا" : "عطرًا"} من ${brandName} لدى أشرف بارفان، مع التوصيل إلى جميع أنحاء المغرب والدفع عند الاستلام.`;
+  }
+  return `Découvrez ${count} parfum${count > 1 ? "s" : ""} ${brandName} chez Achraf Parfum, livré${count > 1 ? "s" : ""} partout au Maroc avec paiement à la livraison.`;
+}
 
 export async function generateMetadata({
   params,
@@ -27,231 +51,190 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const h = getHouse(slug);
-  if (!h) return {};
+  if (!isDedicatedBrand(slug)) return {};
+  const { brand, items } = await loadBrand(slug);
+  if (!brand) return {};
   const locale = await pageLocale();
-  const n = productsByHouse(slug).length;
+  const description = brandDescription(locale, brand.name, items.length);
+  const title = locale === "ar" ? `${brand.name} — عطور` : `${brand.name} — Parfums`;
+  const url = localizedPageUrl(locale, `/maisons/${slug}`);
+
   return {
-    title: `${h.name} — ${h.tagline}`,
-    description: `${h.short} ${n} parfums ${h.name} disponibles chez Achraf Parfum, livrés partout au Maroc.`,
+    title: `${title} | Achraf Parfum`,
+    description,
+    alternates: {
+      canonical: url,
+      languages: localizedAlternates(`/maisons/${slug}`),
+    },
     openGraph: {
-      url: localizedPageUrl(locale, `/maisons/${h.slug}`),
-      title: `${h.name} · Achraf Parfum`,
-      description: h.short,
+      type: "website",
+      url,
+      title: `${brand.name} · Achraf Parfum`,
+      description,
     },
   };
 }
 
-export default async function HousePage({
+export default async function BrandPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const house = getHouse(slug);
-  if (!house) notFound();
+  if (!isDedicatedBrand(slug)) notFound();
+
   const locale = await pageLocale();
+  const { brand, items, otherBrands } = await loadBrand(slug);
+  if (!brand) notFound();
 
-  const items = productsByHouse(slug);
-  const best = [...items].sort((a, b) => b.rating * b.reviewCount - a.rating * a.reviewCount).slice(0, 8);
-  const others = houses.filter((h) => h.slug !== slug);
-  const a = house.ambience;
+  const pageUrl = localizedPageUrl(locale, `/maisons/${slug}`);
+  const description = brandDescription(locale, brand.name, items.length);
+  const h1 = locale === "ar" ? `عطور ${brand.name}` : `Parfums ${brand.name}`;
+  // Familles olfactives réellement présentes au catalogue, dans l'ordre d'apparition.
+  const families = Array.from(new Set(items.map((p) => p.familyLabel).filter(Boolean))).slice(0, 6);
+  // Visuel pris dans le catalogue réel : le produit phare, sinon le premier disponible.
+  const hero = items.find((p) => p.isBestSeller)?.images.hero ?? items[0]?.images.hero;
 
-  const schema = {
+  const breadcrumbItems = [
+    { name: locale === "ar" ? "الرئيسية" : "Accueil", path: "/" },
+    { name: locale === "ar" ? "العلامات" : "Nos marques", path: "/maisons" },
+    { name: brand.name, path: `/maisons/${slug}` },
+  ];
+
+  const collectionSchema = {
     "@context": "https://schema.org",
-    "@type": "Brand",
-    name: house.name,
-    description: house.short,
-    url: `${SITE.url}/maisons/${house.slug}`,
-    foundingDate: house.founded,
+    "@type": "CollectionPage",
+    "@id": `${pageUrl}#collection`,
+    name: h1,
+    description,
+    url: pageUrl,
+  };
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${pageUrl}#items`,
+    numberOfItems: items.length,
+    itemListElement: items.map((p, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: localizedPageUrl(locale, `/parfum/${p.slug}`),
+      name: p.name,
+    })),
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${pageUrl}#breadcrumb`,
+    itemListElement: breadcrumbItems.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: localizedPageUrl(locale, item.path),
+    })),
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <HouseHero house={house} cover={HOUSE_COVER[slug] ?? HOUSE_COVER.riiffs} count={items.length} />
-
-      {/* Récit — reste dans l'ambiance de la maison */}
-      <section
-        className="ambience section"
-        style={
-          {
-            "--amb-bg": a.bg,
-            "--amb-surface": a.surface,
-            "--amb-fg": a.fg,
-            "--amb-accent": a.accent,
-            "--amb-accent-soft": a.accentSoft,
-          } as React.CSSProperties
-        }
-      >
-        <div className="shell grid gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-24">
-          <Reveal>
-            <p
-              className="text-2xs font-medium uppercase tracking-[0.24em]"
-              style={{ color: a.accent }}
-            >
-              L&apos;histoire
+      {/* En-tête */}
+      <section className="relative overflow-hidden border-b border-forest/10 bg-forest-deep">
+        {hero && (
+          <>
+            <Image src={hero} alt="" fill sizes="100vw" className="object-cover opacity-25" />
+            <div className="absolute inset-0 bg-linear-to-t from-forest-deep via-forest-deep/88 to-forest-deep/55" />
+          </>
+        )}
+        <div className="shell relative py-10 sm:py-14">
+          <Breadcrumbs
+            tone="light"
+            items={breadcrumbItems.map((item, index) => ({
+              label: item.name,
+              href: index === breadcrumbItems.length - 1 ? undefined : item.path,
+            }))}
+          />
+          <Reveal className="mt-8 text-center">
+            <p className="eyebrow text-gold-light">
+              {locale === "ar" ? "علامة عطور" : "Maison de parfum"}
             </p>
-            <h2 className="mt-4 text-d3" style={{ color: "var(--amb-fg)" }}>
-              Ce qui fait{" "}
-              <span className="display-italic" style={{ color: a.accent }}>
-                {house.name}
-              </span>
-            </h2>
-            <p
-              className="mt-8 text-lg leading-relaxed"
-              style={{ color: "var(--amb-muted)" }}
-            >
-              {house.story}
+            <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,4.5rem)] font-light leading-[1.02] text-ivory">
+              {h1}
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-cream/65 sm:text-base">
+              {description}
             </p>
-            <p
-              className="mt-8 border-l pl-6 text-base leading-relaxed"
-              style={{ borderColor: a.accent + "66", color: "var(--amb-muted)" }}
-            >
-              <strong className="font-medium" style={{ color: "var(--amb-fg)" }}>
-                Signature —{" "}
-              </strong>
-              {house.signature}
-            </p>
-
-            <dl className="mt-10 grid grid-cols-3 gap-6">
-              {[
-                ["Origine", house.origin],
-                ["Fondée en", house.founded],
-                ["Au catalogue", `${items.length} parfums`],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dt
-                    className="text-2xs uppercase tracking-[0.16em]"
-                    style={{ color: "var(--amb-muted)" }}
-                  >
-                    {k}
-                  </dt>
-                  <dd className="mt-1.5 text-sm" style={{ color: "var(--amb-fg)" }}>
-                    {v}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="overflow-hidden">
-                <Image
-                  src={HOUSE_COVER[slug] ?? HOUSE_COVER.riiffs}
-                  alt={`${house.name}, sélection de parfums`}
-                  width={700}
-                  height={900}
-                  sizes="(max-width: 1024px) 45vw, 26vw"
-                  className="ratio-editorial w-full object-cover"
-                />
-              </div>
-              <div className="mt-12 overflow-hidden">
-                <Image
-                  src={HOUSE_COVER_ALT[slug] ?? HOUSE_COVER_ALT.riiffs}
-                  alt={`${house.name}, univers olfactif`}
-                  width={700}
-                  height={900}
-                  sizes="(max-width: 1024px) 45vw, 26vw"
-                  className="ratio-editorial w-full object-cover"
-                />
-              </div>
-            </div>
+            {families.length > 0 && (
+              <p className="mt-5 text-2xs uppercase tracking-[0.18em] text-cream/45">
+                {locale === "ar" ? "العائلات العطرية" : "Familles olfactives"} · {families.join(" · ")}
+              </p>
+            )}
           </Reveal>
         </div>
+      </section>
 
-        {/* Sélection */}
-        {best.length > 0 && (
-          <div className="shell mt-24">
-            <Reveal>
-              <p
-                className="text-2xs font-medium uppercase tracking-[0.24em]"
-                style={{ color: a.accent }}
-              >
-                Les essentiels
-              </p>
-              <h2 className="mt-3 text-d4" style={{ color: "var(--amb-fg)" }}>
-                Par où commencer
-              </h2>
-            </Reveal>
-            <div className="mt-10 rounded-sm bg-ivory p-6 lg:p-10">
-              <ProductRail products={best} showInspiration />
-            </div>
+      {/* Catalogue de la marque, filtrable */}
+      <section className="shell py-14 sm:py-20">
+        {items.length > 0 ? (
+          <Suspense
+            fallback={
+              <div className="py-4">
+                <ProductGrid products={items.slice(0, 16)} priorityCount={4} />
+              </div>
+            }
+          >
+            <ShopClient allProducts={items} lockedHouse={slug} />
+          </Suspense>
+        ) : (
+          <div className="mx-auto max-w-xl border border-forest/12 bg-cream/35 p-8 text-center">
+            <p className="text-base text-muted">
+              {locale === "ar"
+                ? "لا يوجد منتج منشور لهذه العلامة حاليًا."
+                : "Aucun produit publié pour cette marque pour le moment."}
+            </p>
           </div>
         )}
       </section>
 
-      {/* Catalogue complet, filtrable */}
-      <section className="bg-ivory pt-4">
-        <div className="shell pt-14">
-          <h2 className="text-d3">
-            Toute la collection{" "}
-            <span className="display-italic text-gold-dark">{house.name}</span>
-          </h2>
-          <p className="mt-4 max-w-2xl text-base text-muted">
-            {items.length} références disponibles. Filtrez par famille olfactive, genre ou
-            budget.
-          </p>
-        </div>
-        {/* Le fallback est rendu dans le HTML statique — les produits restent indexables. */}
-        <Suspense
-          fallback={
-            <div className="shell py-12">
-              <ProductGrid products={items.slice(0, 16)} priorityCount={0} />
-            </div>
-          }
-        >
-          <ShopClient allProducts={items} lockedHouse={slug} />
-        </Suspense>
-      </section>
-
-      {/* Autres maisons */}
+      {/* Poursuivre : autres marques, catalogue complet, Nos marques */}
       <section className="section border-t border-forest/10 bg-cream/45">
         <div className="shell">
-          <p className="eyebrow">Poursuivre</p>
-          <h2 className="mt-3 text-d4">Les autres maisons</h2>
-          <ul className="mt-10 grid gap-px bg-forest/10 sm:grid-cols-2 lg:grid-cols-4">
-            {others.map((h) => (
-              <li key={h.slug}>
-                <Link
-                  href={localePath(locale, `/maisons/${h.slug}`)}
-                  className="group relative flex h-full flex-col justify-end overflow-hidden bg-ivory p-7"
-                  style={{ minHeight: "15rem" }}
-                >
-                  <Image
-                    src={HOUSE_COVER[h.slug] ?? HOUSE_COVER.riiffs}
-                    alt={`${h.name}, maison de parfum`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 25vw"
-                    className="object-cover opacity-0 transition-opacity duration-[1.2s] ease-[var(--ease-expo)] group-hover:opacity-30"
-                  />
-                  <div className="relative">
-                    <p className="text-2xs uppercase tracking-[0.18em] text-gold-dark">
-                      {h.origin}
-                    </p>
-                    <p className="mt-2 font-display text-[1.6rem] font-light text-forest-deep">
-                      {h.name}
-                    </p>
-                    <p className="mt-2 text-sm leading-snug text-muted">{h.tagline}</p>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <p className="eyebrow">{locale === "ar" ? "تابع التصفح" : "Poursuivre"}</p>
+          <h2 className="mt-3 text-d4">
+            {locale === "ar" ? "علامات أخرى تهمك" : "D'autres marques à découvrir"}
+          </h2>
 
-          <div className="mt-12 flex justify-center">
-            <ButtonLink
+          {otherBrands.length > 0 && (
+            <ul className="mt-10 flex flex-wrap gap-2.5">
+              {otherBrands.map((other) => (
+                <li key={other.slug}>
+                  <Link
+                    href={localePath(locale, brandPath(other.slug))}
+                    className="inline-flex h-10 items-center rounded-pill border border-forest/15 px-5 text-sm text-ink-soft transition-colors duration-400 hover:border-forest hover:bg-forest hover:text-cream"
+                  >
+                    {other.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-10 flex flex-wrap gap-4">
+            <Link
               href={localePath(locale, "/maisons")}
-              variant="outline"
-              icon={<IconArrowRight width={15} height={15} />}
+              className="group inline-flex items-center gap-3 border border-forest/20 px-6 py-3 text-xs font-medium uppercase tracking-[0.15em] text-forest hover:bg-forest hover:text-cream"
             >
-              Toutes les maisons
-            </ButtonLink>
+              {locale === "ar" ? "كل العلامات" : "Toutes les marques"}
+              <IconArrowRight width={15} height={15} className="transition-transform group-hover:translate-x-1" />
+            </Link>
+            <Link
+              href={localePath(locale, "/boutique")}
+              className="group inline-flex items-center gap-3 border border-forest/20 px-6 py-3 text-xs font-medium uppercase tracking-[0.15em] text-forest hover:bg-forest hover:text-cream"
+            >
+              {locale === "ar" ? "كل المتجر" : "Tout le catalogue"}
+              <IconArrowRight width={15} height={15} className="transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
         </div>
       </section>
