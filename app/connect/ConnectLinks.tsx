@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
 import {
   IconArrowRight,
@@ -94,11 +93,11 @@ export function ConnectLinks({
         <span className="flex-1 text-sm font-medium tracking-[0.02em]">Suivez-nous sur Instagram</span>
         {arrow}
       </a>
-      <Link href={shopUrl} prefetch={false} onClick={() => track("shop_click")} className={secondaryClass}>
+      <a href={shopUrl} onClick={() => track("shop_click")} className={secondaryClass}>
         <IconBag className={iconClass} />
         <span className="flex-1 text-sm font-medium tracking-[0.02em]">Découvrir nos parfums</span>
         {arrow}
-      </Link>
+      </a>
       <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp_click")} className={secondaryClass}>
         <IconWhatsapp className={iconClass} />
         <span className="flex-1 text-sm font-medium tracking-[0.02em]">Commander sur WhatsApp</span>
