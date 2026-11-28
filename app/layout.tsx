@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { headers, cookies } from "next/headers";
 import { cormorant, inter } from "@/lib/fonts";
 import { CartDrawer } from "@/components/layout/CartDrawer";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/seo";
 import { translations } from "@/lib/translation";
 import { getPublicCatalog } from "@/lib/public-catalog";
+import { consentBootstrap } from "@/lib/ga4";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -166,6 +168,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${inter.variable}`}
     >
+      {!isAdmin && (
+        <Script id="achraf-ga4-consent-default" strategy="beforeInteractive">
+          {consentBootstrap}
+        </Script>
+      )}
       <body>
         {isAdmin ? (
           children

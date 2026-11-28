@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
+import { consentDenied, createGa4Controller } from "@/lib/ga4";
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const storageKey = "achraf_analytics_consent_v1";
@@ -31,35 +32,33 @@ function clearAnalyticsCookies() {
   }
 }
 
-function startAnalytics(id: string, pathname: string) {
+function ensureConsentDefault() {
+  // Repli si un navigateur ou une politique de scripts a écarté le bootstrap
+  // beforeInteractive. Ne répète pas la commande lorsqu'il a déjà été exécuté.
   if (window.gtag) return;
-
   window.dataLayer = window.dataLayer || [];
   window.gtag = (...args: unknown[]) => {
     window.dataLayer?.push(args);
   };
-  window.gtag("consent", "default", {
-    analytics_storage: "denied",
-    ad_storage: "denied",
-    ad_user_data: "denied",
-    ad_personalization: "denied",
-  });
-  window.gtag("consent", "update", { analytics_storage: "granted" });
-  window.gtag("js", new Date());
-  window.gtag("config", id, {
-    page_location: `${window.location.origin}${pathname}`,
-    page_path: pathname,
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-  });
+  window.gtag("consent", "default", consentDenied);
+}
 
-  if (!document.getElementById(scriptId)) {
-    const script = document.createElement("script");
-    script.id = scriptId;
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-    document.head.appendChild(script);
+function loadAnalyticsScript(id: string, onLoad: () => void) {
+  const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
+  if (existing) {
+    if (existing.dataset.loaded === "true") onLoad();
+    else existing.addEventListener("load", onLoad, { once: true });
+    return;
   }
+  const script = document.createElement("script");
+  script.id = scriptId;
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  script.addEventListener("load", () => {
+    script.dataset.loaded = "true";
+    onLoad();
+  }, { once: true });
+  document.head.appendChild(script);
 }
 
 export function AnalyticsConsent() {
@@ -68,8 +67,17 @@ export function AnalyticsConsent() {
   const [choice, setChoice] = useState<"accepted" | "rejected" | null>(null);
   const [ready, setReady] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const controller = useRef<ReturnType<typeof createGa4Controller> | null>(null);
 
   useEffect(() => {
+    ensureConsentDefault();
+    controller.current = createGa4Controller({
+      gtag: (...args) => window.gtag?.(...args),
+      loadScript: loadAnalyticsScript,
+      origin: () => window.location.origin,
+      clearCookies: clearAnalyticsCookies,
+      reload: () => window.location.reload(),
+    });
     try {
       const stored = window.localStorage.getItem(storageKey);
       setChoice(stored === "accepted" || stored === "rejected" ? stored : null);
@@ -83,8 +91,10 @@ export function AnalyticsConsent() {
   }, []);
 
   useEffect(() => {
-    if (!ready || choice !== "accepted" || !measurementId) return;
-    startAnalytics(measurementId, pathname);
+    if (!ready || !controller.current) return;
+    if (choice === "accepted" && measurementId) controller.current.grant(measurementId, pathname);
+    else if (choice === "rejected") controller.current.reject();
+    else controller.current.visit(pathname);
   }, [choice, pathname, ready]);
 
   if (!measurementId || !ready || (choice !== null && !preferencesOpen)) return null;
@@ -96,12 +106,7 @@ export function AnalyticsConsent() {
     } catch {
       // If storage is unavailable, consent applies only to this page session.
     }
-    if (next === "rejected" && choice === "accepted") {
-      window.gtag?.("consent", "update", { analytics_storage: "denied" });
-      clearAnalyticsCookies();
-      window.location.reload();
-      return;
-    }
+    if (next === "rejected") controller.current?.reject();
     setChoice(next);
     setPreferencesOpen(false);
   };

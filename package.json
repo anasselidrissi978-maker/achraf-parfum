@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
+    "test:ga4": "node --test scripts/test-ga4.mjs",
     "audit:catalog": "node --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/audit-catalog.ts"
   },
   "dependencies": {
