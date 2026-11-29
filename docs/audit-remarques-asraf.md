@@ -35,7 +35,7 @@ L'API officielle Google Business Profile permet de lire les avis, leur nombre et
 - `npm run build` : OK.
 - `npm run test:ga4` : 8 tests réussis.
 - Base PostgreSQL locale jetable : migration SQL, lecture du barème et tests de réessai/conflit/paiement incompatible/total différent réussis, puis base supprimée.
-- HTTP local (build de production) : `/`, `/ar`, `/boutique`, `/ar/boutique`, `/maisons`, `/journal`, `/faq`, `/politiques/livraison`, `/politiques/retours`, `/nouveautes`, `/commande`, `/sitemap.xml`, `/robots.txt` et `/icon.svg` ont répondu 200.
+- HTTP sur le build local : accueil FR/AR, fiche produit et schéma Product, pages de marque FR/AR, catégories, panier, commande, FAQ, journal, politiques, ressources de marque et page NFC. Le sitemap contient 303 URL uniques. Une marque inconnue et une page de catalogue hors limites renvoient 404. L’accès anonyme à la page de commandes de l’administration renvoie vers la connexion.
 - Tests interactifs mobile/desktop, erreurs JavaScript, checkout complet, administration et captures avant/après : non exécutés ; l'hôte du navigateur de test est indisponible. Aucune vraie commande client n'a été créée.
 - Comparaison chiffrée des performances avant/après : non réalisée faute d'outil de navigateur utilisable et de mesure de référence reproductible.
 

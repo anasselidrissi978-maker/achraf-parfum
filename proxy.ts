@@ -84,6 +84,32 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, 301);
   }
 
+  if (houseMatch) {
+    const [, locale, slug] = houseMatch;
+    if (!/^[a-z0-9-]+$/.test(slug)) return publicNotFound(request, locale);
+    if (!isSupabaseConfigured) return publicNotFound(request, locale);
+
+    const url = new URL("/rest/v1/products", supabaseUrl);
+    url.searchParams.set("select", "id,brands!inner(id)");
+    url.searchParams.set("brands.slug", `eq.${slug}`);
+    url.searchParams.set("brands.is_active", "eq.true");
+    url.searchParams.set("is_active", "eq.true");
+    url.searchParams.set("availability", "neq.draft");
+    url.searchParams.set("limit", "1");
+    try {
+      const result = await fetch(url, {
+        headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` },
+      });
+      if (!result.ok) throw new Error("Brand unavailable");
+      if (!(await result.json()).length) return publicNotFound(request, locale);
+    } catch {
+      return new NextResponse("Catalogue temporairement indisponible", {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      });
+    }
+  }
+
   // Une 404 déclenchée dans la page peut être streamée après les en-têtes HTTP
   // et répondre 200. Valider la pagination ici donne un vrai statut 404.
   const shopMatch = pathname.match(/^\/(fr|ar)\/boutique\/?$/);
