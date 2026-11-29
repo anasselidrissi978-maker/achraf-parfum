@@ -20,10 +20,10 @@ export interface NavItem {
 export const primaryNav: NavItem[] = [
   { label: "Accueil", href: "/" },
   { label: "Boutique", href: "/boutique" },
-  { label: "Parfums Designer", href: "/boutique?inspiration=1" },
-  { label: "Parfums de Niche", href: "/collections/niche" },
-  { label: "Dupes Original", href: "/collections/orientale" },
-  { label: "Coffrets", href: "/coffrets" },
+  { label: "Parfums homme", href: "/collections/homme" },
+  { label: "Parfums femme", href: "/collections/femme" },
+  { label: "Parfums mixtes", href: "/collections/unisexe" },
+  { label: "Nos marques", href: "/maisons" },
   { label: "IBRAQ", href: "/ibraq" },
 ];
 
@@ -32,16 +32,17 @@ export const footerNav: NavColumn[] = [
     title: "Boutique",
     links: [
       { label: "Tous les parfums", href: "/boutique" },
-      { label: "Parfums Designer", href: "/boutique?inspiration=1" },
-      { label: "Parfums de Niche", href: "/collections/niche" },
-      { label: "Dupes Original", href: "/collections/orientale" },
-      { label: "Coffrets", href: "/coffrets" },
+      { label: "Parfums homme", href: "/collections/homme" },
+      { label: "Parfums femme", href: "/collections/femme" },
+      { label: "Parfums mixtes", href: "/collections/unisexe" },
+      { label: "Nos marques", href: "/maisons" },
     ],
   },
   {
     title: "Découvrir",
     links: [
       { label: "IBRAQ", href: "/ibraq" },
+      { label: "Guides parfum", href: "/journal" },
     ],
   },
   {
@@ -57,9 +58,11 @@ export const footerNav: NavColumn[] = [
   {
     title: "Informations",
     links: [
-      { label: "Livraison & délais", href: "/faq#livraison" },
-      { label: "Retours & échanges", href: "/faq#retours" },
-      { label: "Paiement sécurisé", href: "/faq#paiement" },
+      { label: "Politique de livraison", href: "/politiques/livraison" },
+      { label: "Politique de retour", href: "/politiques/retours" },
+      { label: "Remboursements", href: "/politiques/remboursements" },
+      { label: "Moyens de paiement", href: "/politiques/paiement" },
+      { label: "Garantie et authenticité", href: "/politiques/authenticite" },
       { label: "Conditions générales", href: "/mentions-legales" },
       { label: "Confidentialité", href: "/mentions-legales#confidentialite" },
     ],
@@ -81,15 +84,16 @@ export const CONTACT = {
   email: "achraf.parfum7@gmail.com",
   emailHref: "mailto:achraf.parfum7@gmail.com",
 
-  /** Adresse en trois lignes — le GPS exact reste à confirmer. */
-  addressLines: ["Casablanca", "Oulfa", "À côté de Cucina Napoli"],
-  address: "Casablanca · Oulfa · À côté de Cucina Napoli",
+  addressLines: ["19/3, Lotissement Essafa", "Oulfa, Casablanca 20260"],
+  address: "19/3, Lotissement Essafa, Oulfa, Casablanca 20260",
   city: "Casablanca",
   district: "Oulfa",
-  landmark: "À côté de Cucina Napoli",
-  /** Recherche Maps sur le nom + repère : à remplacer par le lien du point GPS. */
+  landmark: "Lotissement Essafa",
+  postalCode: "20260",
+  googleReviewUrl: "https://g.page/r/Cf2uKzKFmGiMEAE/review",
+  googlePlaceId: "ChIJD8be9YYtpg0R_a4rMoWYaIw",
   mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Achraf+Parfum+Oulfa+Casablanca",
+    "https://www.google.com/maps/search/?api=1&query=Achraf+Parfum&query_place_id=ChIJD8be9YYtpg0R_a4rMoWYaIw",
 
   hours: "Tous les jours · 10h30 – 23h00",
   hoursShort: "10h30 – 23h00",
@@ -106,7 +110,7 @@ export const SITE = {
   tagline: "Votre parfum, la couronne de votre élégance",
   url: "https://www.achrafparfum.ma",
   description:
-    "Découvrez Achraf Parfum, votre boutique de parfums au Maroc. Parfums homme, femme, designer, de niche, dupes originales et collections IBRAQ. Livraison partout au Maroc.",
+    "Découvrez Achraf Parfum, parfumerie multimarque à Casablanca. Parfums homme, femme et mixtes disponibles au Maroc.",
   freeShippingFrom: 500,
   shippingFlat: 35,
 };

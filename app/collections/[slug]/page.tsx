@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { collections, getCollection } from "@/lib/catalog";
 import { getPublicCatalog } from "@/lib/public-catalog";
@@ -19,6 +19,8 @@ import { Reveal } from "@/components/ui/Reveal";
 export function generateStaticParams() {
   return collections.map((c) => ({ slug: c.slug }));
 }
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -48,6 +50,7 @@ export default async function CollectionPage({
 
   const { products } = await getPublicCatalog();
   const items = products.filter(c.filter);
+  if (items.length === 0) redirect(localePath(locale, "/collections"));
   const min = items.length ? Math.min(...items.map((p) => p.price)) : 0;
   const others = collections.filter((x) => x.slug !== slug);
 

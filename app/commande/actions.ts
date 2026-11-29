@@ -11,6 +11,7 @@ export interface CreateOrderItemInput {
 }
 
 export interface CreateOrderInput {
+  requestKey: string;
   prenom: string;
   nom: string;
   email: string;
@@ -23,6 +24,7 @@ export interface CreateOrderInput {
   paiement: "livraison" | "boutique";
   cadeau: boolean;
   message: string;
+  expectedTotal: number;
   items: CreateOrderItemInput[];
 }
 
@@ -54,9 +56,15 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   const prenom = input.prenom.trim();
   const nom = input.nom.trim();
   const tel = input.tel.trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.requestKey)) {
+    return { success: false, error: "Référence de tentative invalide." };
+  }
 
   if (!input.items.length) {
     return { success: false, error: "Votre panier est vide." };
+  }
+  if (!Number.isFinite(input.expectedTotal) || input.expectedTotal < 0) {
+    return { success: false, error: "Montant de commande invalide." };
   }
   if (input.items.length > 20) {
     return { success: false, error: "Votre panier contient trop d'articles différents." };
@@ -69,6 +77,21 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   }
   if (!prenom || !nom || !tel) {
     return { success: false, error: "Informations client incomplètes." };
+  }
+  if (prenom.length < 2 || nom.length < 2 || !/^(0|\+212)[\s.-]?[5-7](\d[\s.-]?){8}$/.test(tel.replace(/\s/g, ""))) {
+    return { success: false, error: "Coordonnées client invalides." };
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(input.email.trim())) {
+    return { success: false, error: "Adresse e-mail invalide." };
+  }
+  if (
+    (input.mode !== "domicile" && input.mode !== "boutique") ||
+    input.paiement !== (input.mode === "boutique" ? "boutique" : "livraison")
+  ) {
+    return { success: false, error: "Mode de livraison et paiement incompatibles." };
+  }
+  if (input.mode === "domicile" && (input.adresse.trim().length < 6 || !input.ville.trim())) {
+    return { success: false, error: "Adresse de livraison incomplète." };
   }
 
   const resolved = await Promise.all(
@@ -90,11 +113,12 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
           .filter(Boolean)
           .join(", ");
   const notes = input.cadeau
-    ? `Cadeau — emballage offert${input.message.trim() ? ` · « ${input.message.trim()} »` : ""}`
+    ? `Cadeau — message demandé${input.message.trim() ? ` · « ${input.message.trim()} »` : ""}`
     : null;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_order", {
+  const { data, error } = await supabase.rpc("create_order_once", {
+    p_request_key: input.requestKey,
     p_full_name: `${prenom} ${nom}`.trim(),
     p_phone: tel,
     p_email: input.email.trim() || null,
@@ -109,10 +133,14 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
       slug: l.product.slug,
       quantity: l.item.qty,
     })),
+    p_expected_total: input.expectedTotal,
   });
 
   if (error || !data?.[0]) {
-    console.error("[createOrder] create_order RPC failed:", error);
+    console.error("[createOrder] create_order_once RPC failed:", error);
+    if (error?.message.includes("checkout_total_changed")) {
+      return { success: false, error: "Le montant de la commande a changé. Actualisez la page avant de réessayer." };
+    }
     return { success: false, error: GENERIC_ERROR };
   }
 

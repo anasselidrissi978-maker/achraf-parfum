@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { bestSellers } from "@/lib/catalog";
+import { getPublicCatalog } from "@/lib/public-catalog";
 import { articles, getArticle } from "@/lib/data/journal";
 import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
@@ -33,6 +33,8 @@ export async function generateMetadata({
   return {
     title: a.title,
     description: a.excerpt,
+    alternates: { canonical: localizedPageUrl("fr", `/journal/${a.slug}`), languages: { fr: localizedPageUrl("fr", `/journal/${a.slug}`) } },
+    ...(locale === "ar" ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "article",
       url: localizedPageUrl(locale, `/journal/${a.slug}`),
@@ -54,27 +56,39 @@ export default async function ArticlePage({
   const a = getArticle(slug);
   if (!a) notFound();
 
-  const others = articles.filter((x) => x.slug !== slug).slice(0, 3);
+  const { products } = await getPublicCatalog();
+  const related = a.slug.includes("mixte") ? products.filter((product) => product.gender === "mixte") : products;
+  const others = articles.filter((x) => x.slug !== slug).sort((x, y) => Number(y.category === a.category) - Number(x.category === a.category)).slice(0, 3);
 
   const schema = {
     "@context": "https://schema.org",
+    "@graph": [{
     "@type": "BlogPosting",
     headline: a.title,
     description: a.excerpt,
     image: `${SITE.url}${a.cover}`,
     datePublished: a.date,
-    dateModified: a.date,
+    dateModified: a.modified ?? a.date,
     author: { "@type": "Organization", name: a.author },
     publisher: {
       "@type": "Organization",
       name: SITE.name,
       url: SITE.url,
     },
-    mainEntityOfPage: `${SITE.url}/journal/${a.slug}`,
+    mainEntityOfPage: localizedPageUrl(locale, `/journal/${a.slug}`),
+    }, {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Accueil", item: localizedPageUrl(locale, "/") },
+        { "@type": "ListItem", position: 2, name: "Journal", item: localizedPageUrl(locale, "/journal") },
+        { "@type": "ListItem", position: 3, name: a.title, item: localizedPageUrl(locale, `/journal/${a.slug}`) },
+      ],
+    }],
   };
 
   return (
     <>
+      {locale === "ar" && <p className="shell pt-5 text-sm text-muted" lang="ar">هذا المقال متوفر حالياً باللغة الفرنسية.</p>}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
@@ -192,13 +206,14 @@ export default async function ArticlePage({
       </article>
 
       {/* Produits liés */}
-      <section className="border-t border-forest/10 bg-cream/40 py-[var(--spacing-section)]">
+      {related.length > 0 && <section className="border-t border-forest/10 bg-cream/40 py-[var(--spacing-section)]">
         <div className="shell">
           <p className="eyebrow">Pour mettre en pratique</p>
-          <h2 className="mt-3 text-d4">Nos parfums les plus recommandés</h2>
-          <ProductRail products={bestSellers.slice(0, 8)} className="mt-10" />
+          <h2 className="mt-3 text-d4">Parfums du catalogue</h2>
+          <ProductRail products={related.slice(0, 8)} className="mt-10" />
+          <Link href={localePath(locale, a.slug.includes("mixte") ? "/collections/unisexe" : "/boutique")} className="mt-5 inline-block text-sm text-gold-dark underline underline-offset-4">Voir la collection</Link>
         </div>
-      </section>
+      </section>}
 
       {/* Articles suivants */}
       <section className="section bg-ivory">

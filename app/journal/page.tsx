@@ -9,11 +9,15 @@ import { formatDate } from "@/lib/utils";
 import { Breadcrumbs, SectionHeading } from "@/components/ui/misc";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 
-export const metadata: Metadata = {
-  title: "Le Journal du parfum",
-  description:
-    "Conseils, guides et tendances par l'équipe Achraf Parfum. Comment faire tenir son parfum, comprendre les familles olfactives, choisir un cadeau — écrit depuis la boutique.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await pageLocale();
+  return {
+    title: "Le Journal du parfum",
+    description: "Guides parfum originaux par Achraf Parfum : comprendre les familles olfactives, comparer les concentrations et choisir un cadeau au Maroc.",
+    alternates: { canonical: `${SITE.url}/fr/journal`, languages: { fr: `${SITE.url}/fr/journal` } },
+    ...(locale === "ar" ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default async function JournalPage() {
   const locale = await pageLocale();
@@ -34,6 +38,7 @@ export default async function JournalPage() {
 
   return (
     <>
+      {locale === "ar" && <p className="shell pt-5 text-sm text-muted" lang="ar">المقالات متوفرة حالياً باللغة الفرنسية.</p>}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
@@ -54,7 +59,7 @@ export default async function JournalPage() {
                 <span className="display-italic text-gold-dark">apprend en boutique</span>
               </>
             }
-            intro="Nous ne publions pas pour publier. Chaque article répond à une question que nos clients nous posent réellement, plusieurs fois par semaine."
+            intro="Des repères pour découvrir les notes, comparer les concentrations et choisir un parfum adapté à vos envies."
           />
         </Reveal>
 

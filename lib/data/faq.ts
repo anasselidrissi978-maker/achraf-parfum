@@ -3,81 +3,24 @@ export interface FaqEntry {
   group: string;
   q: string;
   a: string;
+  qAr: string;
+  aAr: string;
 }
 
+/** Answers reflect published catalog and checkout behavior. Unconfirmed terms stay open. */
 export const faq: FaqEntry[] = [
-  {
-    id: "authenticite",
-    group: "Nos produits",
-    q: "Vos parfums sont-ils authentiques ?",
-    a: "Oui. Chaque référence est une création originale des maisons que nous distribuons — RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid et Maison Asrar — achetée directement auprès d'elles ou de leurs distributeurs officiels. Ce ne sont ni des contrefaçons ni des copies : ce sont des parfums de maisons orientales, avec leurs propres flacons, leurs propres noms et leurs propres formules.",
-  },
-  {
-    id: "inspiration",
-    group: "Nos produits",
-    q: "Que signifie « dans l'esprit de… » sur vos fiches produit ?",
-    a: "Cela indique le parfum de créateur dont l'accord principal se rapproche le plus. C'est une référence olfactive destinée à vous orienter, pas une équivalence exacte : les matières premières, la concentration et l'évolution sur peau diffèrent. Nous préférons vous le dire clairement plutôt que de laisser planer un doute.",
-  },
-  {
-    id: "tenue",
-    group: "Nos produits",
-    q: "Combien de temps tiennent vos parfums ?",
-    a: "Entre 6 et 12 heures selon la concentration et votre type de peau. Les extraits de parfum tiennent plus longtemps que les eaux de parfum. Chaque fiche produit indique une note de tenue et de projection mesurée par notre équipe, pas reprise du fournisseur.",
-  },
-  {
-    id: "echantillon",
-    group: "Nos produits",
-    q: "Puis-je obtenir un échantillon avant d'acheter ?",
-    a: "Un échantillon de 2 ml est offert avec chaque commande — vous choisissez lequel au moment du paiement. En boutique à Casablanca, vous pouvez essayer l'intégralité du catalogue sur touche ou sur peau.",
-  },
-  {
-    id: "livraison",
-    group: "Livraison",
-    q: "Quels sont les délais de livraison ?",
-    a: "Expédition sous 24 heures ouvrées depuis Casablanca. Comptez 24 à 48 h pour Casablanca et Rabat, 48 à 72 h pour le reste du Maroc. Vous recevez un numéro de suivi par SMS et WhatsApp dès la prise en charge.",
-  },
-  {
-    id: "frais",
-    group: "Livraison",
-    q: "Combien coûte la livraison ?",
-    a: "Nous livrons partout au Maroc. Les frais vous sont confirmés sur WhatsApp au moment de la commande, en même temps que le montant total. Le retrait en boutique, à Oulfa, est gratuit.",
-  },
-  {
-    id: "paiement",
-    group: "Paiement",
-    q: "Quels moyens de paiement acceptez-vous ?",
-    a: "Paiement à la livraison en espèces, et paiement sur place lors d'un retrait en boutique. Le règlement par carte bancaire en ligne sera disponible prochainement.",
-  },
-  {
-    id: "retours",
-    group: "Retours",
-    q: "Puis-je retourner un parfum ?",
-    a: "Oui, sous 14 jours, à condition que le flacon soit scellé et l'emballage intact. Pour des raisons d'hygiène, un flacon ouvert ne peut être repris — sauf défaut avéré, auquel cas nous le remplaçons ou le remboursons intégralement.",
-  },
-  {
-    id: "echange",
-    group: "Retours",
-    q: "Et si le parfum ne me plaît pas une fois porté ?",
-    a: "Écrivez-nous sur WhatsApp. Nous ne pouvons pas reprendre un flacon entamé, mais nous vous conseillerons pour votre prochain achat et vous accorderons un geste commercial. C'est notre manière de rester honnêtes des deux côtés.",
-  },
-  {
-    id: "conservation",
-    group: "Conseils",
-    q: "Comment conserver mon parfum ?",
-    a: "À l'abri de la lumière directe, de la chaleur et de l'humidité — donc pas dans la salle de bain. Une armoire fermée à température ambiante préserve la composition plusieurs années. Ne transvasez pas le parfum : le contact avec l'air l'oxyde.",
-  },
-  {
-    id: "application",
-    group: "Conseils",
-    q: "Où vaporiser le parfum pour qu'il tienne ?",
-    a: "Sur les points de pulsation — poignets, base du cou, derrière les oreilles, pli du coude — et à 15 cm de la peau. Ne frottez pas les poignets l'un contre l'autre : cela casse les notes de tête. Une peau hydratée retient nettement mieux le parfum.",
-  },
-  {
-    id: "compte",
-    group: "Commande",
-    q: "Dois-je créer un compte pour commander ?",
-    a: "Non, la commande en tant qu'invité est possible. Un compte vous permet toutefois de suivre vos commandes, conserver vos favoris et retrouver vos adresses.",
-  },
+  { id: "types", group: "Nos produits", q: "Quelle est la différence entre EDP, extrait de parfum, musc et décant ?", a: "L’eau de parfum (EDP) et l’extrait désignent des concentrations de parfum ; leur tenue varie aussi selon la formule et la peau. Le musc décrit une famille olfactive ou un type de produit. Un décant est une petite quantité transférée depuis un flacon d’origine. Consultez la fiche de chaque référence pour connaître sa présentation exacte.", qAr: "ما الفرق بين ماء العطر والخلاصة والمسك والديكانت؟", aAr: "يشير ماء العطر والخلاصة إلى تركيز العطر، وتختلف مدة الثبات حسب التركيبة والبشرة. المسك وصف عطري أو نوع منتج. الديكانت كمية صغيرة تنقل من العبوة الأصلية. راجع صفحة المنتج للتفاصيل الدقيقة." },
+  { id: "choix", group: "Nos produits", q: "Comment choisir un parfum ?", a: "Commencez par les notes que vous appréciez, puis comparez les familles olfactives et les formats dans la boutique. Si vous hésitez, indiquez-nous vos préférences sur WhatsApp et nous vous orienterons parmi les références disponibles.", qAr: "كيف أختار عطراً؟", aAr: "ابدأ بالنفحات التي تحبها وقارن العائلات العطرية والأحجام في المتجر. يمكنك مراسلتنا عبر واتساب لاقتراح منتجات متوفرة تناسب ذوقك." },
+  { id: "decants", group: "Nos produits", q: "Comment sont préparés les décants ?", a: "Un décant correspond à une petite quantité de parfum issue d’un flacon d’origine. Les détails de préparation, de contenant et de traçabilité propres à Achraf Parfum sont à confirmer directement auprès de la boutique avant commande.", qAr: "كيف تحضر عينات الديكانت؟", aAr: "الديكانت كمية صغيرة من عطر في عبوة أصلية. يرجى سؤال المتجر مباشرة عن طريقة التحضير والعبوة والتتبع قبل الطلب." },
+  { id: "authenticite", group: "Nos produits", q: "Les parfums sont-ils originaux ?", a: "Les fiches identifient la marque et le produit vendus. Pour toute question sur l’origine, le conditionnement ou l’authenticité d’une référence, contactez Achraf Parfum avant de commander.", qAr: "هل العطور أصلية؟", aAr: "توضح صفحات المنتجات العلامة والمنتج المعروض. لأي سؤال عن المصدر أو العبوة أو الأصالة، تواصل مع المتجر قبل الطلب." },
+  { id: "livraison", group: "Livraison", q: "Combien de temps prend la livraison ?", a: "La livraison à domicile est proposée au Maroc. Le délai dépend de la ville et du transporteur ; demandez une estimation pour votre adresse avant de valider. Les frais applicables sont indiqués dans le récapitulatif de commande.", qAr: "كم يستغرق التوصيل؟", aAr: "التوصيل إلى المنزل متاح في المغرب. يعتمد الأجل على المدينة والناقل؛ اطلب تقديراً لعنوانك قبل التأكيد. تظهر الرسوم في ملخص الطلب." },
+  { id: "paiement", group: "Paiement", q: "Peut-on payer à la livraison ?", a: "Oui. Le checkout propose le paiement en espèces à la livraison pour une commande à domicile. Pour un retrait à Casablanca, le paiement en magasin est proposé. Aucun paiement par carte en ligne n’est actuellement présenté.", qAr: "هل يمكن الدفع عند الاستلام؟", aAr: "نعم، يتيح المتجر الدفع نقداً عند توصيل الطلب إلى المنزل. عند الاستلام من المتجر في الدار البيضاء، يمكن الدفع هناك. لا يعرض الموقع حالياً الدفع بالبطاقة عبر الإنترنت." },
+  { id: "erreur", group: "Commande", q: "Que faire si j’ai reçu le mauvais produit ?", a: "Contactez rapidement Achraf Parfum avec votre numéro de commande et une photo du produit reçu. La boutique examinera le dossier et vous indiquera la solution applicable. Consultez aussi la politique de retour.", qAr: "ماذا أفعل إذا وصلني منتج مختلف؟", aAr: "تواصل سريعاً مع المتجر وأرسل رقم الطلب وصورة المنتج المستلم. سيفحص المتجر الحالة ويوضح الحل المناسب. راجع أيضاً سياسة الإرجاع." },
+  { id: "dommage", group: "Commande", q: "Que faire si un produit arrive endommagé ?", a: "Conservez le produit et son emballage, puis contactez rapidement Achraf Parfum avec le numéro de commande et des photos du colis et du produit. Les modalités de remplacement ou de remboursement seront confirmées après examen.", qAr: "ماذا أفعل إذا وصل المنتج تالفاً؟", aAr: "احتفظ بالمنتج وعبوته وتواصل سريعاً مع المتجر مع رقم الطلب وصور الطرد والمنتج. تحدد شروط الاستبدال أو الاسترداد بعد فحص الحالة." },
+  { id: "retours", group: "Retours", q: "Puis-je retourner un parfum ?", a: "Les conditions dépendent de l’état du produit et du motif du retour. Contactez la boutique avant tout renvoi pour connaître la procédure applicable à votre commande. Les conditions détaillées restent à confirmer dans la politique de retour.", qAr: "هل يمكنني إرجاع عطر؟", aAr: "تعتمد الشروط على حالة المنتج وسبب الإرجاع. تواصل مع المتجر قبل إعادة أي منتج لمعرفة الإجراء المناسب. تفاصيل السياسة قيد التأكيد." },
+  { id: "retour-decant", group: "Retours", q: "Puis-je retourner un décant ?", a: "Les conditions propres aux décants ne sont pas encore confirmées. Ne renvoyez pas le produit sans avoir contacté Achraf Parfum pour examiner votre situation.", qAr: "هل يمكنني إرجاع ديكانت؟", aAr: "شروط إرجاع الديكانت لم تؤكد بعد. تواصل مع المتجر قبل إرسال المنتج لفحص حالتك." },
+  { id: "remboursement", group: "Retours", q: "Comment demander un remboursement ?", a: "Transmettez votre numéro de commande et le motif de la demande à Achraf Parfum. La boutique vous précisera les pièces nécessaires et les conditions applicables après examen. Aucun délai de remboursement non confirmé n’est annoncé ici.", qAr: "كيف أطلب استرداد المبلغ؟", aAr: "أرسل رقم الطلب وسبب الطلب إلى المتجر. سيحدد لك الوثائق والشروط المطبقة بعد مراجعة الحالة." },
+  { id: "contact", group: "Conseils", q: "Puis-je demander conseil avant de commander ?", a: "Oui. Vous pouvez joindre Achraf Parfum par WhatsApp ou par téléphone pour comparer les parfums disponibles et les modes de commande.", qAr: "هل يمكنني طلب نصيحة قبل الشراء؟", aAr: "نعم، يمكنك التواصل مع المتجر عبر واتساب أو الهاتف لمقارنة العطور المتوفرة وطرق الطلب." },
 ];
 
-export const faqGroups = [...new Set(faq.map((f) => f.group))];
+export const faqGroups = [...new Set(faq.map((entry) => entry.group))];

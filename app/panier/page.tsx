@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { crossSell } from "@/lib/catalog";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
-import { CONTACT, SITE } from "@/lib/nav";
+import { CONTACT } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice, formatProductPrice } from "@/lib/utils";
@@ -41,7 +41,7 @@ export default function PanierPage() {
 
   const progress = Math.min(
     100,
-    ((SITE.freeShippingFrom - t.missingForFree) / SITE.freeShippingFrom) * 100,
+    t.freeShippingFrom ? ((t.freeShippingFrom - t.missingForFree) / t.freeShippingFrom) * 100 : 0,
   );
 
   return (
@@ -77,7 +77,7 @@ export default function PanierPage() {
                   masqué tant que les tarifs ne sont pas publiés. */}
               <div className="border border-forest/12 bg-forest-tint/45 px-5 py-4">
                 <p className="text-sm text-forest">
-                  {!PRICES_PUBLISHED ? (
+                  {!PRICES_PUBLISHED || t.freeShippingFrom === null ? (
                     <>
                       Nous vous confirmons le montant total et les frais de livraison sur
                       WhatsApp.
@@ -94,7 +94,7 @@ export default function PanierPage() {
                     <>✦ Livraison offerte — vous y êtes.</>
                   )}
                 </p>
-                <div className={cx("mt-3 h-px w-full bg-forest/15", !PRICES_PUBLISHED && "hidden")}>
+                <div className={cx("mt-3 h-px w-full bg-forest/15", (!PRICES_PUBLISHED || t.freeShippingFrom === null) && "hidden")}>
                   <div
                     className="h-px bg-gold transition-[width] duration-1000 ease-[var(--ease-expo)]"
                     style={{ width: `${progress}%` }}
@@ -298,13 +298,13 @@ export default function PanierPage() {
                   <li className="flex items-start gap-2.5">
                     <IconTruck width={15} height={15} className="mt-0.5 shrink-0 text-gold-dark" />
                     <span className="text-muted">
-                      Expédition sous 24 h · livraison en 24 à 72 h selon la ville
+                      Livraison à domicile · frais indiqués avant validation
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <IconShield width={15} height={15} className="mt-0.5 shrink-0 text-gold-dark" />
                     <span className="text-muted">
-                      Paiement à la livraison accepté · retour sous 14 jours
+                      Paiement à la livraison ou en magasin selon le mode choisi
                     </span>
                   </li>
                 </ul>

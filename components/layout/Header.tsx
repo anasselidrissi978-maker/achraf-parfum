@@ -3,12 +3,12 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import { BrandMenu } from "@/components/layout/BrandMenu";
+import { useEffect, useState } from "react";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { useCart, useUI } from "@/lib/store";
 import { translations } from "@/lib/translation";
 import { IconBag, IconMenu, IconSearch } from "@/components/ui/Icons";
+import { Logo } from "@/components/ui/Logo";
 
 const MENU_EASE = [0.19, 1, 0.22, 1] as const;
 
@@ -22,29 +22,18 @@ export function Header() {
   const toggleMenu = useUI((state) => state.toggleMenu);
   const count = useCart((state) => state.lines.reduce((total, line) => total + line.qty, 0));
   const [mounted, setMounted] = useState(false);
-  const [brandsOpen, setBrandsOpen] = useState(false);
-  const closeBrands = useCallback(() => setBrandsOpen(false), []);
   useEffect(() => setMounted(true), []);
 
   const launchMenu = () => {
-    closeBrands();
     closeSearch();
     closeCart();
     toggleMenu(true);
   };
   const launchSearch = () => {
-    closeBrands();
     openSearch();
   };
   const launchCart = () => {
-    closeBrands();
     openCart();
-  };
-  const toggleBrands = () => {
-    toggleMenu(false);
-    closeSearch();
-    closeCart();
-    setBrandsOpen((value) => !value);
   };
 
   return (
@@ -62,15 +51,14 @@ export function Header() {
           <IconMenu width={27} height={27} strokeWidth={1.35} />
         </motion.button>
 
-        <Link href={localePath(locale, "/")} className="min-w-0 text-center" aria-label="Achraf Parfum — accueil">
-          <span className="block truncate font-display text-[1.05rem] font-medium leading-none tracking-[0.055em] text-gold-light min-[430px]:text-[1.15rem] sm:text-[1.75rem] sm:tracking-[0.09em]">ACHRAF PARFUM</span>
-          <span className="mt-1.5 block text-[0.48rem] font-medium uppercase tracking-[0.29em] text-cream/65 sm:text-[0.56rem]">Maison de parfum</span>
-        </Link>
+        <div className="min-w-0 justify-self-center">
+          <Logo href={localePath(locale, "/")} className="h-[3.65rem] w-auto sm:h-[4.45rem]" />
+        </div>
 
         <div className="flex items-center justify-self-end">
-          <button type="button" onClick={toggleBrands} aria-expanded={brandsOpen} aria-haspopup="dialog" className="grid min-h-10 place-items-center px-1.5 text-[0.52rem] font-semibold uppercase tracking-[0.09em] text-gold-pale transition-colors hover:text-gold min-[430px]:px-2 min-[430px]:text-[0.58rem] sm:px-3 sm:text-[0.64rem] sm:tracking-[0.13em]">
+          <Link href={localePath(locale, "/maisons")} className="grid min-h-10 place-items-center px-1.5 text-[0.52rem] font-semibold uppercase tracking-[0.09em] text-gold-pale transition-colors hover:text-gold min-[430px]:px-2 min-[430px]:text-[0.58rem] sm:px-3 sm:text-[0.64rem] sm:tracking-[0.13em]">
             {locale === "ar" ? "ماركات" : "Marques"}
-          </button>
+          </Link>
           <button type="button" onClick={launchSearch} aria-label={translations.header.search[locale]} className="grid size-9 place-items-center text-gold-pale transition-colors hover:text-gold sm:size-11">
             <IconSearch width={23} height={23} strokeWidth={1.4} />
           </button>
@@ -81,7 +69,6 @@ export function Header() {
         </div>
       </div>
       </header>
-      <BrandMenu open={brandsOpen} onClose={closeBrands} />
     </>
   );
 }

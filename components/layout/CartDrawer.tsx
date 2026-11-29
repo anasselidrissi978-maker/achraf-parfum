@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { crossSell } from "@/lib/catalog";
-import { useCatalogIndex } from "@/components/catalog/CatalogProvider";
+import { useCatalog, useCatalogIndex } from "@/components/catalog/CatalogProvider";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
 import { COUPONS, useCart, useUI } from "@/lib/store";
@@ -21,6 +21,7 @@ export function useCartTotals() {
   const lines = useCart((s) => s.lines);
   const coupon = useCart((s) => s.coupon);
   const catalogIndex = useCatalogIndex();
+  const { deliveryTerms } = useCatalog();
 
   return useMemo(() => {
     const items = lines
@@ -34,8 +35,9 @@ export function useCartTotals() {
     const pct = coupon ? (COUPONS[coupon]?.pct ?? 0) : 0;
     const couponValue = Math.round((subtotal * pct) / 100);
     const afterCoupon = subtotal - couponValue;
-    const shipping =
-      items.length === 0 ? 0 : afterCoupon >= SITE.freeShippingFrom ? 0 : SITE.shippingFlat;
+    const freeShippingFrom = deliveryTerms?.freeDeliveryFrom ?? (deliveryTerms ? null : SITE.freeShippingFrom);
+    const shippingFlat = deliveryTerms?.deliveryFee ?? SITE.shippingFlat;
+    const shipping = items.length === 0 || (freeShippingFrom !== null && afterCoupon >= freeShippingFrom) ? 0 : shippingFlat;
     return {
       items,
       count: items.reduce((n, x) => n + x.line.qty, 0),
@@ -44,10 +46,12 @@ export function useCartTotals() {
       couponValue,
       pct,
       shipping,
+      freeShippingFrom,
+      quoteFromDatabase: deliveryTerms !== null,
       total: afterCoupon + shipping,
-      missingForFree: Math.max(0, SITE.freeShippingFrom - afterCoupon),
+      missingForFree: freeShippingFrom === null ? 0 : Math.max(0, freeShippingFrom - afterCoupon),
     };
-  }, [lines, coupon, catalogIndex]);
+  }, [lines, coupon, catalogIndex, deliveryTerms]);
 }
 
 export function CartDrawer() {
@@ -65,7 +69,7 @@ export function CartDrawer() {
     return crossSell(first, 4).filter((p) => !t.items.some((i) => i.product.slug === p.slug));
   }, [t.items]);
 
-  const progress = Math.min(100, ((SITE.freeShippingFrom - t.missingForFree) / SITE.freeShippingFrom) * 100);
+  const progress = t.freeShippingFrom ? Math.min(100, ((t.freeShippingFrom - t.missingForFree) / t.freeShippingFrom) * 100) : 0;
 
   return (
     <Drawer
@@ -135,7 +139,7 @@ export function CartDrawer() {
         <div className="pb-6">
           {/* Progression livraison offerte — masquée tant que les tarifs
               ne sont pas publiés (le seuil serait une affirmation de prix). */}
-          {PRICES_PUBLISHED ? (
+          {PRICES_PUBLISHED && t.freeShippingFrom !== null ? (
             <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
               <p className="text-2xs text-forest">
                 {t.missingForFree > 0 ? (

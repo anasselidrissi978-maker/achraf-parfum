@@ -3,12 +3,13 @@
 import { createContext, useContext, useMemo } from "react";
 import type { PublicCatalog } from "@/lib/public-catalog";
 import type { Product } from "@/lib/types";
+import type { DeliveryTerms } from "@/lib/delivery-terms";
 
 const EMPTY: PublicCatalog = { products: [], brands: [], categories: [] };
-const CatalogContext = createContext<PublicCatalog>(EMPTY);
+const CatalogContext = createContext<PublicCatalog & { deliveryTerms: DeliveryTerms | null }>({ ...EMPTY, deliveryTerms: null });
 
-export function CatalogProvider({ catalog, children }: { catalog: PublicCatalog; children: React.ReactNode }) {
-  return <CatalogContext.Provider value={catalog}>{children}</CatalogContext.Provider>;
+export function CatalogProvider({ catalog, deliveryTerms, children }: { catalog: PublicCatalog; deliveryTerms: DeliveryTerms | null; children: React.ReactNode }) {
+  return <CatalogContext.Provider value={{ ...catalog, deliveryTerms }}>{children}</CatalogContext.Provider>;
 }
 
 export function useCatalog() {
