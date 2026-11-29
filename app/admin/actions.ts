@@ -192,6 +192,10 @@ export async function saveProduct(
   const normalizedGender = normalizeGender(text(formData, "gender"));
   if (!normalizedGender) return { error: "Le genre est obligatoire : homme, femme ou mixte." };
   const gender: ProductGender = toDbGender(normalizedGender);
+  const brandId = optional(formData, "brand_id");
+  if (!brandId) return { error: "La marque est obligatoire. Créez-la d’abord dans Catalogue → Marques si nécessaire." };
+  const { data: selectedBrand } = await supabase.from("brands").select("id,is_active").eq("id", brandId).maybeSingle();
+  if (!selectedBrand || !selectedBrand.is_active) return { error: "Sélectionnez une marque active existante." };
 
   let imageUrl: string | null;
   let gallery: string[];
@@ -208,7 +212,7 @@ export async function saveProduct(
   const payload = {
     name, slug, description: optional(formData, "description"), description_ar: optional(formData, "description_ar"), sku: optional(formData, "sku"),
     price: number(formData, "price"), compare_at_price: optional(formData, "compare_at_price") ? number(formData, "compare_at_price") : null,
-    stock, low_stock_threshold: lowStockThreshold, category_id: optional(formData, "category_id"), brand_id: optional(formData, "brand_id"),
+    stock, low_stock_threshold: lowStockThreshold, category_id: optional(formData, "category_id"), brand_id: brandId,
     gender, concentration: cleanConcentration(optional(formData, "concentration")),
     size_ml: optional(formData, "size_ml") ? number(formData, "size_ml") : null,
     notes_top: normalizeNotes(list(formData, "notes_top")), notes_heart: normalizeNotes(list(formData, "notes_heart")), notes_base: normalizeNotes(list(formData, "notes_base")),
@@ -226,6 +230,11 @@ export async function saveProduct(
   }
 
   revalidatePath("/admin/produits");
+  revalidatePath("/fr/maisons");
+  revalidatePath("/ar/maisons");
+  revalidatePath("/fr/boutique");
+  revalidatePath("/ar/boutique");
+  revalidatePath("/sitemap.xml");
   redirect("/admin/produits");
 }
 
@@ -257,6 +266,9 @@ export async function saveBrand(formData: FormData) {
   const result = id ? await supabase.from("brands").update(payload).eq("id", id) : await supabase.from("brands").insert(payload);
   if (result.error) throw new Error(result.error.message);
   revalidatePath("/admin/marques");
+  revalidatePath("/fr/maisons");
+  revalidatePath("/ar/maisons");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function deleteBrand(formData: FormData) {

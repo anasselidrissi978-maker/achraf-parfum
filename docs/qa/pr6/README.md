@@ -12,6 +12,7 @@ Statut de livraison : **NO-GO production**. Cette recette reste sur la branche `
 - Navigation FR/AR : FAQ, cinq politiques, carrousel journal, aucune erreur JavaScript.
 - Migration SQL appliquée uniquement à la base locale isolée `achraf_pr6_recette`; historique d’une ancienne commande vérifié après migration.
 - Panier mixte/éligibilité : un panier de 2 décants de recette reste facturé 35 MAD hors Casablanca ; les décants ne déclenchent pas la gratuité.
+- Administration : transaction locale Lattafa vérifiée — création, publication, modification (nom/genre/prix), dépublication, puis rollback de la transaction ; les références existantes restent intactes.
 
 Les résultats bruts sont dans [`resultats-navigateur.json`](./resultats-navigateur.json) et [`resultats-postgresql.txt`](./resultats-postgresql.txt). Les captures avant/après sont dans ce dossier : `avant-*`, `apres-*`, et `confirmation-*`.
 
