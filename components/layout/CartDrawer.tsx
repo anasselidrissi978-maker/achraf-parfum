@@ -8,7 +8,6 @@ import { useMemo } from "react";
 import { crossSell } from "@/lib/catalog";
 import { useCatalog, useCatalogIndex } from "@/components/catalog/CatalogProvider";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
-import { SITE } from "@/lib/nav";
 import { COUPONS, useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice, formatProductPrice } from "@/lib/utils";
@@ -35,9 +34,8 @@ export function useCartTotals() {
     const pct = coupon ? (COUPONS[coupon]?.pct ?? 0) : 0;
     const couponValue = Math.round((subtotal * pct) / 100);
     const afterCoupon = subtotal - couponValue;
-    const freeShippingFrom = deliveryTerms?.freeDeliveryFrom ?? (deliveryTerms ? null : SITE.freeShippingFrom);
-    const shippingFlat = deliveryTerms?.deliveryFee ?? SITE.shippingFlat;
-    const shipping = items.length === 0 || (freeShippingFrom !== null && afterCoupon >= freeShippingFrom) ? 0 : shippingFlat;
+    const freeFromItems = deliveryTerms?.freeFromItems ?? 2;
+    const shipping = items.length === 0 || items.reduce((n, x) => n + x.line.qty, 0) >= freeFromItems ? 0 : null;
     return {
       items,
       count: items.reduce((n, x) => n + x.line.qty, 0),
@@ -46,10 +44,10 @@ export function useCartTotals() {
       couponValue,
       pct,
       shipping,
-      freeShippingFrom,
+      freeFromItems,
       quoteFromDatabase: deliveryTerms !== null,
-      total: afterCoupon + shipping,
-      missingForFree: freeShippingFrom === null ? 0 : Math.max(0, freeShippingFrom - afterCoupon),
+      total: shipping === null ? afterCoupon : afterCoupon + shipping,
+      shippingKnown: shipping !== null,
     };
   }, [lines, coupon, catalogIndex, deliveryTerms]);
 }
@@ -70,7 +68,7 @@ export function CartDrawer() {
     return crossSell(first, 4).filter((p) => !t.items.some((i) => i.product.slug === p.slug));
   }, [t.items]);
 
-  const progress = t.freeShippingFrom ? Math.min(100, ((t.freeShippingFrom - t.missingForFree) / t.freeShippingFrom) * 100) : 0;
+  const progress = t.freeFromItems ? Math.min(100, (t.count / t.freeFromItems) * 100) : 0;
 
   return (
     <Drawer
@@ -95,16 +93,16 @@ export function CartDrawer() {
                 <div className="flex justify-between">
                   <dt className="text-muted">{tr("Livraison", "التوصيل")}</dt>
                   <dd className="tnum">
-                    {!t.quoteFromDatabase ? "—" : t.shipping === 0 ? (
+                    {!t.shippingKnown ? tr("Selon la ville", "حسب المدينة") : t.shipping === 0 ? (
                       <span className="text-success">{tr("Offerte", "مجاني")}</span>
                     ) : (
-                      formatPrice(t.shipping, locale)
+                      formatPrice(t.shipping ?? 0, locale)
                     )}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-t border-forest/10 pt-3 text-base">
                   <dt className="font-display text-[1.25rem] font-light">{tr("Total", "المجموع")}</dt>
-                  <dd className="tnum text-[1.25rem]">{t.quoteFromDatabase ? formatPrice(t.total, locale) : "—"}</dd>
+                  <dd className="tnum text-[1.25rem]">{t.shippingKnown ? formatPrice(t.total, locale) : tr("à confirmer", "يُحدد لاحقاً")}</dd>
                 </div>
               </dl>
             ) : (
@@ -140,13 +138,12 @@ export function CartDrawer() {
         <div className="pb-6">
           {/* Progression livraison offerte — masquée tant que les tarifs
               ne sont pas publiés (le seuil serait une affirmation de prix). */}
-          {PRICES_PUBLISHED && t.quoteFromDatabase && t.freeShippingFrom !== null ? (
+          {PRICES_PUBLISHED && t.quoteFromDatabase ? (
             <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
               <p className="text-2xs text-forest">
-                {t.missingForFree > 0 ? (
+                {t.count < t.freeFromItems ? (
                   <>
-                    {tr("Plus que", "يتبقى")} <strong className="tnum">{formatPrice(t.missingForFree, locale)}</strong>{" "}
-                    {tr("pour la livraison offerte", "للاستفادة من التوصيل المجاني")}
+                    {tr(`Ajoutez ${t.freeFromItems - t.count} article(s) pour la livraison offerte`, `أضف ${t.freeFromItems - t.count} منتجاً للتوصيل المجاني`)}
                   </>
                 ) : (
                   <>{tr("Livraison offerte débloquée ✦", "التوصيل مجاني")}</>

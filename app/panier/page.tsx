@@ -39,10 +39,7 @@ export default function PanierPage() {
     );
   }, [t.items]);
 
-  const progress = Math.min(
-    100,
-    t.freeShippingFrom ? ((t.freeShippingFrom - t.missingForFree) / t.freeShippingFrom) * 100 : 0,
-  );
+  const progress = t.freeFromItems ? Math.min(100, (t.count / t.freeFromItems) * 100) : 0;
 
   return (
     <>
@@ -77,24 +74,20 @@ export default function PanierPage() {
                   masqué tant que les tarifs ne sont pas publiés. */}
               <div className="border border-forest/12 bg-forest-tint/45 px-5 py-4">
                 <p className="text-sm text-forest">
-                  {!PRICES_PUBLISHED || t.freeShippingFrom === null ? (
+                  {!PRICES_PUBLISHED ? (
                     <>
                       Nous vous confirmons le montant total et les frais de livraison sur
                       WhatsApp.
                     </>
-                  ) : t.missingForFree > 0 ? (
+                  ) : t.count < t.freeFromItems ? (
                     <>
-                      Plus que{" "}
-                      <strong className="tnum font-medium">
-                        {formatPrice(t.missingForFree)}
-                      </strong>{" "}
-                      pour bénéficier de la livraison offerte.
+                      Ajoutez encore {t.freeFromItems - t.count} article(s) pour bénéficier de la livraison offerte.
                     </>
                   ) : (
                     <>✦ Livraison offerte — vous y êtes.</>
                   )}
                 </p>
-                <div className={cx("mt-3 h-px w-full bg-forest/15", (!PRICES_PUBLISHED || t.freeShippingFrom === null) && "hidden")}>
+                <div className={cx("mt-3 h-px w-full bg-forest/15", !PRICES_PUBLISHED && "hidden")}>
                   <div
                     className="h-px bg-gold transition-[width] duration-1000 ease-[var(--ease-expo)]"
                     style={{ width: `${progress}%` }}
@@ -264,7 +257,7 @@ export default function PanierPage() {
                     <div className="flex justify-between">
                       <dt className="text-muted">Livraison</dt>
                       <dd className="tnum">
-                        {t.shipping === 0 ? (
+                        {t.shipping === null ? <span className="text-muted">Selon la ville</span> : t.shipping === 0 ? (
                           <span className="text-success">Offerte</span>
                         ) : (
                           formatPrice(t.shipping)

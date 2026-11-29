@@ -26,3 +26,20 @@ La compilation locale est verte. La prévisualisation Vercel de la branche a ré
 Les règles commerciales non vérifiées sont listées dans [`docs/audit-remarques-asraf.md`](../../audit-remarques-asraf.md) : zone/frais/délai de livraison, seuil de gratuité, annulation, retours de parfums ouverts et décants, colis endommagé/erroné, remboursement COD, garantie/authenticité, communications et identité légale. Elles ne doivent pas être inventées avant accord d’Achraf.
 
 Limites restantes : pas de test sur une base Supabase de recette hébergée fournie dans le dépôt, pas de test d’un compte admin réel, pas de test sur appareils physiques Safari/Android, et les vrais avis Google n’ont pas été injectés sans intégration/API autorisée.
+
+## Catégories et collections — recette locale
+
+Le catalogue de recette contient 3 produits dans la seule catégorie `Parfums` (Ateeq, Majestic Rose, Privé Noir). Les catégories « Parfums de niche » et « Parfums designer » ne sont pas présentes dans cette base de recette : **0 association vérifiable**, aucune classification n’a été inventée. Leur état de production doit être contrôlé sur la base Supabase de recette hébergée avant publication.
+
+| Collection | Produits associés en recette | FR | AR |
+|---|---:|---|---|
+| Homme | 1 | navigation + fiche produit OK | navigation + fiche produit OK |
+| Femme | 1 | navigation + fiche produit OK | navigation + fiche produit OK |
+| Mixte / Unisexe | 1 | navigation + fiche produit OK | navigation + fiche produit OK |
+| Orientale | 0 | redirection contrôlée vers collections | redirection contrôlée vers collections |
+| Niche | 0 | redirection contrôlée, aucun produit | redirection contrôlée, aucun produit |
+| Luxe | 0 | redirection contrôlée vers collections | redirection contrôlée vers collections |
+| Été | 0 | redirection contrôlée vers collections | redirection contrôlée vers collections |
+| Hiver | 0 | redirection contrôlée vers collections | redirection contrôlée vers collections |
+
+Chaque URL a été ouverte dans Chromium mobile simulé en FR et AR; le test vérifie la destination, les liens produit et l’absence de faux succès HTTP-only. Les nombres ci-dessus sont ceux de la recette synthétique, pas une extrapolation du catalogue client.

@@ -41,6 +41,7 @@ declare
   v_hash text;
   v_existing public.order_requests%rowtype;
   v_created record;
+  v_final record;
 begin
   if p_request_key is null then
     raise exception 'request_key_required';
@@ -79,13 +80,31 @@ begin
     p_payment_method, p_shipping_address, p_order_city, p_notes,
     p_fulfillment_mode, p_items
   );
-  if v_created.order_total <> p_expected_total then
+  -- Commercial delivery rules confirmed by Achraf: Casablanca 20 MAD,
+  -- elsewhere 35 MAD, free from two items. Keep the legacy function intact
+  -- for historical orders, then normalize only this new online order.
+  update public.orders
+  set delivery_fee = case
+      when jsonb_array_length(p_items) > 0
+        and (select coalesce(sum((line->>'quantity')::integer), 0) from jsonb_array_elements(p_items) line) >= 2 then 0
+      when lower(trim(p_order_city)) ~ '(casablanca|casa|الدار البيضاء)' then 20
+      else 35
+    end,
+    total = subtotal + case
+      when (select coalesce(sum((line->>'quantity')::integer), 0) from jsonb_array_elements(p_items) line) >= 2 then 0
+      when lower(trim(p_order_city)) ~ '(casablanca|casa|الدار البيضاء)' then 20
+      else 35
+    end
+  where id = v_created.order_id;
+  select o.id, o.order_number, o.subtotal, o.delivery_fee, o.total into v_final
+  from public.orders o where o.id = v_created.order_id;
+  if v_final.total <> p_expected_total then
     raise exception 'checkout_total_changed';
   end if;
   insert into public.order_requests(request_key, payload_hash, order_id)
   values (p_request_key, v_hash, v_created.order_id);
-  return query select v_created.order_id, v_created.order_number,
-    v_created.order_subtotal, v_created.order_delivery_fee, v_created.order_total;
+  return query select v_final.id, v_final.order_number,
+    v_final.subtotal, v_final.delivery_fee, v_final.total;
 end;
 $$;
 
@@ -97,16 +116,15 @@ grant execute on function public.create_order_once(
 ) to anon, authenticated;
 
 -- Public read-only quote terms, sourced from the same row as create_order.
+drop function if exists public.get_delivery_terms();
 create or replace function public.get_delivery_terms()
-returns table (delivery_fee numeric, free_delivery_from numeric)
+returns table (casablanca_fee numeric, outside_fee numeric, free_from_items integer)
 language sql
 stable
 security definer
 set search_path = pg_catalog, public
 as $$
-  select s.delivery_fee, s.free_delivery_from
-  from public.store_settings s
-  where s.id = 1;
+  select 20::numeric, 35::numeric, 2;
 $$;
 
 revoke all on function public.get_delivery_terms() from public;
