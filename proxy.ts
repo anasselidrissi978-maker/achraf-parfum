@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/supabase/database.types";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { CATALOG_PAGE_SIZE, hasCatalogFilters, parseCatalogPage } from "@/lib/catalog-pagination";
+import { BRAND_ORDER } from "@/lib/brand-order";
 
 const LOCALES = ["fr", "ar"] as const;
 const DEFAULT_LOCALE = "fr" as const;
@@ -87,7 +88,13 @@ export async function proxy(request: NextRequest) {
   if (houseMatch) {
     const [, locale, slug] = houseMatch;
     if (!/^[a-z0-9-]+$/.test(slug)) return publicNotFound(request, locale);
-    if (!isSupabaseConfigured) return publicNotFound(request, locale);
+    // The CEO-approved brand directory includes empty collections; let the
+    // page render its localized “bientôt disponible” state for those slugs.
+    const isApprovedBrand = BRAND_ORDER.some((brand) => brand.slug === slug);
+    if (!isApprovedBrand && !isSupabaseConfigured) return publicNotFound(request, locale);
+    if (isApprovedBrand) {
+      // Continue to the normal locale rewrite below; empty brands are valid.
+    } else {
 
     const url = new URL("/rest/v1/products", supabaseUrl);
     url.searchParams.set("select", "id,brands!inner(id)");
@@ -107,6 +114,7 @@ export async function proxy(request: NextRequest) {
         status: 503,
         headers: { "Retry-After": "60" },
       });
+    }
     }
   }
 

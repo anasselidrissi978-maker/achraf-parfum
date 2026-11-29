@@ -31,7 +31,9 @@ Limites restantes : pas de test d’un compte admin réel, pas de test sur appar
 
 ## Catégories et collections — recette locale
 
-Le catalogue de recette contient 3 produits dans la seule catégorie `Parfums` (Ateeq, Majestic Rose, Privé Noir). Les catégories « Parfums de niche » et « Parfums designer » ne sont pas présentes dans cette base de recette : **0 association vérifiable**, aucune classification n’a été inventée. Leur état de production doit être contrôlé sur la base Supabase de recette hébergée avant publication.
+La navigation commerciale par Designer/Niche/Dupes/Coffrets est abandonnée sur décision CEO. Elle est remplacée par les 10 marques ordonnées : Gulf Orchid, Riiffs, Maison Asrar, IBRAQ, GISSAH, Afnan, Lattafa, Maison Alhambra, Zimaya et NUSUK. Les 10 liens restent visibles, y compris les marques sans produit ; leurs pages affichent « Collection bientôt disponible » en FR/AR. Les collections Homme, Femme et Mixte restent inchangées.
+
+Le catalogue de recette contient 3 produits dans la seule catégorie `Parfums` (Ateeq, Majestic Rose, Privé Noir). La classification individuelle des 125 parfums est abandonnée sur décision CEO ; la navigation se fait désormais directement par marque.
 
 | Collection | Produits associés en recette | FR | AR |
 |---|---:|---|---|

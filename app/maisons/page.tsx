@@ -6,6 +6,7 @@ import { localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { IconArrowRight } from "@/components/ui/Icons";
 import { Breadcrumbs } from "@/components/ui/misc";
+import { orderedBrands } from "@/lib/brand-order";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await pageLocale();
@@ -23,13 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MaisonsPage() {
   const locale = await pageLocale();
   const { brands } = await getPublicCatalog();
-  const availableBrands = brands.filter((brand) => brand.count > 0);
+  const ordered = orderedBrands(brands);
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: locale === "ar" ? "علامات العطور — أشرف بارفان" : "Nos marques — Achraf Parfum",
     url: localizedPageUrl(locale, "/maisons"),
-    numberOfItems: availableBrands.length,
+    numberOfItems: ordered.length,
   };
 
   return (
@@ -52,18 +53,16 @@ export default async function MaisonsPage() {
               {locale === "ar" ? "علاماتنا" : "Nos marques"}
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-cream/65 sm:text-base">
-              {locale === "ar"
-                ? "تصفح علامات العطور المتوفرة حاليًا واختر العطر المناسب لك."
-                : "Parcourez les marques réellement disponibles dans notre catalogue."}
+                {locale === "ar" ? "تصفح جميع علاماتنا، واكتشف المنتجات المتوفرة أو المجموعات القادمة." : "Parcourez toutes nos marques et découvrez les produits disponibles ou les collections à venir."}
             </p>
           </div>
         </div>
       </section>
 
       <section className="shell py-14 sm:py-20">
-        {availableBrands.length > 0 ? (
+        {ordered.length > 0 ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {availableBrands.map((brand) => (
+            {ordered.map((brand) => (
               <li key={brand.slug}>
                 <Link
                   href={localePath(locale, brand.slug === "ibraq" ? "/ibraq" : `/maisons/${brand.slug}`)}
@@ -75,7 +74,7 @@ export default async function MaisonsPage() {
                   <span className="mt-7 font-display text-3xl text-forest-deep">{brand.name}</span>
                   <span className="mt-6 flex items-center justify-between text-sm text-muted">
                     <span>
-                      {brand.count} {locale === "ar" ? "عطر" : `parfum${brand.count > 1 ? "s" : ""}`}
+                    {brand.count > 0 ? `${brand.count} ${locale === "ar" ? "عطر" : `parfum${brand.count > 1 ? "s" : ""}`}` : (locale === "ar" ? "قريباً" : "Bientôt disponible")}
                     </span>
                     <IconArrowRight width={19} height={19} className="text-gold-dark transition-transform group-hover:translate-x-1" />
                   </span>
