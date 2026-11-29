@@ -1,0 +1,1 @@
+PASS PostgreSQL recette : migration réelle, 3 appels concurrents → 1 commande + 1 ligne + 1 événement ; total 284,50 MAD ; retrait, paiement incompatible/NULL, adresse vide et total modifié rejetés ; ancienne RPC interdite pour anon ; historique cash intact.

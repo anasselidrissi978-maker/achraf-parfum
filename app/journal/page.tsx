@@ -52,14 +52,14 @@ export default async function JournalPage() {
       </div>
 
       <section className="shell pb-14 pt-12 lg:pt-20">
-        <Reveal>
+        <div>
           <h1 className="text-d3">{tr("Le Journal du parfum", "مجلة العطور")}</h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">
             {tr("Des repères pour découvrir les notes, comparer les concentrations et choisir un parfum adapté à vos envies.", "تعرّف على النوتات، وقارن التركيزات، واختر عطراً يناسب ذوقك.")}
           </p>
-        </Reveal>
+        </div>
 
-        <Reveal delay={0.1}>
+        <div>
           <ul className="mt-10 flex flex-wrap gap-2.5">
             {journalCategories.map((c) => (
               <li key={c}>
@@ -69,7 +69,7 @@ export default async function JournalPage() {
               </li>
             ))}
           </ul>
-        </Reveal>
+        </div>
       </section>
 
       {/* Article principal */}

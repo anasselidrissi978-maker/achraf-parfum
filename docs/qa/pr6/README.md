@@ -1,0 +1,28 @@
+# PR #6 — preuves de recette
+
+Statut de livraison : **NO-GO production**. Cette recette reste sur la branche `feat/achraf-client-feedback`; aucune écriture de production ni API payante n’a été utilisée.
+
+## Couverture exécutée
+
+- `npm run build` : compilation Next.js, TypeScript, lint et génération des routes réussis.
+- Parcours navigateur Chromium, desktop 1440 px et mobile simulé 390 px : accueil, catégories, fiche produit, panier, checkout FR/AR et confirmation.
+- Checkout : livraison à domicile uniquement, paiement à la livraison, adresse/ville/téléphone/CGV obligatoires, double-clic et répétition de requête idempotents, total falsifié et anciens champs pickup refusés sans écriture.
+- Journal arabe : index, 10 articles, titres/extraits/corps, canonical, hreflang et sitemap.
+- Navigation FR/AR : FAQ, cinq politiques, carrousel journal, aucune erreur JavaScript.
+- Migration SQL appliquée uniquement à la base locale isolée `achraf_pr6_recette`; historique d’une ancienne commande vérifié après migration.
+
+Les résultats bruts sont dans [`resultats-navigateur.json`](./resultats-navigateur.json) et [`resultats-postgresql.txt`](./resultats-postgresql.txt). Les captures avant/après sont dans ce dossier : `avant-*`, `apres-*`, et `confirmation-*`.
+
+## Performance
+
+Le benchmark navigateur mesure trois passages à froid par URL et par build sur le même jeu de données synthétique local. Les valeurs TTFB/LCP sont indicatives de cette recette, pas un RUM de production; le JSON conserve les mesures avant/après et les tailles HTML/JS.
+
+## Prévisualisation
+
+La compilation locale est verte. La prévisualisation Vercel de la branche a répondu HTTP 200 lors du contrôle précédent; après ce dernier commit, le statut exact doit être relu dans les checks GitHub/Vercel avant validation CEO.
+
+## Blocages de validation client
+
+Les règles commerciales non vérifiées sont listées dans [`docs/audit-remarques-asraf.md`](../../audit-remarques-asraf.md) : zone/frais/délai de livraison, seuil de gratuité, annulation, retours de parfums ouverts et décants, colis endommagé/erroné, remboursement COD, garantie/authenticité, communications et identité légale. Elles ne doivent pas être inventées avant accord d’Achraf.
+
+Limites restantes : pas de test sur une base Supabase de recette hébergée fournie dans le dépôt, pas de test d’un compte admin réel, pas de test sur appareils physiques Safari/Android, et les vrais avis Google n’ont pas été injectés sans intégration/API autorisée.

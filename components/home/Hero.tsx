@@ -13,7 +13,7 @@ export function Hero({ locale, products }: { locale: Locale; products: Product[]
     <div className="shell relative grid min-h-[34rem] items-center gap-8 py-12 sm:min-h-[37rem] lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-16">
       <div className="relative z-10 max-w-xl">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-light">Achraf Parfum · Casablanca</p>
-        <h1 className="mt-5 font-display text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[.98]">{locale === "ar" ? "عطور تختارها على ذوقك" : "Le parfum qui vous ressemble"}</h1>
+        <h1 className="mt-5 font-display text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[.98] text-ivory">{locale === "ar" ? "عطور تختارها على ذوقك" : "Le parfum qui vous ressemble"}</h1>
         <p className="mt-6 max-w-lg text-sm leading-7 text-cream/78 sm:text-base">{locale === "ar" ? "مجموعة مختارة من دور عطور متعددة. اكتشف عطور الرجال والنساء والعطور المشتركة، واستشرنا لاختيار عطرك." : "Une parfumerie indépendante, plusieurs maisons et des fragrances pour chaque envie. Découvrez notre sélection et demandez conseil pour trouver la vôtre."}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href={localePath(locale, "/boutique")} className="inline-flex min-h-12 items-center gap-3 bg-gold-light px-6 text-xs font-semibold uppercase tracking-[0.12em] text-forest-deep transition-colors hover:bg-gold-pale">{locale === "ar" ? "تصفح العطور" : "Découvrir la boutique"}<IconArrowRight width={16} height={16} className="rtl:rotate-180" /></Link>

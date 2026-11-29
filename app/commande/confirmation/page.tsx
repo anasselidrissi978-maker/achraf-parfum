@@ -37,7 +37,7 @@ export default function ConfirmationPage() {
     <section className="bg-forest-deep py-16 text-center text-cream">
       <div className="shell">
         <Crown className="mx-auto h-6" />
-        <h1 className="mt-6 text-d2">
+        <h1 className="mt-6 text-d2 text-cream">
           {!ready ? tr("Confirmation", "تأكيد الطلب") : order ? tr("Commande enregistrée", "تم تسجيل طلبك") : tr("Récapitulatif indisponible", "ملخص الطلب غير متاح")}
         </h1>
         {order && <p className="mt-5 text-cream/80">

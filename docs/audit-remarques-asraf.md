@@ -8,35 +8,32 @@ Branche : `feat/achraf-client-feedback`. Cette branche ne modifie ni les prix ni
 | Identité multimarque, navigation, accueil compact | Terminé | `app/page.tsx`, `components/home/*`, `components/layout/{Header,Footer,MobileNav}.tsx`, `lib/nav.ts`. Les sections et marques lisent le catalogue public ; 125 produits actifs et six marques avec produits ont été constatés lors de l'audit. |
 | Catégories, produits, avis | Partiel | Les catégories et produits sont réels. La section Google renvoie vers la fiche et le lien d'avis présent dans `/connect` ; aucune note ni aucun témoignage n'est affiché sans accès officiel aux données d'avis. |
 | FAQ accueil et page dédiée | Terminé | Dix questions à l'accueil, douze dans `lib/data/faq.ts`, accordéons FR/AR et liens vers les politiques. |
-| Checkout une page, règles de remise, anti-doublon | Partiel | `app/commande/*` et migration additive `supabase/migrations/202611280001_idempotent_checkout.sql`. Validation serveur et client. Le barème est lu depuis `store_settings` par une fonction publique en lecture seule ; la validation bloque si le total calculé par la base diffère du total affiché. Le SQL a été testé dans une base locale jetable : même clé = même commande ; données modifiées, paiement incompatible et total différent rejetés. Tests de navigation interactifs et vraie commande non exécutés. Déploiement impossible tant que la migration n'est pas approuvée/appliquée. |
-| Blog et guides | Partiel | Inventaire de 66 articles publics dans `inventaire-blog-reference.csv` : titre, présence du H1, nombre de H2/H3, présence de la métadescription, liens internes, intention et pertinence. 47 sujets potentiellement pertinents, dont plusieurs sous réserve de disponibilité des références ; 19 sujets Lattafa non retenus. Dix guides originaux sont présents, dont quatre nouveaux. L'admin existant ne comprend pas de gestion des articles. Les articles restent en français ; les routes arabes indiquent cette limite et sont `noindex`. |
-| Politiques indépendantes | Partiel | Cinq pages FR/AR créées : livraison, retours, remboursements, paiement, authenticité. Seuls les faits vérifiés sont affirmés ; les pages restent `noindex` avant validation commerciale. |
-| SEO et responsive | Partiel | Sitemap alimenté par les produits/marques actifs, collections vides retirées, métadonnées et logo social revus. Build, TypeScript, ESLint et tests GA4 passent. Contrôles HTTP FR/AR réussis. Contrôles visuels et capture mobile bloqués par l'indisponibilité du navigateur de test. |
+| Checkout FR/AR sur une page | Vérifié en recette locale | La livraison à domicile et le paiement en espèces à la livraison sont les seuls modes proposés. Le formulaire, ses erreurs et la confirmation sont traduits. Le retrait est rejeté par l’action serveur et par PostgreSQL. Le test inclut un ancien enregistrement et son historique. |
+| Blog et guides | Vérifié | Dix guides en français et en arabe. Les deux versions ont une URL canonique propre et des liens de langue réciproques. Les 66 sujets audités figurent dans [l’inventaire](inventaire-blog-reference.csv). Le journal reste géré dans le dépôt. |
+| Politiques indépendantes | Pages prêtes, conditions à valider | Cinq pages FR/AR. Les formulations suivent les éléments vérifiés dans le dépôt. Les pages restent hors index jusqu’à validation commerciale. |
+| SEO, responsive et performance | Vérifiés en recette locale | Contrôles des pages, du logo, des catégories et des produits sous Chromium à 390 et 1 440 px. Résultats reproductibles et limites dans [la recette de la PR](qa/pr6/README.md). |
 
 ## Fiche Google et avis réels
 
-La page `/connect` de l'autre branche contient `https://g.page/r/Cf2uKzKFmGiMEAE/review` et l'identifiant de lieu `ChIJD8be9YYtpg0R_a4rMoWYaIw`. La section actuelle propose « Voir la fiche Google » et « Laisser un avis », sans données inventées.
+La page `/connect` contient `https://g.page/r/Cf2uKzKFmGiMEAE/review` et l'identifiant de lieu `ChIJD8be9YYtpg0R_a4rMoWYaIw`. La section actuelle propose « Voir la fiche Google » et « Laisser un avis », sans données inventées.
 
 L'API officielle Google Business Profile permet de lire les avis, leur nombre et la note moyenne avec un projet approuvé et une autorisation OAuth de gestion de la fiche. La disponibilité de l'accès gestionnaire ne fournit pas à elle seule les identifiants OAuth à l'application. L'API Places est facturable pour les champs d'avis. Aucun service payant ni widget tiers n'a été activé. Sources : [Google Business Profile Reviews](https://developers.google.com/my-business/reference/rest/v4/accounts.locations.reviews/list), [mise en place de l'API](https://developers.google.com/my-business/content/basic-setup), [tarification des champs Places](https://developers.google.com/maps/documentation/places/web-service/place-details).
 
 ## Conditions à faire confirmer par Achraf Parfum
 
-1. Délais de livraison et transporteurs par ville ; frais réels et seuil de gratuité dans `store_settings`. Après la migration, le site lit ce paramétrage et bloque le checkout s'il est indisponible. Les valeurs de repli historiques (`35 MAD`, seuil `500 MAD`) restent à vérifier avant publication.
-2. Retour d'un parfum scellé, ouvert ou utilisé ; retour d'un décant ; délais, frais et procédure selon chaque cas, dans le respect des droits du consommateur.
-3. Annulation : jusqu'à quel stade de préparation/expédition et par quel canal.
-4. Colis endommagé, mauvais produit ou produit manquant : justificatifs, délai de signalement, prise en charge du renvoi et solution offerte.
-5. Remboursement : moyen utilisé, délai, point de départ, frais éventuels et cas d'un retrait en magasin.
-6. Mentions légales : registre du commerce, identifiant fiscal, directeur de publication et hébergeur. La page existante les signale comme à compléter et reste `noindex`.
+| À faire valider | Décision attendue du client |
+|---|---|
+| Livraison | Zones desservies, transporteurs, délais d’expédition et de livraison par zone, frais réels et seuil de gratuité. Confirmer le barème de `store_settings` avant publication. Le barème de recette de 35 MAD et son seuil de 500 MAD ne constituent pas une validation commerciale. |
+| Annulations | Canal de demande, étape limite de traitement, prise en charge et conséquences si le colis est déjà parti. |
+| Retours | Éligibilité des parfums scellés, ouverts ou utilisés et des décants, délai, point de départ, démarche, adresse de retour et coûts de renvoi. |
+| Colis non conforme | Délai de signalement, justificatifs, frais et procédure de traitement pour un colis endommagé, un article erroné ou manquant. |
+| Remboursements | Mode de remboursement après paiement à la livraison, délais, point de départ, frais remboursables et cas de remboursement partiel. |
+| Garantie et authenticité | Preuves ou engagements que la boutique souhaite publier, traitement d’une contestation et interlocuteur. |
+| Communications de commande | Confirmer l’existence d’un suivi, les canaux utilisés et les délais qu’on peut annoncer. |
+| Mentions légales | Raison sociale, registre du commerce, identifiant fiscal, responsable de publication et coordonnées de l’hébergeur. |
 
-## Vérifications et limites
+Le retrait en magasin et son mode de paiement sont supprimés des nouvelles commandes en ligne. L’adresse, les horaires et les liens de visite de la boutique physique restent disponibles.
 
-- `npx tsc --noEmit` : OK.
-- `npm run lint` : OK.
-- `npm run build` : OK.
-- `npm run test:ga4` : 8 tests réussis.
-- Base PostgreSQL locale jetable : migration SQL, lecture du barème et tests de réessai/conflit/paiement incompatible/total différent réussis, puis base supprimée.
-- HTTP sur le build local : accueil FR/AR, fiche produit et schéma Product, pages de marque FR/AR, catégories, panier, commande, FAQ, journal, politiques, ressources de marque et page NFC. Le sitemap contient 303 URL uniques. Une marque inconnue et une page de catalogue hors limites renvoient 404. L’accès anonyme à la page de commandes de l’administration renvoie vers la connexion.
-- Tests interactifs mobile/desktop, erreurs JavaScript, checkout complet, administration et captures avant/après : non exécutés ; l'hôte du navigateur de test est indisponible. Aucune vraie commande client n'a été créée.
-- Comparaison chiffrée des performances avant/après : non réalisée faute d'outil de navigateur utilisable et de mesure de référence reproductible.
+## Vérifications et décision de mise en ligne
 
-**Verdict production : NO-GO** tant que la migration, les conditions commerciales, le montant affiché au checkout et le parcours interactif FR/AR ne sont pas validés. Coût supplémentaire engagé : 0 MAD.
+Les preuves se trouvent dans [la recette de la PR](qa/pr6/README.md). **NO-GO production maintenu.** Les conditions commerciales, la migration sur la future base cible et la vérification dans une recette Supabase hébergée restent nécessaires avant mise en ligne. Aucune dépense ni activation d’API payante. Aucune écriture sur la base de production.

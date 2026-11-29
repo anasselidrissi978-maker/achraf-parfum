@@ -14,7 +14,6 @@ import { formatPrice } from "@/lib/utils";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { Breadcrumbs } from "@/components/ui/misc";
-import { Reveal } from "@/components/ui/Reveal";
 
 export function generateStaticParams() {
   return collections.map((c) => ({ slug: c.slug }));
@@ -96,7 +95,7 @@ export default async function CollectionPage({
             ]}
           />
 
-          <Reveal className="mt-12">
+          <div className="mt-12">
             <p className="eyebrow text-gold-light">{c.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-d1 leading-[0.95] text-cream">
               {c.title.replace("Collection ", "")}
@@ -117,7 +116,7 @@ export default async function CollectionPage({
                 {new Set(items.map((p) => p.house)).size} maisons
               </span>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 

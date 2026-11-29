@@ -1,0 +1,220 @@
+{
+  "checks": [
+    "PASS FR pc produit→panier→formulaire→confirmation ; adresse/CGV obligatoires ; double clic + répétition réseau ; 5 requêtes serveur refusées sans écriture.",
+    "PASS AR mobile produit→panier→formulaire→confirmation ; adresse/CGV obligatoires ; double clic + répétition réseau ; 5 requêtes serveur refusées sans écriture.",
+    "PASS journal arabe : index et 10 articles, H1 arabe, canonical propre, alternates et sitemap.",
+    "PASS captures accueil/catégorie/produit 390px et 1440px : logo chargé, aucune image cassée ou débordement horizontal."
+  ],
+  "performance": {
+    "/fr": {
+      "avant": [
+        {
+          "ttfb": 42,
+          "lcp": 92,
+          "html": 27517,
+          "js": 206059
+        },
+        {
+          "ttfb": 17,
+          "lcp": 80,
+          "html": 27517,
+          "js": 206059
+        },
+        {
+          "ttfb": 17,
+          "lcp": 64,
+          "html": 27517,
+          "js": 206059
+        }
+      ],
+      "apres": [
+        {
+          "ttfb": 50,
+          "lcp": 116,
+          "html": 27343,
+          "js": 209485
+        },
+        {
+          "ttfb": 18,
+          "lcp": 96,
+          "html": 27343,
+          "js": 209485
+        },
+        {
+          "ttfb": 14,
+          "lcp": 88,
+          "html": 27343,
+          "js": 209485
+        }
+      ]
+    },
+    "/fr/collections/homme": {
+      "avant": [
+        {
+          "ttfb": 15,
+          "lcp": 64,
+          "html": 19433,
+          "js": 212951
+        },
+        {
+          "ttfb": 21,
+          "lcp": 104,
+          "html": 19433,
+          "js": 212951
+        },
+        {
+          "ttfb": 42,
+          "lcp": 108,
+          "html": 19433,
+          "js": 212951
+        }
+      ],
+      "apres": [
+        {
+          "ttfb": 18,
+          "lcp": 88,
+          "html": 19385,
+          "js": 217962
+        },
+        {
+          "ttfb": 38,
+          "lcp": 136,
+          "html": 19338,
+          "js": 217962
+        },
+        {
+          "ttfb": 18,
+          "lcp": 72,
+          "html": 19385,
+          "js": 217962
+        }
+      ]
+    },
+    "/fr/parfum/ateeq": {
+      "avant": [
+        {
+          "ttfb": 56,
+          "lcp": 212,
+          "html": 17758,
+          "js": 215906
+        },
+        {
+          "ttfb": 51,
+          "lcp": 164,
+          "html": 17758,
+          "js": 215906
+        },
+        {
+          "ttfb": 18,
+          "lcp": 116,
+          "html": 17758,
+          "js": 215906
+        }
+      ],
+      "apres": [
+        {
+          "ttfb": 45,
+          "lcp": 168,
+          "html": 17835,
+          "js": 218743
+        },
+        {
+          "ttfb": 14,
+          "lcp": 108,
+          "html": 17741,
+          "js": 218743
+        },
+        {
+          "ttfb": 28,
+          "lcp": 120,
+          "html": 17675,
+          "js": 218743
+        }
+      ]
+    },
+    "/fr/commande": {
+      "avant": [
+        {
+          "ttfb": 43,
+          "lcp": 108,
+          "html": 14210,
+          "js": 210611
+        },
+        {
+          "ttfb": 54,
+          "lcp": 116,
+          "html": 14210,
+          "js": 210611
+        },
+        {
+          "ttfb": 40,
+          "lcp": 112,
+          "html": 14210,
+          "js": 210611
+        }
+      ],
+      "apres": [
+        {
+          "ttfb": 32,
+          "lcp": 100,
+          "html": 14168,
+          "js": 214886
+        },
+        {
+          "ttfb": 21,
+          "lcp": 96,
+          "html": 14168,
+          "js": 214886
+        },
+        {
+          "ttfb": 16,
+          "lcp": 84,
+          "html": 14168,
+          "js": 214886
+        }
+      ]
+    },
+    "/ar/journal": {
+      "avant": [
+        {
+          "ttfb": 102,
+          "lcp": 260,
+          "html": 25215,
+          "js": 207765
+        },
+        {
+          "ttfb": 932,
+          "lcp": 1212,
+          "html": 25215,
+          "js": 207765
+        },
+        {
+          "ttfb": 29,
+          "lcp": 100,
+          "html": 25215,
+          "js": 207765
+        }
+      ],
+      "apres": [
+        {
+          "ttfb": 72,
+          "lcp": 164,
+          "html": 25918,
+          "js": 210509
+        },
+        {
+          "ttfb": 71,
+          "lcp": 148,
+          "html": 25918,
+          "js": 210509
+        },
+        {
+          "ttfb": 21,
+          "lcp": 96,
+          "html": 25918,
+          "js": 210509
+        }
+      ]
+    }
+  }
+}
