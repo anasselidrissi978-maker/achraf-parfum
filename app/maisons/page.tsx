@@ -66,7 +66,7 @@ export default async function MaisonsPage() {
             {availableBrands.map((brand) => (
               <li key={brand.slug}>
                 <Link
-                  href={localePath(locale, `/maisons/${brand.slug}`)}
+                  href={localePath(locale, brand.slug === "ibraq" ? "/ibraq" : `/maisons/${brand.slug}`)}
                   className="group flex min-h-52 flex-col justify-between border border-forest/12 bg-cream/35 p-7 transition-colors duration-300 hover:border-gold hover:bg-cream sm:p-9"
                 >
                   <span className="text-2xs uppercase tracking-[0.18em] text-gold-dark">

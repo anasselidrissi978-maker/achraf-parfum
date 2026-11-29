@@ -46,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products.flatMap((p) =>
       localizedEntries(`/parfum/${p.slug}`, p.isBestSeller ? 0.9 : 0.75, "weekly"),
     ),
-    ...brands.filter((brand) => brand.count > 0).flatMap((brand) =>
+    ...brands.filter((brand) => brand.count > 0 && brand.slug !== "ibraq").flatMap((brand) =>
       localizedEntries(`/maisons/${brand.slug}`, 0.8, "monthly"),
     ),
     ...designers.flatMap((d) =>
