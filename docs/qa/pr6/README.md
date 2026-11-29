@@ -24,7 +24,7 @@ La compilation locale est verte. La prévisualisation Vercel de la branche a ré
 
 ## Blocages de validation client
 
-Les règles commerciales non vérifiées sont listées dans [`docs/audit-remarques-asraf.md`](../../audit-remarques-asraf.md) : zone/frais/délai de livraison, seuil de gratuité, annulation, retours de parfums ouverts et décants, colis endommagé/erroné, remboursement COD, garantie/authenticité, communications et identité légale. Elles ne doivent pas être inventées avant accord d’Achraf.
+Les règles CEO intégrées sont : 20/35 MAD selon la ville, jour même/sous 24 h, paiement à la livraison, gratuité dès 2 articles éligibles hors décants, retour sous 48 h pour parfum non ouvert, remboursement ou échange pour article cassé/incorrect et retour payé par Achraf. Les informations encore absentes (annulation, remboursement détaillé, garantie et identité légale) restent non publiées.
 
 Limites restantes : pas de test sur une base Supabase de recette hébergée fournie dans le dépôt, pas de test d’un compte admin réel, pas de test sur appareils physiques Safari/Android, et les vrais avis Google n’ont pas été injectés sans intégration/API autorisée.
 

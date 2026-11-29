@@ -1,4 +1,4 @@
-# Revue des remarques d’Asraf — 29 novembre 2026
+# Revue des remarques d’Achraf — 29 novembre 2026
 
 Branche : `feat/achraf-client-feedback`. Cette branche ne modifie ni les prix ni les stocks en base. La migration SQL n'a pas été exécutée sur la base du site et aucun déploiement n'a été effectué.
 
@@ -12,6 +12,7 @@ Branche : `feat/achraf-client-feedback`. Cette branche ne modifie ni les prix ni
 | Blog et guides | Vérifié | Dix guides en français et en arabe. Les deux versions ont une URL canonique propre et des liens de langue réciproques. Les 66 sujets audités figurent dans [l’inventaire](inventaire-blog-reference.csv). Le journal reste géré dans le dépôt. |
 | Politiques indépendantes | Conditions CEO intégrées | Cinq pages FR/AR. Retour sous 48 h pour parfum non ouvert, livraison 20/35 MAD avec délais, gratuité dès 2 articles éligibles hors décants, remboursement/échange et retour payé par Achraf. Les informations légales et conditions non fournies restent absentes. |
 | SEO, responsive et performance | Vérifiés en recette locale | Contrôles des pages, du logo, des catégories et des produits sous Chromium à 390 et 1 440 px. Résultats reproductibles et limites dans [la recette de la PR](qa/pr6/README.md). |
+| Classification des 125 références | Bloquée par source catalogue | Les totaux par marque sont fournis par le CEO, mais aucun export exploitable des 125 slugs, noms, catégories ou sources fabricant n’est présent dans le dépôt et aucune base Supabase de recette hébergée n’est identifiée. Aucun parfum n’est classé sans preuve. |
 
 ## Fiche Google et avis réels
 
