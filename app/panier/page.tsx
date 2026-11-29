@@ -304,7 +304,7 @@ export default function PanierPage() {
                   <li className="flex items-start gap-2.5">
                     <IconShield width={15} height={15} className="mt-0.5 shrink-0 text-gold-dark" />
                     <span className="text-muted">
-                      Paiement à la livraison ou en magasin selon le mode choisi
+                      Paiement en espèces à la livraison
                     </span>
                   </li>
                 </ul>

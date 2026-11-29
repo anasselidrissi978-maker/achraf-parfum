@@ -219,7 +219,7 @@ export function Breadcrumbs({
   const locale = getLocaleFromPathname(usePathname());
 
   return (
-    <nav aria-label="Fil d'Ariane" className={className}>
+    <nav aria-label={locale === "ar" ? "مسار التنقل" : "Fil d’Ariane"} className={className}>
       <ol
         className={cx(
           "flex flex-wrap items-center gap-1.5 text-2xs",
@@ -241,7 +241,7 @@ export function Breadcrumbs({
               </span>
             )}
             {i < items.length - 1 && (
-              <IconChevron width={11} height={11} className="opacity-40" />
+              <IconChevron width={11} height={11} className="opacity-40 rtl:rotate-180" />
             )}
           </li>
         ))}

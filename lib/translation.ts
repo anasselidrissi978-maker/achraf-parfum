@@ -244,7 +244,6 @@ export const translations = {
     hours: { fr: "Tous les jours · 10h30 – 23h00", ar: "كل يوم · من 10:30 إلى 23:00" },
     contactTitle: { fr: "Contact", ar: "اتصل بنا" },
     maps: { fr: "Ouvrir dans Google Maps", ar: "افتح في خرائط جوجل" },
-    pickup: { fr: "Retrait en magasin possible", ar: "إمكانية الاستلام من المتجر" },
   },
 
   /** Commande, livraison et règlement. */
@@ -267,11 +266,6 @@ export const translations = {
     codHint: {
       fr: "Vous réglez au livreur, à réception du colis.",
       ar: "تدفع لعامل التوصيل عند استلام الطلب.",
-    },
-    pickup: { fr: "Retrait en magasin", ar: "الاستلام من المتجر" },
-    pickupHint: {
-      fr: "Casablanca, Oulfa — à côté de Cucina Napoli.",
-      ar: "الدار البيضاء، أولفا — بجانب Cucina Napoli.",
     },
   },
 
@@ -453,7 +447,6 @@ export const contactCopy = {
   replyTime: { fr: "Écrivez-nous sur WhatsApp", ar: "راسلنا عبر واتساب" },
   findUs: { fr: "Nous trouver", ar: "أين تجدنا" },
   openMaps: { fr: "Ouvrir dans Google Maps →", ar: "افتح في خرائط جوجل ←" },
-  pickupNote: { fr: "✦ Retrait de commande possible en magasin", ar: "✦ إمكانية الاستلام من المتجر" },
   errName: { fr: "Votre nom, s'il vous plaît", ar: "اسمك من فضلك" },
   errEmail: { fr: "E-mail invalide", ar: "بريد إلكتروني غير صالح" },
   errMessage: { fr: "Quelques mots de plus nous aideraient", ar: "بضع كلمات إضافية ستساعدنا" },

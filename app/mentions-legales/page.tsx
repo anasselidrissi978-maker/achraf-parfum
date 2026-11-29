@@ -45,7 +45,7 @@ const SECTIONS = [
     body: [
       "Prix — Les montants publiés sont indiqués en dirhams marocains (MAD). Le récapitulatif de commande affiche les frais de livraison applicables avant validation.",
       "Commande — La commande est enregistrée après validation du formulaire. Le récapitulatif et la référence s’affichent sur la page de confirmation.",
-      "Paiement — Le paiement en espèces à la livraison est proposé pour une livraison à domicile ; le paiement en magasin est proposé pour un retrait. Le site ne propose pas de paiement par carte en ligne.",
+      "Paiement — Le paiement en espèces à la livraison est proposé pour les commandes en ligne. Le site ne propose pas de paiement par carte en ligne.",
       "Livraison — Les délais dépendent de la destination et du transporteur. Demandez une estimation à la boutique avant de commander. Les modalités détaillées figurent sur la page dédiée.",
       "Retours — Contactez la boutique avant tout renvoi. Les conditions propres aux parfums et décants doivent être confirmées. Les droits prévus par la législation marocaine restent applicables.",
       "Produits défectueux ou erronés — Signalez le problème avec le numéro de commande et des photos. La solution applicable sera confirmée après examen, sous réserve de vos droits légaux.",

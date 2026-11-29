@@ -9,7 +9,7 @@ const dirhams = new Intl.NumberFormat("fr-MA", {
   style: "currency",
   currency: "MAD",
   minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
 /** Montant brut, sans garde-fou — calculs internes et libellés techniques. */
@@ -24,18 +24,25 @@ export const formatAmount = (n: number) =>
  * provisoire n'apparaît nulle part sur le site. Les composants qui connaissent
  * la locale utilisent `<Price>` (`components/ui/Price`) pour un libellé traduit.
  */
-export const formatPrice = (n: number) =>
-  PRICES_PUBLISHED ? formatAmount(n) : pricePendingLabel.fr;
+const arabicDirhams = new Intl.NumberFormat("ar-MA", {
+  style: "currency",
+  currency: "MAD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+export const formatPrice = (n: number, locale: Locale = "fr") =>
+  PRICES_PUBLISHED ? (locale === "ar" ? arabicDirhams.format(n) : formatAmount(n)) : pricePendingLabel[locale];
 
 /** Prix unitaire d'un produit : « Prix sur demande » s'il n'est pas renseigné. */
 export const formatProductPrice = (n: number, locale: Locale = "fr") =>
-  n > 0 ? formatPrice(n) : PRICES_PUBLISHED ? priceOnRequestLabel[locale] : pricePendingLabel[locale];
+  n > 0 ? formatPrice(n, locale) : PRICES_PUBLISHED ? priceOnRequestLabel[locale] : pricePendingLabel[locale];
 
 export const formatNumber = (n: number) =>
   new Intl.NumberFormat("fr-MA").format(n);
 
-export const formatDate = (iso: string) =>
-  new Intl.DateTimeFormat("fr-MA", {
+export const formatDate = (iso: string, locale: Locale = "fr") =>
+  new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : "fr-MA", {
     day: "numeric",
     month: "long",
     year: "numeric",

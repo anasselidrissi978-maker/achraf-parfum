@@ -1,66 +1,62 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { articles, journalCategories } from "@/lib/data/journal";
+import { articles, articleCategory, getArticle, journalCategories } from "@/lib/data/journal";
 import { localePath } from "@/lib/locale";
-import { SITE } from "@/lib/nav";
+import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { formatDate } from "@/lib/utils";
-import { Breadcrumbs, SectionHeading } from "@/components/ui/misc";
+import { Breadcrumbs } from "@/components/ui/misc";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await pageLocale();
   return {
-    title: "Le Journal du parfum",
-    description: "Guides parfum originaux par Achraf Parfum : comprendre les familles olfactives, comparer les concentrations et choisir un cadeau au Maroc.",
-    alternates: { canonical: `${SITE.url}/fr/journal`, languages: { fr: `${SITE.url}/fr/journal` } },
-    ...(locale === "ar" ? { robots: { index: false, follow: true } } : {}),
+    title: locale === "ar" ? "مجلة العطور" : "Le Journal du parfum",
+    description: locale === "ar"
+      ? "أدلة من أشرف بارفان لفهم العائلات العطرية ومقارنة التركيزات واختيار هدية عطرية في المغرب."
+      : "Guides parfum originaux par Achraf Parfum pour comprendre les familles olfactives, comparer les concentrations et choisir un cadeau au Maroc.",
+    alternates: { canonical: localizedPageUrl(locale, "/journal"), languages: localizedAlternates("/journal") },
   };
 }
 
 export default async function JournalPage() {
   const locale = await pageLocale();
-  const [lead, ...rest] = articles;
+  const tr = (fr: string, ar: string) => locale === "ar" ? ar : fr;
+  const localizedArticles = articles.map(({ slug }) => getArticle(slug, locale)!);
+  const [lead, ...rest] = localizedArticles;
 
   const schema = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    name: "Le Journal du parfum — Achraf Parfum",
-    url: `${SITE.url}/journal`,
-    blogPost: articles.map((a) => ({
+    name: tr("Le Journal du parfum — Achraf Parfum", "مجلة العطور · أشرف بارفان"),
+    inLanguage: locale,
+    url: localizedPageUrl(locale, "/journal"),
+    blogPost: localizedArticles.map((a) => ({
       "@type": "BlogPosting",
       headline: a.title,
       datePublished: a.date,
-      url: `${SITE.url}/journal/${a.slug}`,
+      url: localizedPageUrl(locale, `/journal/${a.slug}`),
     })),
   };
 
   return (
     <>
-      {locale === "ar" && <p className="shell pt-5 text-sm text-muted" lang="ar">المقالات متوفرة حالياً باللغة الفرنسية.</p>}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
 
       <div className="shell pt-8">
-        <Breadcrumbs items={[{ label: "Accueil", href: "/" }, { label: "Journal" }]} />
+        <Breadcrumbs items={[{ label: tr("Accueil", "الرئيسية"), href: "/" }, { label: tr("Journal", "المجلة") }]} />
       </div>
 
       <section className="shell pb-14 pt-12 lg:pt-20">
         <Reveal>
-          <SectionHeading
-            align="left"
-            kicker="Le journal"
-            title={
-              <>
-                Tout ce que l&apos;on{" "}
-                <span className="display-italic text-gold-dark">apprend en boutique</span>
-              </>
-            }
-            intro="Des repères pour découvrir les notes, comparer les concentrations et choisir un parfum adapté à vos envies."
-          />
+          <h1 className="text-d3">{tr("Le Journal du parfum", "مجلة العطور")}</h1>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted">
+            {tr("Des repères pour découvrir les notes, comparer les concentrations et choisir un parfum adapté à vos envies.", "تعرّف على النوتات، وقارن التركيزات، واختر عطراً يناسب ذوقك.")}
+          </p>
         </Reveal>
 
         <Reveal delay={0.1}>
@@ -68,7 +64,7 @@ export default async function JournalPage() {
             {journalCategories.map((c) => (
               <li key={c}>
                 <span className="inline-flex h-8 items-center rounded-pill border border-forest/15 px-4 text-2xs uppercase tracking-[0.14em] text-muted">
-                  {c}
+                  {articleCategory(c, locale)}
                 </span>
               </li>
             ))}
@@ -96,18 +92,18 @@ export default async function JournalPage() {
               </div>
               <div className="flex flex-col justify-center bg-cream/35 p-8 lg:p-14">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-2xs uppercase tracking-[0.18em] text-gold-dark">
-                  <span>{lead.category}</span>
+                  <span>{articleCategory(lead.category, locale)}</span>
                   <span className="size-1 rotate-45 bg-gold" />
-                  <span className="text-muted">{formatDate(lead.date)}</span>
+                  <span className="text-muted">{formatDate(lead.date, locale)}</span>
                   <span className="size-1 rotate-45 bg-gold" />
-                  <span className="text-muted">{lead.readTime} min de lecture</span>
+                  <span className="text-muted">{lead.readTime} {tr("min de lecture", "دقائق قراءة")}</span>
                 </div>
                 <h2 className="mt-5 text-d3 transition-colors duration-500 group-hover:text-gold-dark">
                   {lead.title}
                 </h2>
                 <p className="mt-5 text-base leading-relaxed text-muted">{lead.excerpt}</p>
                 <span className="mt-8 inline-block text-2xs uppercase tracking-[0.2em] text-forest link-underline">
-                  Lire l&apos;article →
+                  {tr("Lire l’article →", "اقرأ المقال ←")}
                 </span>
               </div>
             </Link>
@@ -134,9 +130,9 @@ export default async function JournalPage() {
                   </Link>
                   <div className="mt-5">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs uppercase tracking-[0.16em]">
-                      <span className="text-gold-dark">{a.category}</span>
+                      <span className="text-gold-dark">{articleCategory(a.category, locale)}</span>
                       <span className="text-faint">·</span>
-                      <span className="text-faint">{a.readTime} min</span>
+                      <span className="text-faint">{a.readTime} {tr("min", "دقائق")}</span>
                     </div>
                     <h2 className="mt-2.5 font-display text-[1.5rem] font-light leading-snug">
                       <Link href={localePath(locale, `/journal/${a.slug}`)} className="link-underline">
@@ -144,7 +140,7 @@ export default async function JournalPage() {
                       </Link>
                     </h2>
                     <p className="mt-3 text-sm leading-relaxed text-muted">{a.excerpt}</p>
-                    <p className="mt-4 text-2xs text-faint">{formatDate(a.date)}</p>
+                    <p className="mt-4 text-2xs text-faint">{formatDate(a.date, locale)}</p>
                   </div>
                 </article>
               </StaggerItem>

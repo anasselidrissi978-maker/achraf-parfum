@@ -56,6 +56,7 @@ export function useCartTotals() {
 
 export function CartDrawer() {
   const locale = getLocaleFromPathname(usePathname());
+  const tr = (fr: string, ar: string) => locale === "ar" ? ar : fr;
   const open = useUI((s) => s.cartOpen);
   const close = useUI((s) => s.closeCart);
   const setQty = useCart((s) => s.setQty);
@@ -75,50 +76,50 @@ export function CartDrawer() {
     <Drawer
       open={open}
       onClose={close}
-      title={`Panier${t.count ? ` (${t.count})` : ""}`}
+      title={`${tr("Panier", "السلة")}${t.count ? ` (${t.count})` : ""}`}
       footer={
         t.count > 0 ? (
           <div className="space-y-4">
             {PRICES_PUBLISHED ? (
               <dl className="space-y-1.5 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-muted">Sous-total</dt>
-                  <dd className="tnum">{formatPrice(t.subtotal)}</dd>
+                  <dt className="text-muted">{tr("Sous-total", "المجموع الفرعي")}</dt>
+                  <dd className="tnum">{formatPrice(t.subtotal, locale)}</dd>
                 </div>
                 {t.couponValue > 0 && (
                   <div className="flex justify-between text-success">
-                    <dt>Code promo (−{t.pct}%)</dt>
-                    <dd className="tnum">−{formatPrice(t.couponValue)}</dd>
+                    <dt>{tr("Code promo", "رمز الخصم")} (−{t.pct}%)</dt>
+                    <dd className="tnum">−{formatPrice(t.couponValue, locale)}</dd>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <dt className="text-muted">Livraison</dt>
+                  <dt className="text-muted">{tr("Livraison", "التوصيل")}</dt>
                   <dd className="tnum">
-                    {t.shipping === 0 ? (
-                      <span className="text-success">Offerte</span>
+                    {!t.quoteFromDatabase ? "—" : t.shipping === 0 ? (
+                      <span className="text-success">{tr("Offerte", "مجاني")}</span>
                     ) : (
-                      formatPrice(t.shipping)
+                      formatPrice(t.shipping, locale)
                     )}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between border-t border-forest/10 pt-3 text-base">
-                  <dt className="font-display text-[1.25rem] font-light">Total</dt>
-                  <dd className="tnum text-[1.25rem]">{formatPrice(t.total)}</dd>
+                  <dt className="font-display text-[1.25rem] font-light">{tr("Total", "المجموع")}</dt>
+                  <dd className="tnum text-[1.25rem]">{t.quoteFromDatabase ? formatPrice(t.total, locale) : "—"}</dd>
                 </div>
               </dl>
             ) : (
               <p className="border-t border-forest/10 pt-3 font-display text-[1.15rem] font-light italic text-gold-dark">
-                {totalPendingLabel.fr}
+                {totalPendingLabel[locale]}
               </p>
             )}
             <ButtonLink href={localePath(locale, "/commande")} onClick={close} block size="lg">
-              Passer commande
+              {tr("Passer commande", "إتمام الطلب")}
             </ButtonLink>
             <button
               onClick={close}
               className="block w-full text-center text-2xs uppercase tracking-[0.16em] text-muted link-underline"
             >
-              Continuer mes achats
+              {tr("Continuer mes achats", "متابعة التسوق")}
             </button>
           </div>
         ) : undefined
@@ -127,11 +128,11 @@ export function CartDrawer() {
       {t.count === 0 ? (
         <EmptyState
           icon={<IconBag width={38} height={38} strokeWidth={0.9} />}
-          title="Votre panier est vide"
-          body="Laissez-vous guider : nos meilleures ventes sont un excellent point de départ."
+          title={tr("Votre panier est vide", "السلة فارغة")}
+          body={tr("Laissez-vous guider : nos meilleures ventes sont un excellent point de départ.", "تصفح مجموعة العطور واختر ما يناسبك.")}
           action={
             <ButtonLink href={localePath(locale, "/boutique")} onClick={close} variant="outline">
-              Découvrir la boutique
+              {tr("Découvrir la boutique", "تصفح المتجر")}
             </ButtonLink>
           }
         />
@@ -139,16 +140,16 @@ export function CartDrawer() {
         <div className="pb-6">
           {/* Progression livraison offerte — masquée tant que les tarifs
               ne sont pas publiés (le seuil serait une affirmation de prix). */}
-          {PRICES_PUBLISHED && t.freeShippingFrom !== null ? (
+          {PRICES_PUBLISHED && t.quoteFromDatabase && t.freeShippingFrom !== null ? (
             <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
               <p className="text-2xs text-forest">
                 {t.missingForFree > 0 ? (
                   <>
-                    Plus que <strong className="tnum">{formatPrice(t.missingForFree)}</strong>{" "}
-                    pour la livraison offerte
+                    {tr("Plus que", "يتبقى")} <strong className="tnum">{formatPrice(t.missingForFree, locale)}</strong>{" "}
+                    {tr("pour la livraison offerte", "للاستفادة من التوصيل المجاني")}
                   </>
                 ) : (
-                  <>Livraison offerte débloquée ✦</>
+                  <>{tr("Livraison offerte débloquée ✦", "التوصيل مجاني")}</>
                 )}
               </p>
               <div className="mt-2.5 h-px w-full bg-forest/15">
@@ -161,7 +162,7 @@ export function CartDrawer() {
           ) : (
             <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
               <p className="text-2xs text-forest">
-                Nous confirmons le montant de votre commande sur WhatsApp.
+                {tr("Nous confirmons le montant de votre commande sur WhatsApp.", "يمكنك الاستفسار عن مبلغ الطلب عبر واتساب.")}
               </p>
             </div>
           )}
@@ -196,12 +197,12 @@ export function CartDrawer() {
                         {p.name}
                       </Link>
                       <p className="text-2xs text-muted">
-                        {specLine(p)}
+                        {locale === "ar" ? (p.size ? `${p.size} مل` : "") : specLine(p)}
                       </p>
                     </div>
                     <button
                       onClick={() => remove(p.slug)}
-                      aria-label={`Retirer ${p.name}`}
+                      aria-label={tr(`Retirer ${p.name}`, `إزالة ${p.name}`)}
                       className="shrink-0 text-faint transition-colors hover:text-danger"
                     >
                       <IconClose width={15} height={15} />
@@ -212,7 +213,7 @@ export function CartDrawer() {
                     <div className="inline-flex h-8 items-center border border-forest/15">
                       <button
                         onClick={() => setQty(p.slug, line.qty - 1)}
-                        aria-label="Diminuer"
+                        aria-label={tr("Diminuer", "تقليل الكمية")}
                         className="grid h-full w-8 place-items-center text-ink-soft transition-colors hover:text-forest"
                       >
                         −
@@ -220,7 +221,7 @@ export function CartDrawer() {
                       <span className="tnum w-6 text-center text-2xs">{line.qty}</span>
                       <button
                         onClick={() => setQty(p.slug, Math.min(10, line.qty + 1))}
-                        aria-label="Augmenter"
+                        aria-label={tr("Augmenter", "زيادة الكمية")}
                         className="grid h-full w-8 place-items-center text-ink-soft transition-colors hover:text-forest"
                       >
                         +
@@ -228,7 +229,7 @@ export function CartDrawer() {
                     </div>
                     {PRICES_PUBLISHED && (
                       <span className={cx("tnum text-sm", p.compareAt && "text-wine")}>
-                        {formatProductPrice(p.price * line.qty)}
+                        {formatProductPrice(p.price * line.qty, locale)}
                       </span>
                     )}
                   </div>
@@ -239,7 +240,7 @@ export function CartDrawer() {
 
           {suggestions.length > 0 && (
             <section className="mt-2 border-t border-forest/10 px-6 py-6">
-              <p className="eyebrow">Cela se porte bien avec</p>
+              <p className="eyebrow">{tr("Cela se porte bien avec", "عطور مقترحة")}</p>
               <ul className="mt-4 space-y-3">
                 {suggestions.slice(0, 2).map((p) => (
                   <li key={p.slug} className="flex items-center gap-3.5">
@@ -266,7 +267,7 @@ export function CartDrawer() {
                       onClick={() => add(p.slug)}
                       className="shrink-0 border border-forest/20 px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-forest transition-colors hover:bg-forest hover:text-cream"
                     >
-                      Ajouter
+                      {tr("Ajouter", "أضف")}
                     </button>
                   </li>
                 ))}

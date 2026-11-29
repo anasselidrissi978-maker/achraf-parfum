@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...statics.flatMap(([path, priority, changeFrequency]) =>
       localizedEntries(path || "/", priority, changeFrequency),
     ),
-    { url: localizedPageUrl("fr", "/journal"), changeFrequency: "weekly", priority: 0.7 },
+    ...localizedEntries("/journal", 0.7, "weekly"),
     ...products.flatMap((p) =>
       localizedEntries(`/parfum/${p.slug}`, p.isBestSeller ? 0.9 : 0.75, "weekly"),
     ),
@@ -55,11 +55,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...collections.filter((collection) => products.some(collection.filter)).flatMap((c) =>
       localizedEntries(`/collections/${c.slug}`, 0.8, "weekly"),
     ),
-    ...articles.map((a) => ({
-      url: localizedPageUrl("fr", `/journal/${a.slug}`),
-      lastModified: new Date(a.modified ?? a.date),
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    })),
+    ...articles.flatMap((article) =>
+      localizedEntries(`/journal/${article.slug}`, 0.6, "yearly", new Date(article.modified ?? article.date)),
+    ),
   ];
 }

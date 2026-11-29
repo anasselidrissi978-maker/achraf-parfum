@@ -48,10 +48,8 @@ begin
   if p_expected_total is null or p_expected_total < 0 then
     raise exception 'expected_total_required';
   end if;
-  if not (
-    (p_fulfillment_mode = 'domicile' and p_payment_method = 'cash_on_delivery') or
-    (p_fulfillment_mode = 'boutique' and p_payment_method = 'cash')
-  ) then
+  if p_fulfillment_mode is distinct from 'domicile'
+    or p_payment_method is distinct from 'cash_on_delivery' then
     raise exception 'incompatible_payment_method';
   end if;
 
@@ -113,3 +111,9 @@ $$;
 
 revoke all on function public.get_delivery_terms() from public;
 grant execute on function public.get_delivery_terms() to anon, authenticated;
+
+-- The checkout RPC is the only public entry point for new online orders.
+-- The security-definer wrapper can still call the original function.
+revoke execute on function public.create_order(
+  text, text, text, text, text, text, text, text, text, text, jsonb
+) from public, anon, authenticated;

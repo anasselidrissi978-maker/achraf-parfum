@@ -1,3 +1,6 @@
+import type { Locale } from "../locale";
+import { journalAr } from "./journal-ar";
+
 export interface Article {
   slug: string;
   category: "Conseils" | "Guides" | "Tendances" | "Coulisses";
@@ -12,9 +15,9 @@ export interface Article {
 }
 
 /** Original guides. Commercial claims are limited to the current public catalog. */
-export const articles: Article[] = [
+export const articles = [
   {
-    slug: "faire-tenir-son-parfum", category: "Conseils", title: "Comment faire tenir son parfum plus longtemps ?",
+    slug: "faire-tenir-son-parfum" as const, category: "Conseils", title: "Comment faire tenir son parfum plus longtemps ?",
     excerpt: "Peau, application et conservation : des gestes simples pour mieux profiter d’une fragrance, sans promesse de durée universelle.",
     date: "2026-07-18", modified: "2026-11-29", readTime: 4, cover: "/img/products/prive-noir/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -26,7 +29,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "comprendre-familles-olfactives", category: "Guides", title: "Comprendre les familles olfactives pour choisir un parfum",
+    slug: "comprendre-familles-olfactives" as const, category: "Guides", title: "Comprendre les familles olfactives pour choisir un parfum",
     excerpt: "Florales, boisées, ambrées, fraîches : un vocabulaire simple pour lire les fiches parfum et comparer les compositions.",
     date: "2026-06-24", modified: "2026-11-29", readTime: 5, cover: "/img/products/ateeq/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -38,7 +41,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "parfum-alternatif-ce-qu-il-faut-savoir", category: "Guides", title: "Parfum alternatif : comprendre la marque et la référence olfactive",
+    slug: "parfum-alternatif-ce-qu-il-faut-savoir" as const, category: "Guides", title: "Parfum alternatif : comprendre la marque et la référence olfactive",
     excerpt: "Comment distinguer le produit vendu d’une comparaison de senteur et lire une fiche parfum sans confusion.",
     date: "2026-05-30", modified: "2026-11-29", readTime: 4, cover: "/img/products/areebah/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -49,7 +52,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "offrir-un-parfum-sans-se-tromper", category: "Conseils", title: "Comment choisir un parfum à offrir ?",
+    slug: "offrir-un-parfum-sans-se-tromper" as const, category: "Conseils", title: "Comment choisir un parfum à offrir ?",
     excerpt: "Un guide pratique pour choisir un parfum cadeau à partir des goûts de la personne, de l’occasion et du format souhaité.",
     date: "2026-07-02", modified: "2026-11-29", readTime: 4, cover: "/img/products/warda/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -61,7 +64,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "tendances-parfum-2026", category: "Tendances", title: "Parfum en 2026 : comment explorer au-delà des étiquettes",
+    slug: "tendances-parfum-2026" as const, category: "Tendances", title: "Parfum en 2026 : comment explorer au-delà des étiquettes",
     excerpt: "Parfums mixtes, muscs, bois et accords gourmands : des pistes de découverte sans chiffres de vente inventés.",
     date: "2026-07-25", modified: "2026-11-29", readTime: 4, cover: "/img/products/hulm/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -72,7 +75,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "conserver-ses-parfums", category: "Conseils", title: "Comment conserver ses parfums ?",
+    slug: "conserver-ses-parfums" as const, category: "Conseils", title: "Comment conserver ses parfums ?",
     excerpt: "Lumière, chaleur et fermeture du flacon : les principaux réflexes pour préserver une fragrance.",
     date: "2026-06-11", modified: "2026-11-29", readTime: 3, cover: "/img/products/elyssia-scarlet/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -83,7 +86,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "parfum-mixte-comment-choisir", category: "Guides", title: "Parfum mixte : comment choisir selon les notes ?",
+    slug: "parfum-mixte-comment-choisir" as const, category: "Guides", title: "Parfum mixte : comment choisir selon les notes ?",
     excerpt: "Un parfum mixte ne décrit pas une seule odeur. Découvrez comment comparer son ouverture, son cœur et son fond.",
     date: "2026-11-29", readTime: 4, cover: "/img/products/ateeq/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -94,7 +97,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "eau-de-parfum-ou-extrait", category: "Guides", title: "Eau de parfum ou extrait : que signifie l’étiquette ?",
+    slug: "eau-de-parfum-ou-extrait" as const, category: "Guides", title: "Eau de parfum ou extrait : que signifie l’étiquette ?",
     excerpt: "Concentration, volume et notes : trois informations différentes à lire avant de choisir un parfum.",
     date: "2026-11-29", readTime: 4, cover: "/img/products/prive-blue/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -105,7 +108,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "tester-un-parfum-sur-peau", category: "Conseils", title: "Tester un parfum sur papier puis sur peau",
+    slug: "tester-un-parfum-sur-peau" as const, category: "Conseils", title: "Tester un parfum sur papier puis sur peau",
     excerpt: "Comment passer de la première impression à un choix plus sûr avant d’acheter une fragrance.",
     date: "2026-11-29", readTime: 4, cover: "/img/products/majestic-rose/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -116,7 +119,7 @@ export const articles: Article[] = [
     ],
   },
   {
-    slug: "lire-les-notes-d-un-parfum", category: "Guides", title: "Comment lire les notes d’un parfum ?",
+    slug: "lire-les-notes-d-un-parfum" as const, category: "Guides", title: "Comment lire les notes d’un parfum ?",
     excerpt: "Agrumes au départ, fleurs au cœur, bois au fond : comprendre l’évolution d’une fragrance dans le temps.",
     date: "2026-11-29", readTime: 4, cover: "/img/products/imperial-blue/hero.jpg", author: "Achraf Parfum",
     body: [
@@ -126,7 +129,18 @@ export const articles: Article[] = [
       { h: "Notes de fond" }, { p: "Bois, résines, muscs ou vanille peuvent structurer la fin de l’évolution. Un parfum ouvert sur les agrumes peut donc devenir chaud ou doux ensuite. Comparez les trois niveaux sur les fiches des produits disponibles." },
     ],
   },
-];
+] satisfies readonly Article[];
 
 export const journalCategories = [...new Set(articles.map((article) => article.category))];
-export const getArticle = (slug: string) => articles.find((article) => article.slug === slug);
+export type ArticleSlug = (typeof articles)[number]["slug"];
+
+export function getArticle(slug: string, locale: Locale = "fr"): Article | undefined {
+  const article = articles.find((item) => item.slug === slug);
+  if (!article) return undefined;
+  return locale === "ar" ? { ...article, ...journalAr[article.slug], author: "أشرف بارفان" } : article;
+}
+
+export const articleCategory = (category: Article["category"], locale: Locale) =>
+  locale === "fr" ? category : ({
+    Conseils: "نصائح", Guides: "أدلة", Tendances: "اتجاهات", Coulisses: "من داخل المتجر",
+  })[category];

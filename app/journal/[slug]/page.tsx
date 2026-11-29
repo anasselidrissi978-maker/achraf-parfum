@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicCatalog } from "@/lib/public-catalog";
-import { articles, getArticle } from "@/lib/data/journal";
+import { articleCategory, articles, getArticle } from "@/lib/data/journal";
 import { localePath } from "@/lib/locale";
 import { SITE } from "@/lib/nav";
-import { localizedPageUrl } from "@/lib/seo";
+import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
 import { pageLocale } from "@/lib/server-locale";
 import { formatDate } from "@/lib/utils";
 import { ProductRail } from "@/components/product/ProductRail";
@@ -27,14 +27,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const a = getArticle(slug);
-  if (!a) return {};
   const locale = await pageLocale();
+  const a = getArticle(slug, locale);
+  if (!a) return {};
   return {
     title: a.title,
     description: a.excerpt,
-    alternates: { canonical: localizedPageUrl("fr", `/journal/${a.slug}`), languages: { fr: localizedPageUrl("fr", `/journal/${a.slug}`) } },
-    ...(locale === "ar" ? { robots: { index: false, follow: true } } : {}),
+    alternates: { canonical: localizedPageUrl(locale, `/journal/${a.slug}`), languages: localizedAlternates(`/journal/${a.slug}`) },
     openGraph: {
       type: "article",
       url: localizedPageUrl(locale, `/journal/${a.slug}`),
@@ -53,17 +52,19 @@ export default async function ArticlePage({
 }) {
   const { slug } = await params;
   const locale = await pageLocale();
-  const a = getArticle(slug);
+  const tr = (fr: string, ar: string) => locale === "ar" ? ar : fr;
+  const a = getArticle(slug, locale);
   if (!a) notFound();
 
   const { products } = await getPublicCatalog();
   const related = a.slug.includes("mixte") ? products.filter((product) => product.gender === "mixte") : products;
-  const others = articles.filter((x) => x.slug !== slug).sort((x, y) => Number(y.category === a.category) - Number(x.category === a.category)).slice(0, 3);
+  const others = articles.filter((x) => x.slug !== slug).sort((x, y) => Number(y.category === a.category) - Number(x.category === a.category)).slice(0, 3).map((item) => getArticle(item.slug, locale)!);
 
   const schema = {
     "@context": "https://schema.org",
     "@graph": [{
     "@type": "BlogPosting",
+    inLanguage: locale,
     headline: a.title,
     description: a.excerpt,
     image: `${SITE.url}${a.cover}`,
@@ -79,8 +80,8 @@ export default async function ArticlePage({
     }, {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Accueil", item: localizedPageUrl(locale, "/") },
-        { "@type": "ListItem", position: 2, name: "Journal", item: localizedPageUrl(locale, "/journal") },
+        { "@type": "ListItem", position: 1, name: tr("Accueil", "الرئيسية"), item: localizedPageUrl(locale, "/") },
+        { "@type": "ListItem", position: 2, name: tr("Journal", "المجلة"), item: localizedPageUrl(locale, "/journal") },
         { "@type": "ListItem", position: 3, name: a.title, item: localizedPageUrl(locale, `/journal/${a.slug}`) },
       ],
     }],
@@ -88,7 +89,6 @@ export default async function ArticlePage({
 
   return (
     <>
-      {locale === "ar" && <p className="shell pt-5 text-sm text-muted" lang="ar">هذا المقال متوفر حالياً باللغة الفرنسية.</p>}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
@@ -98,19 +98,19 @@ export default async function ArticlePage({
       <header className="shell pb-10 pt-8">
         <Breadcrumbs
           items={[
-            { label: "Accueil", href: "/" },
-            { label: "Journal", href: "/journal" },
-            { label: a.category },
+            { label: tr("Accueil", "الرئيسية"), href: "/" },
+            { label: tr("Journal", "المجلة"), href: "/journal" },
+            { label: articleCategory(a.category, locale) },
           ]}
         />
 
         <Reveal className="mx-auto mt-12 max-w-3xl text-center">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-2xs uppercase tracking-[0.18em]">
-            <span className="text-gold-dark">{a.category}</span>
+            <span className="text-gold-dark">{articleCategory(a.category, locale)}</span>
             <span className="size-1 rotate-45 bg-gold" />
-            <span className="text-muted">{formatDate(a.date)}</span>
+            <span className="text-muted">{formatDate(a.date, locale)}</span>
             <span className="size-1 rotate-45 bg-gold" />
-            <span className="text-muted">{a.readTime} min de lecture</span>
+            <span className="text-muted">{a.readTime} {tr("min de lecture", "دقائق قراءة")}</span>
           </div>
 
           <h1 className="mt-7 text-d2">{a.title}</h1>
@@ -120,7 +120,7 @@ export default async function ArticlePage({
           </p>
 
           <p className="mt-7 text-2xs uppercase tracking-[0.16em] text-faint">
-            Par {a.author}
+            {tr("Par", "بقلم")} {a.author}
           </p>
         </Reveal>
       </header>
@@ -154,7 +154,7 @@ export default async function ArticlePage({
             if (block.quote) {
               return (
                 <Reveal key={i}>
-                  <blockquote className="my-12 border-l-2 border-gold pl-7">
+                  <blockquote className="my-12 border-s-2 border-gold ps-7">
                     <p className="font-display text-[1.65rem] font-light italic leading-snug text-forest">
                       {block.quote}
                     </p>
@@ -192,14 +192,14 @@ export default async function ArticlePage({
           {/* Signature */}
           <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
             <p className="text-sm text-muted">
-              Écrit par <strong className="font-normal text-forest-deep">{a.author}</strong>
+              {tr("Écrit par", "بقلم")} <strong className="font-normal text-forest-deep">{a.author}</strong>
               <br />
               <span className="text-2xs text-faint">
-                Publié le {formatDate(a.date)}
+                {tr("Publié le", "تاريخ النشر")} {formatDate(a.date, locale)}
               </span>
             </p>
             <ButtonLink href={localePath(locale, "/journal")} variant="outline">
-              Tous les articles
+              {tr("Tous les articles", "جميع المقالات")}
             </ButtonLink>
           </div>
         </div>
@@ -208,18 +208,18 @@ export default async function ArticlePage({
       {/* Produits liés */}
       {related.length > 0 && <section className="border-t border-forest/10 bg-cream/40 py-[var(--spacing-section)]">
         <div className="shell">
-          <p className="eyebrow">Pour mettre en pratique</p>
-          <h2 className="mt-3 text-d4">Parfums du catalogue</h2>
+          <p className="eyebrow">{tr("Pour mettre en pratique", "اختيارات من المتجر")}</p>
+          <h2 className="mt-3 text-d4">{tr("Parfums du catalogue", "عطور من المجموعة")}</h2>
           <ProductRail products={related.slice(0, 8)} className="mt-10" />
-          <Link href={localePath(locale, a.slug.includes("mixte") ? "/collections/unisexe" : "/boutique")} className="mt-5 inline-block text-sm text-gold-dark underline underline-offset-4">Voir la collection</Link>
+          <Link href={localePath(locale, a.slug.includes("mixte") ? "/collections/unisexe" : "/boutique")} className="mt-5 inline-block text-sm text-gold-dark underline underline-offset-4">{tr("Voir la collection", "تصفح المجموعة")}</Link>
         </div>
       </section>}
 
       {/* Articles suivants */}
       <section className="section bg-ivory">
         <div className="shell">
-          <p className="eyebrow">Poursuivre la lecture</p>
-          <h2 className="mt-3 text-d4">Dans le même journal</h2>
+          <p className="eyebrow">{tr("Poursuivre la lecture", "تابع القراءة")}</p>
+          <h2 className="mt-3 text-d4">{tr("Dans le même journal", "مقالات أخرى من المجلة")}</h2>
 
           <ul className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-3">
             {others.map((o) => (
@@ -236,7 +236,7 @@ export default async function ArticlePage({
                     />
                   </Link>
                   <p className="mt-4 text-2xs uppercase tracking-[0.16em] text-gold-dark">
-                    {o.category} · {o.readTime} min
+                    {articleCategory(o.category, locale)} · {o.readTime} {tr("min", "دقائق")}
                   </p>
                   <h3 className="mt-2 font-display text-[1.35rem] font-light leading-snug">
                     <Link href={localePath(locale, `/journal/${o.slug}`)} className="link-underline">
@@ -254,7 +254,7 @@ export default async function ArticlePage({
               variant="outline"
               icon={<IconArrowRight width={15} height={15} />}
             >
-              Retour au journal
+              {tr("Retour au journal", "العودة إلى المجلة")}
             </ButtonLink>
           </div>
         </div>
