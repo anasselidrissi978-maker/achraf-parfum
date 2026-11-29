@@ -12,7 +12,7 @@ Branche : `feat/achraf-client-feedback`. Cette branche ne modifie ni les prix ni
 | Blog et guides | Vérifié | Dix guides en français et en arabe. Les deux versions ont une URL canonique propre et des liens de langue réciproques. Les 66 sujets audités figurent dans [l’inventaire](inventaire-blog-reference.csv). Le journal reste géré dans le dépôt. |
 | Politiques indépendantes | Conditions CEO intégrées | Cinq pages FR/AR. Retour sous 48 h pour parfum non ouvert, livraison 20/35 MAD avec délais, gratuité dès 2 articles éligibles hors décants, remboursement/échange et retour payé par Achraf. Les informations légales et conditions non fournies restent absentes. |
 | SEO, responsive et performance | Vérifiés en recette locale | Contrôles des pages, du logo, des catégories et des produits sous Chromium à 390 et 1 440 px. Résultats reproductibles et limites dans [la recette de la PR](qa/pr6/README.md). |
-| Classification des 125 références | Bloquée par source catalogue | Les totaux par marque sont fournis par le CEO, mais aucun export exploitable des 125 slugs, noms, catégories ou sources fabricant n’est présent dans le dépôt et aucune base Supabase de recette hébergée n’est identifiée. Aucun parfum n’est classé sans preuve. |
+| Classification des 125 références | Inventaire public terminé, validation éditoriale requise | 125 fiches publiques récupérées depuis le sitemap, avec 26 IBRAQ, 13 GISSAH, 39 Gulf Orchid, 24 Maison Asrar, 22 Riiffs Perfumes et 1 NUSUK. Voir `docs/catalogue/classification-125.csv`. |
 
 ## Fiche Google et avis réels
 
@@ -37,4 +37,4 @@ Le retrait en magasin et son mode de paiement sont supprimés des nouvelles comm
 
 ## Vérifications et décision de mise en ligne
 
-Les preuves se trouvent dans [la recette de la PR](qa/pr6/README.md). **NO-GO production maintenu.** Les conditions commerciales, la migration sur la future base cible et la vérification dans une recette Supabase hébergée restent nécessaires avant mise en ligne. Aucune dépense ni activation d’API payante. Aucune écriture sur la base de production.
+Les preuves se trouvent dans [la recette de la PR](qa/pr6/README.md). **NO-GO production maintenu.** La recette locale est l’environnement de test autorisé ; la migration finale doit attendre une sauvegarde vérifiée, une procédure de rollback relue et le GO CEO. Aucune dépense ni activation d’API payante. Aucune écriture sur la base de production.
