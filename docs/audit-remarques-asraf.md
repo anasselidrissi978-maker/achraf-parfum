@@ -10,12 +10,12 @@ Branche : `feat/achraf-client-feedback`. Cette branche ne modifie ni les prix ni
 | FAQ accueil et page dédiée | Terminé | Dix questions à l'accueil, douze dans `lib/data/faq.ts`, accordéons FR/AR et liens vers les politiques. |
 | Checkout FR/AR sur une page | Vérifié en recette locale | La livraison à domicile et le paiement en espèces à la livraison sont les seuls modes proposés. Le formulaire, ses erreurs et la confirmation sont traduits. Le retrait est rejeté par l’action serveur et par PostgreSQL. Le test inclut un ancien enregistrement et son historique. |
 | Blog et guides | Vérifié | Dix guides en français et en arabe. Les deux versions ont une URL canonique propre et des liens de langue réciproques. Les 66 sujets audités figurent dans [l’inventaire](inventaire-blog-reference.csv). Le journal reste géré dans le dépôt. |
-| Politiques indépendantes | Pages prêtes, conditions à valider | Cinq pages FR/AR. Les formulations suivent les éléments vérifiés dans le dépôt. Les pages restent hors index jusqu’à validation commerciale. |
+| Politiques indépendantes | Conditions CEO intégrées | Cinq pages FR/AR. Retour sous 48 h pour parfum non ouvert, livraison 20/35 MAD avec délais, gratuité dès 2 articles éligibles hors décants, remboursement/échange et retour payé par Achraf. Les informations légales et conditions non fournies restent absentes. |
 | SEO, responsive et performance | Vérifiés en recette locale | Contrôles des pages, du logo, des catégories et des produits sous Chromium à 390 et 1 440 px. Résultats reproductibles et limites dans [la recette de la PR](qa/pr6/README.md). |
 
 ## Fiche Google et avis réels
 
-La page `/connect` contient `https://g.page/r/Cf2uKzKFmGiMEAE/review` et l'identifiant de lieu `ChIJD8be9YYtpg0R_a4rMoWYaIw`. La section actuelle propose « Voir la fiche Google » et « Laisser un avis », sans données inventées.
+La fiche officielle identifiée est « Achraf Parfum », place ID `ChIJD8be9YYtpg0R_a4rMoWYaIw`, adresse 19/3 Lotissement Essafa, Oulfa, Casablanca 20260. La page `/connect` contient le lien d'avis `https://g.page/r/Cf2uKzKFmGiMEAE/review` et la section actuelle propose « Voir la fiche Google » et « Laisser un avis », sans données inventées.
 
 L'API officielle Google Business Profile permet de lire les avis, leur nombre et la note moyenne avec un projet approuvé et une autorisation OAuth de gestion de la fiche. La disponibilité de l'accès gestionnaire ne fournit pas à elle seule les identifiants OAuth à l'application. L'API Places est facturable pour les champs d'avis. Aucun service payant ni widget tiers n'a été activé. Sources : [Google Business Profile Reviews](https://developers.google.com/my-business/reference/rest/v4/accounts.locations.reviews/list), [mise en place de l'API](https://developers.google.com/my-business/content/basic-setup), [tarification des champs Places](https://developers.google.com/maps/documentation/places/web-service/place-details).
 
@@ -23,9 +23,9 @@ L'API officielle Google Business Profile permet de lire les avis, leur nombre et
 
 | À faire valider | Décision attendue du client |
 |---|---|
-| Livraison | Zones desservies, transporteurs, délais d’expédition et de livraison par zone, frais réels et seuil de gratuité. Confirmer le barème de `store_settings` avant publication. Le barème de recette de 35 MAD et son seuil de 500 MAD ne constituent pas une validation commerciale. |
+| Livraison | Zones desservies, transporteurs et délais d’expédition non fournis. Le barème publié est Casablanca 20 MAD / hors Casablanca 35 MAD, gratuité dès 2 articles éligibles hors décants. |
 | Annulations | Canal de demande, étape limite de traitement, prise en charge et conséquences si le colis est déjà parti. |
-| Retours | Éligibilité des parfums scellés, ouverts ou utilisés et des décants, délai, point de départ, démarche, adresse de retour et coûts de renvoi. |
+| Retours | Délai et éligibilité intégrés : 48 h pour parfum non ouvert ; parfums ouverts refusés sauf défaut/erreur et droits légaux. Les modalités propres aux décants restent à préciser. |
 | Colis non conforme | Délai de signalement, justificatifs, frais et procédure de traitement pour un colis endommagé, un article erroné ou manquant. |
 | Remboursements | Mode de remboursement après paiement à la livraison, délais, point de départ, frais remboursables et cas de remboursement partiel. |
 | Garantie et authenticité | Preuves ou engagements que la boutique souhaite publier, traitement d’une contestation et interlocuteur. |

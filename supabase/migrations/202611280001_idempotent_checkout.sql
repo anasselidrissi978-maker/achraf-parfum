@@ -42,6 +42,7 @@ declare
   v_existing public.order_requests%rowtype;
   v_created record;
   v_final record;
+  v_eligible_count integer := 0;
 begin
   if p_request_key is null then
     raise exception 'request_key_required';
@@ -80,18 +81,24 @@ begin
     p_payment_method, p_shipping_address, p_order_city, p_notes,
     p_fulfillment_mode, p_items
   );
+  select coalesce(sum((line->>'quantity')::integer) filter (
+    where lower(coalesce(c.slug, '') || ' ' || coalesce(c.name, '') || ' ' || p.name) !~ 'decant|décant'
+  ), 0)::integer
+  into v_eligible_count
+  from jsonb_array_elements(p_items) line
+  join public.products p on p.slug = line->>'slug'
+  left join public.categories c on c.id = p.category_id;
   -- Commercial delivery rules confirmed by Achraf: Casablanca 20 MAD,
   -- elsewhere 35 MAD, free from two items. Keep the legacy function intact
   -- for historical orders, then normalize only this new online order.
   update public.orders
   set delivery_fee = case
-      when jsonb_array_length(p_items) > 0
-        and (select coalesce(sum((line->>'quantity')::integer), 0) from jsonb_array_elements(p_items) line) >= 2 then 0
+      when v_eligible_count >= 2 then 0
       when lower(trim(p_order_city)) ~ '(casablanca|casa|الدار البيضاء)' then 20
       else 35
     end,
     total = subtotal + case
-      when (select coalesce(sum((line->>'quantity')::integer), 0) from jsonb_array_elements(p_items) line) >= 2 then 0
+      when v_eligible_count >= 2 then 0
       when lower(trim(p_order_city)) ~ '(casablanca|casa|الدار البيضاء)' then 20
       else 35
     end

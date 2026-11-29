@@ -5,6 +5,15 @@ export type DeliveryQuote = {
   delay: string;
 };
 
+/** Only an explicit decant label excludes a line; size alone is never guessed. */
+export function isEligibleForFreeDelivery(product: { category?: string; categoryLabel?: string; name?: string }) {
+  return !/decant|décant/i.test(`${product.category ?? ""} ${product.categoryLabel ?? ""} ${product.name ?? ""}`);
+}
+
+export function eligibleItemCount(items: { product: Parameters<typeof isEligibleForFreeDelivery>[0]; qty: number }[]) {
+  return items.reduce((n, item) => n + (isEligibleForFreeDelivery(item.product) ? item.qty : 0), 0);
+}
+
 const CASABLANCA = /\b(casablanca|casa|الدار البيضاء)\b/i;
 
 export function quoteDelivery(city: string, itemCount: number): DeliveryQuote {

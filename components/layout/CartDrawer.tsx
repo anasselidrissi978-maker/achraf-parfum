@@ -15,6 +15,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { IconBag, IconClose } from "@/components/ui/Icons";
 import { Drawer } from "@/components/ui/Overlay";
 import { EmptyState } from "@/components/ui/misc";
+import { eligibleItemCount } from "@/lib/delivery";
 
 export function useCartTotals() {
   const lines = useCart((s) => s.lines);
@@ -35,7 +36,8 @@ export function useCartTotals() {
     const couponValue = Math.round((subtotal * pct) / 100);
     const afterCoupon = subtotal - couponValue;
     const freeFromItems = deliveryTerms?.freeFromItems ?? 2;
-    const shipping = items.length === 0 || items.reduce((n, x) => n + x.line.qty, 0) >= freeFromItems ? 0 : null;
+    const eligibleCount = eligibleItemCount(items.map(({ line, product }) => ({ product, qty: line.qty })));
+    const shipping = items.length === 0 || eligibleCount >= freeFromItems ? 0 : null;
     return {
       items,
       count: items.reduce((n, x) => n + x.line.qty, 0),
@@ -45,6 +47,7 @@ export function useCartTotals() {
       pct,
       shipping,
       freeFromItems,
+      eligibleCount,
       quoteFromDatabase: deliveryTerms !== null,
       total: shipping === null ? afterCoupon : afterCoupon + shipping,
       shippingKnown: shipping !== null,
@@ -68,7 +71,7 @@ export function CartDrawer() {
     return crossSell(first, 4).filter((p) => !t.items.some((i) => i.product.slug === p.slug));
   }, [t.items]);
 
-  const progress = t.freeFromItems ? Math.min(100, (t.count / t.freeFromItems) * 100) : 0;
+  const progress = t.freeFromItems ? Math.min(100, (t.eligibleCount / t.freeFromItems) * 100) : 0;
 
   return (
     <Drawer
@@ -141,9 +144,9 @@ export function CartDrawer() {
           {PRICES_PUBLISHED && t.quoteFromDatabase ? (
             <div className="border-b border-forest/10 bg-forest-tint/50 px-6 py-4">
               <p className="text-2xs text-forest">
-                {t.count < t.freeFromItems ? (
+                {t.eligibleCount < t.freeFromItems ? (
                   <>
-                    {tr(`Ajoutez ${t.freeFromItems - t.count} article(s) pour la livraison offerte`, `أضف ${t.freeFromItems - t.count} منتجاً للتوصيل المجاني`)}
+                    {tr(`Ajoutez ${t.freeFromItems - t.eligibleCount} article(s) éligible(s) pour la livraison offerte`, `أضف ${t.freeFromItems - t.eligibleCount} منتجاً مؤهلاً للتوصيل المجاني`)}
                   </>
                 ) : (
                   <>{tr("Livraison offerte débloquée ✦", "التوصيل مجاني")}</>

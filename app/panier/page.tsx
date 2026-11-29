@@ -39,7 +39,7 @@ export default function PanierPage() {
     );
   }, [t.items]);
 
-  const progress = t.freeFromItems ? Math.min(100, (t.count / t.freeFromItems) * 100) : 0;
+  const progress = t.freeFromItems ? Math.min(100, (t.eligibleCount / t.freeFromItems) * 100) : 0;
 
   return (
     <>
@@ -79,9 +79,9 @@ export default function PanierPage() {
                       Nous vous confirmons le montant total et les frais de livraison sur
                       WhatsApp.
                     </>
-                  ) : t.count < t.freeFromItems ? (
+                  ) : t.eligibleCount < t.freeFromItems ? (
                     <>
-                      Ajoutez encore {t.freeFromItems - t.count} article(s) pour bénéficier de la livraison offerte.
+                      Ajoutez encore {t.freeFromItems - t.eligibleCount} article(s) éligible(s) pour bénéficier de la livraison offerte.
                     </>
                   ) : (
                     <>✦ Livraison offerte — vous y êtes.</>
