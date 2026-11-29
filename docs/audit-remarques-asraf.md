@@ -16,9 +16,9 @@ Branche : `feat/achraf-client-feedback`. Cette branche ne modifie ni les prix ni
 
 ## Fiche Google et avis réels
 
-La fiche officielle identifiée est « Achraf Parfum », place ID `ChIJD8be9YYtpg0R_a4rMoWYaIw`, adresse 19/3 Lotissement Essafa, Oulfa, Casablanca 20260. La page `/connect` contient le lien d'avis `https://g.page/r/Cf2uKzKFmGiMEAE/review` et la section actuelle propose « Voir la fiche Google » et « Laisser un avis », sans données inventées.
+La fiche officielle identifiée est « Achraf Parfum », place ID `ChIJD8be9YYtpg0R_a4rMoWYaIw`, adresse 19/3 Lotissement Essafa, Oulfa, Casablanca 20260. La page `/connect` contient le lien d'avis `https://g.page/r/Cf2uKzKFmGiMEAE/review`. L’accueil affiche désormais une section compacte « Nos avis Google » / « آراءنا على Google » avec un bouton unique vers la fiche officielle, sans note ni commentaire copié.
 
-L'API officielle Google Business Profile permet de lire les avis, leur nombre et la note moyenne avec un projet approuvé et une autorisation OAuth de gestion de la fiche. La disponibilité de l'accès gestionnaire ne fournit pas à elle seule les identifiants OAuth à l'application. L'API Places est facturable pour les champs d'avis. Aucun service payant ni widget tiers n'a été activé. Sources : [Google Business Profile Reviews](https://developers.google.com/my-business/reference/rest/v4/accounts.locations.reviews/list), [mise en place de l'API](https://developers.google.com/my-business/content/basic-setup), [tarification des champs Places](https://developers.google.com/maps/documentation/places/web-service/place-details).
+L’intégration API Google Business Profile/OAuth est abandonnée sur décision CEO. Aucun service payant, widget tiers, note ou témoignage n’est utilisé.
 
 ## Conditions à faire confirmer par Achraf Parfum
 

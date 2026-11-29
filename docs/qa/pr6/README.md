@@ -8,6 +8,7 @@ Statut de livraison : **NO-GO production**. Cette recette reste sur la branche `
 - Parcours navigateur Chromium, desktop 1440 px et mobile simulé 390 px : accueil, catégories, fiche produit, panier, checkout FR/AR et confirmation.
 - Checkout : livraison à domicile uniquement, paiement à la livraison, adresse/ville/téléphone/CGV obligatoires, double-clic et répétition de requête idempotents, total falsifié et anciens champs pickup refusés sans écriture.
 - Journal arabe : index, 10 articles, titres/extraits/corps, canonical, hreflang et sitemap.
+- Avis Google : section compacte FR/AR vérifiée à 390 px et 1440 px ; le bouton unique contient le Place ID officiel et ouvre Google Maps en HTTP 200. Aucun avis, note ou API n’est intégré. Captures `apres-google-fr-mobile.jpg`, `apres-google-fr-desktop.jpg`, `apres-google-ar-mobile.jpg`, `apres-google-ar-desktop.jpg`.
 - Navigation FR/AR : FAQ, cinq politiques, carrousel journal, aucune erreur JavaScript.
 - Migration SQL appliquée uniquement à la base locale isolée `achraf_pr6_recette`; historique d’une ancienne commande vérifié après migration.
 - Panier mixte/éligibilité : un panier de 2 décants de recette reste facturé 35 MAD hors Casablanca ; les décants ne déclenchent pas la gratuité.
