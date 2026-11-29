@@ -156,10 +156,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const cookieStore = await cookies();
   const headerStore = await headers();
   const isAdmin = headerStore.get("x-achraf-admin") === "1";
-  const locale = isAdmin
+  const isConnect = headerStore.get("x-achraf-connect") === "1";
+  const locale = isAdmin || isConnect
     ? "fr"
     : getPreferredLocale(headerStore, cookieStore.get(LOCALE_COOKIE)?.value);
-  const [catalog, deliveryTerms] = isAdmin
+  const [catalog, deliveryTerms] = isAdmin || isConnect
     ? [null, null]
     : await Promise.all([getPublicCatalog(), getPublicDeliveryTerms()]);
 
@@ -178,6 +179,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {isAdmin ? (
           children
+        ) : isConnect ? (
+          <>
+            {children}
+            <AnalyticsConsent />
+          </>
         ) : (
           <CatalogProvider catalog={catalog!} deliveryTerms={deliveryTerms}>
             <script

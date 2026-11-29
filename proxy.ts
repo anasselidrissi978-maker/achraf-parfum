@@ -53,6 +53,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Page utilitaire des cartes NFC : URL courte, sans préfixe de langue.
+  if (pathname === "/connect") {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-achraf-connect", "1");
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+  if (/^\/(?:fr|ar)\/connect\/?$/.test(pathname)) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/connect";
+    destination.search = "";
+    return NextResponse.redirect(destination, 301);
+  }
+
   // L'ancienne page éditoriale IBRAQ n'existe plus. Rediriger avant la
   // réécriture de locale évite un passage par /maisons/[slug].
   const legacyIbraq = pathname.match(/^\/(fr|ar)\/maisons\/ibraq\/?$/);
