@@ -100,9 +100,9 @@ export const CONTACT = {
   /** Format schema.org — sept jours sur sept. */
   openingHours: "Mo-Su 10:30-23:00",
 
-  instagram: "https://instagram.com/achrafparfum",
-  tiktok: "https://tiktok.com/@achrafparfum",
-  facebook: "https://facebook.com/achrafparfum",
+  instagram: "https://www.instagram.com/achraf_parfum7/",
+  tiktok: "https://www.tiktok.com/@achraf.parfum.7",
+  facebook: "",
 };
 
 export const SITE = {
