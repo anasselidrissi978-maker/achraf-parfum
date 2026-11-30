@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/supabase/database.types";
-import { getHouse } from "@/lib/catalog";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 import { CATALOG_PAGE_SIZE, hasCatalogFilters, parseCatalogPage } from "@/lib/catalog-pagination";
+import { BRAND_ORDER } from "@/lib/brand-order";
 
 const LOCALES = ["fr", "ar"] as const;
 const DEFAULT_LOCALE = "fr" as const;
@@ -14,7 +14,6 @@ const LOCALE_COOKIE = "achraf_locale";
 const LEGACY_HOUSE_BRANDS: Record<string, string> = {
   riiffs: "riiffs-perfumes",
   nusuk: "sunuk",
-  "gulf-orchid": "gulf-orchid",
   asrar: "maison-asrar",
 };
 
@@ -75,20 +74,48 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destination, 301);
   }
 
-  // Conserver les pages éditoriales encore actives. Une ancienne marque qui
-  // possède des produits mène directement à sa sélection filtrée ; les autres
-  // slugs reçoivent une vraie 404 plutôt qu'une redirection vers toute la boutique.
+  // Les alias historiques restent valides. Les slugs actuels sont résolus
+  // par la page de marque à partir du catalogue public.
   const houseMatch = pathname.match(/^\/(fr|ar)\/maisons\/([^/]+)\/?$/);
-  if (houseMatch && !getHouse(houseMatch[2])) {
-    const brandSlug = LEGACY_HOUSE_BRANDS[houseMatch[2]];
-    if (brandSlug) {
-      const destination = request.nextUrl.clone();
-      destination.pathname = `/${houseMatch[1]}/boutique`;
-      destination.searchParams.set("maison", brandSlug);
-      return NextResponse.redirect(destination, 301);
-    }
+  const brandSlug = houseMatch ? LEGACY_HOUSE_BRANDS[houseMatch[2]] : undefined;
+  if (houseMatch && brandSlug) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = `/${houseMatch[1]}/boutique`;
+    destination.searchParams.set("maison", brandSlug);
+    return NextResponse.redirect(destination, 301);
+  }
 
-    return publicNotFound(request, houseMatch[1]);
+  if (houseMatch) {
+    const [, locale, slug] = houseMatch;
+    if (!/^[a-z0-9-]+$/.test(slug)) return publicNotFound(request, locale);
+    // The CEO-approved brand directory includes empty collections; let the
+    // page render its localized “bientôt disponible” state for those slugs.
+    const isApprovedBrand = BRAND_ORDER.some((brand) => brand.slug === slug);
+    if (!isApprovedBrand && !isSupabaseConfigured) return publicNotFound(request, locale);
+    if (isApprovedBrand) {
+      // Continue to the normal locale rewrite below; empty brands are valid.
+    } else {
+
+    const url = new URL("/rest/v1/products", supabaseUrl);
+    url.searchParams.set("select", "id,brands!inner(id)");
+    url.searchParams.set("brands.slug", `eq.${slug}`);
+    url.searchParams.set("brands.is_active", "eq.true");
+    url.searchParams.set("is_active", "eq.true");
+    url.searchParams.set("availability", "neq.draft");
+    url.searchParams.set("limit", "1");
+    try {
+      const result = await fetch(url, {
+        headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` },
+      });
+      if (!result.ok) throw new Error("Brand unavailable");
+      if (!(await result.json()).length) return publicNotFound(request, locale);
+    } catch {
+      return new NextResponse("Catalogue temporairement indisponible", {
+        status: 503,
+        headers: { "Retry-After": "60" },
+      });
+    }
+    }
   }
 
   // Une 404 déclenchée dans la page peut être streamée après les en-têtes HTTP

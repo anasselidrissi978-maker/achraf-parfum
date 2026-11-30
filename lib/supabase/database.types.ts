@@ -89,6 +89,7 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      get_delivery_terms: { Args: Record<PropertyKey, never>; Returns: { delivery_fee: number; free_delivery_from: number | null }[] };
       create_order: {
         Args: {
           p_full_name: string;
@@ -102,6 +103,30 @@ export interface Database {
           p_notes: string | null;
           p_fulfillment_mode: "domicile" | "boutique";
           p_items: Json;
+        };
+        Returns: {
+          order_id: string;
+          order_number: string;
+          order_subtotal: number;
+          order_delivery_fee: number;
+          order_total: number;
+        }[];
+      };
+      create_order_once: {
+        Args: {
+          p_request_key: string;
+          p_full_name: string;
+          p_phone: string;
+          p_email: string | null;
+          p_customer_address: string | null;
+          p_customer_city: string | null;
+          p_payment_method: string | null;
+          p_shipping_address: string | null;
+          p_order_city: string | null;
+          p_notes: string | null;
+          p_fulfillment_mode: "domicile" | "boutique";
+          p_items: Json;
+          p_expected_total: number;
         };
         Returns: {
           order_id: string;

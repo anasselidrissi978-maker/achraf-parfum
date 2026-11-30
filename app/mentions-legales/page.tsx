@@ -33,9 +33,9 @@ const SECTIONS = [
     id: "marques",
     title: "Marques citées & propriété intellectuelle",
     body: [
-      "Les parfums proposés sur ce site sont des créations originales des maisons RiiFFS, Nusuk, Riviera de Milán, Gulf Orchid et Maison Asrar, commercialisées sous leurs propres noms, flacons et emballages.",
+      "Le catalogue présente des parfums de plusieurs marques. La marque de chaque produit est indiquée sur sa fiche et les références proposées peuvent évoluer.",
       "Les marques de créateurs mentionnées sur les fiches produit (Dior, Chanel, Creed, Xerjoff, Parfums de Marly, Maison Francis Kurkdjian, et autres) le sont exclusivement à titre de référence olfactive descriptive, afin d'aider le client à situer un accord. Cette utilisation relève de l'usage nominatif à visée informative.",
-      `${SITE.name} n'est affilié, associé, autorisé ni sponsorisé par aucune de ces marques, et ne prétend en aucun cas commercialiser leurs produits. Toutes les marques citées demeurent la propriété exclusive de leurs titulaires respectifs.`,
+      "Une comparaison olfactive ne désigne pas le fabricant de la référence vendue. Chaque marque citée demeure la propriété de son titulaire.",
       "L'ensemble des contenus de ce site — textes, photographies retouchées, identité visuelle, code — est protégé. Toute reproduction sans autorisation écrite est interdite.",
     ],
   },
@@ -43,13 +43,13 @@ const SECTIONS = [
     id: "cgv",
     title: "Conditions générales de vente",
     body: [
-      "Prix — Les prix sont indiqués en dirhams marocains (MAD), toutes taxes comprises. Les frais de livraison sont précisés avant la validation de la commande.",
-      "Commande — La commande est ferme après validation de l'étape de paiement. Un e-mail de confirmation reprenant le détail est envoyé au client.",
-      "Paiement — Paiement à la livraison en espèces, carte bancaire en ligne via une plateforme sécurisée avec protocole 3D Secure, ou virement bancaire. Aucune donnée bancaire n'est stockée sur nos serveurs.",
-      "Livraison — Expédition sous 24 heures ouvrées depuis Casablanca. Délai de livraison de 24 à 72 heures selon la ville. Les délais sont indicatifs et n'engagent pas la responsabilité du vendeur en cas de retard du transporteur.",
-      "Droit de rétractation — Le client dispose de 14 jours à compter de la réception pour retourner un article, à condition que le flacon soit scellé et l'emballage d'origine intact. Pour des raisons d'hygiène et de sécurité sanitaire, un flacon descellé ne peut être repris.",
-      "Produits défectueux — En cas de défaut avéré (flacon endommagé, vaporisateur défectueux, contenance non conforme), le produit est remplacé ou remboursé intégralement, frais de retour à notre charge.",
-      "Garantie légale — Les produits bénéficient de la garantie légale de conformité prévue par la législation marocaine en vigueur.",
+      "Prix — Les montants publiés sont indiqués en dirhams marocains (MAD). Le récapitulatif de commande affiche les frais de livraison applicables avant validation.",
+      "Commande — La commande est enregistrée après validation du formulaire. Le récapitulatif et la référence s’affichent sur la page de confirmation.",
+      "Paiement — Le paiement en espèces à la livraison est proposé pour les commandes en ligne. Le site ne propose pas de paiement par carte en ligne.",
+      "Livraison — Les délais dépendent de la destination et du transporteur. Demandez une estimation à la boutique avant de commander. Les modalités détaillées figurent sur la page dédiée.",
+      "Retours — Contactez la boutique avant tout renvoi. Les conditions propres aux parfums et décants doivent être confirmées. Les droits prévus par la législation marocaine restent applicables.",
+      "Produits défectueux ou erronés — Signalez le problème avec le numéro de commande et des photos. La solution applicable sera confirmée après examen, sous réserve de vos droits légaux.",
+      "Droits du consommateur — Les droits prévus par la législation marocaine restent applicables. Contactez la boutique pour signaler un produit non conforme ou défectueux.",
     ],
   },
   {
@@ -101,7 +101,7 @@ export default function MentionsPage() {
             <span className="display-italic text-gold-dark">confidentialité</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base text-muted">
-            Dernière mise à jour&nbsp;: août 2026. Certaines mentions sont à compléter avant
+            Dernière mise à jour&nbsp;: novembre 2026. Certaines mentions sont à compléter avant
             la mise en production du site.
           </p>
         </Reveal>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { headers, cookies } from "next/headers";
 import { cormorant, inter } from "@/lib/fonts";
 import { CartDrawer } from "@/components/layout/CartDrawer";
@@ -31,6 +32,8 @@ import {
 } from "@/lib/seo";
 import { translations } from "@/lib/translation";
 import { getPublicCatalog } from "@/lib/public-catalog";
+import { getPublicDeliveryTerms } from "@/lib/delivery-terms";
+import { consentBootstrap } from "@/lib/ga4";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,9 +62,8 @@ export async function generateMetadata(): Promise<Metadata> {
       "parfum Casablanca",
       "parfum homme",
       "parfum femme",
-      "parfum designer",
-      "parfum de niche",
-      "dupes originales",
+      "parfum multimarque Maroc",
+      "parfum mixte",
       "IBRAQ Maroc",
     ],
     alternates: {
@@ -81,7 +83,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: HERO_SHARE_IMAGE,
           width: 1200,
           height: 630,
-          alt: "Achraf Parfum et la collection IBRAQ",
+          alt: "Achraf Parfum, parfumerie multimarque à Casablanca",
         },
       ],
     },
@@ -119,7 +121,7 @@ const globalSchema = {
       name: SITE.name,
       description: SEO_DESCRIPTION,
       url: SITE.url,
-      logo: `${SITE.url}/icon`,
+      logo: `${SITE.url}/brand/achraf-parfum-light.svg`,
       image: `${SITE.url}${HERO_SHARE_IMAGE}`,
       telephone: CONTACT.phone,
       email: CONTACT.email,
@@ -158,7 +160,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = isAdmin || isConnect
     ? "fr"
     : getPreferredLocale(headerStore, cookieStore.get(LOCALE_COOKIE)?.value);
-  const catalog = isAdmin || isConnect ? null : await getPublicCatalog();
+  const [catalog, deliveryTerms] = isAdmin || isConnect
+    ? [null, null]
+    : await Promise.all([getPublicCatalog(), getPublicDeliveryTerms()]);
 
   return (
     <html
@@ -167,6 +171,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${inter.variable}`}
     >
+      {!isAdmin && (
+        <Script id="achraf-ga4-consent-default" strategy="beforeInteractive">
+          {consentBootstrap}
+        </Script>
+      )}
       <body>
         {isAdmin ? (
           children
@@ -176,7 +185,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AnalyticsConsent />
           </>
         ) : (
-          <CatalogProvider catalog={catalog!}>
+          <CatalogProvider catalog={catalog!} deliveryTerms={deliveryTerms}>
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(globalSchema) }}

@@ -8,12 +8,15 @@ import { Accordion } from "@/components/ui/Accordion";
 import { IconArrowRight, IconWhatsapp } from "@/components/ui/Icons";
 import { Breadcrumbs } from "@/components/ui/misc";
 import { Reveal } from "@/components/ui/Reveal";
+import { localePath } from "@/lib/locale";
+import { policies } from "@/lib/data/policies";
 
-export const metadata: Metadata = {
-  title: "Questions fréquentes",
-  description:
-    "Authenticité, livraison, paiement, retours, conservation : toutes les réponses sur les parfums Achraf Parfum et nos conditions de vente au Maroc.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await pageLocale();
+  return locale === "ar"
+    ? { title: "الأسئلة الشائعة", description: "إجابات عن العطور والتوصيل والدفع والإرجاع لدى أشرف بارفان." }
+    : { title: "Questions fréquentes", description: "Réponses sur les parfums, la livraison, le paiement et les retours chez Achraf Parfum au Maroc." };
+}
 
 const anchors: Record<string, string> = {
   "Nos produits": "produits",
@@ -32,11 +35,11 @@ export default async function FaqPage() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    url: `${SITE.url}/faq`,
+    url: `${SITE.url}${localePath(locale, "/faq")}`,
     mainEntity: faq.map((f) => ({
       "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
+      name: locale === "ar" ? f.qAr : f.q,
+      acceptedAnswer: { "@type": "Answer", text: locale === "ar" ? f.aAr : f.a },
     })),
   };
 
@@ -124,8 +127,8 @@ export default async function FaqPage() {
                         .filter((f) => f.group === g)
                         .map((f) => ({
                           id: f.id,
-                          title: f.q,
-                          content: <p>{f.a}</p>,
+                          title: locale === "ar" ? f.qAr : f.q,
+                          content: <p>{locale === "ar" ? f.aAr : f.a}</p>,
                         }))}
                     />
                   </div>
@@ -134,6 +137,13 @@ export default async function FaqPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="shell pb-14">
+        <h2 className="text-d4">{locale === "ar" ? "سياسات المتجر" : "Politiques de la boutique"}</h2>
+        <ul className="mt-5 flex flex-wrap gap-3">
+          {policies.map((policy) => <li key={policy.slug}><Link href={localePath(locale, `/politiques/${policy.slug}`)} className="inline-flex min-h-11 items-center border border-forest/15 px-4 text-sm text-forest-deep hover:border-gold-dark">{locale === "ar" ? policy.titleAr : policy.title}</Link></li>)}
+        </ul>
       </section>
 
       {/* Aide complémentaire */}

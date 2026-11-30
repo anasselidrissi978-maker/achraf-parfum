@@ -1,293 +1,146 @@
+import type { Locale } from "../locale";
+import { journalAr } from "./journal-ar";
+
 export interface Article {
   slug: string;
   category: "Conseils" | "Guides" | "Tendances" | "Coulisses";
   title: string;
   excerpt: string;
   date: string;
+  modified?: string;
   readTime: number;
   cover: string;
   author: string;
-  /** Corps en blocs simples — rendu par le composant Article. */
   body: ({ h?: string; p?: string; quote?: string; list?: string[] })[];
 }
 
-export const articles: Article[] = [
+/** Original guides. Commercial claims are limited to the current public catalog. */
+export const articles = [
   {
-    slug: "faire-tenir-son-parfum",
-    category: "Conseils",
-    title: "Pourquoi votre parfum ne tient pas — et comment y remédier",
-    excerpt:
-      "Ce n'est presque jamais la faute du parfum. Sept gestes qui changent tout, testés en boutique sur des centaines de clients.",
-    date: "2026-07-18",
-    readTime: 6,
-    cover: "/img/products/prive-noir/hero.jpg",
-    author: "L'équipe Achraf Parfum",
+    slug: "faire-tenir-son-parfum" as const, category: "Conseils", title: "Comment faire tenir son parfum plus longtemps ?",
+    excerpt: "Peau, application et conservation : des gestes simples pour mieux profiter d’une fragrance, sans promesse de durée universelle.",
+    date: "2026-07-18", modified: "2026-11-29", readTime: 4, cover: "/img/products/prive-noir/hero.jpg", author: "Achraf Parfum",
     body: [
-      {
-        p: "« Il ne tient pas sur moi. » C'est la phrase que nous entendons le plus souvent. Dans neuf cas sur dix, le parfum n'est pas en cause : c'est la manière dont il est porté.",
-      },
-      { h: "1. Une peau sèche ne retient rien" },
-      {
-        p: "Le parfum a besoin de gras pour s'accrocher. Sur une peau déshydratée, les molécules s'évaporent presque aussitôt. Appliquez une crème neutre — non parfumée — sur les zones où vous vaporisez, cinq minutes avant. Vous gagnerez facilement deux heures de tenue.",
-      },
-      { h: "2. Vous frottez vos poignets" },
-      {
-        p: "Le geste est presque universel, et il est contre-productif. La friction chauffe et casse les notes de tête, qui disparaissent alors en quelques minutes au lieu de se déployer. Vaporisez, puis laissez sécher à l'air.",
-      },
-      { h: "3. Vous vaporisez trop près" },
-      {
-        p: "À moins de dix centimètres, le parfum se dépose en gouttelettes concentrées au lieu de se diffuser en voile. Tenez le flacon à quinze ou vingt centimètres.",
-      },
-      { h: "4. Vous oubliez les vêtements" },
-      {
-        p: "Les fibres retiennent le parfum bien plus longtemps que la peau. Une vaporisation sur le col ou l'écharpe et votre sillage traverse la journée. Prudence toutefois avec la soie et les tissus clairs : certains fonds ambrés peuvent tacher.",
-      },
-      { h: "5. Vous vous êtes habitué·e" },
-      {
-        p: "L'anosmie de familiarité : votre cerveau filtre les odeurs constantes. Vous ne sentez plus votre parfum alors que les autres, eux, le sentent parfaitement. Demandez à quelqu'un avant de conclure qu'il a disparu.",
-      },
-      { h: "6. La concentration ne correspond pas à votre attente" },
-      {
-        p: "Une eau de toilette tient trois à cinq heures. Une eau de parfum, six à huit. Un extrait, huit à douze. Si vous attendez une tenue de soirée, prenez un extrait — cela coûte plus cher au flacon, mais moins cher à l'usage.",
-      },
-      { h: "7. Vous conservez mal vos flacons" },
-      {
-        p: "La salle de bain est le pire endroit possible : chaleur, humidité, variations de température. Un parfum bien conservé — armoire fermée, à l'abri de la lumière — tient plusieurs années. Mal conservé, il tourne en six mois.",
-      },
-      {
-        quote:
-          "Le meilleur parfum du monde mal appliqué tiendra moins qu'un parfum correct bien appliqué.",
-      },
-      {
-        p: "Un dernier point : la chimie de peau existe vraiment. Un parfum qui tient dix heures sur votre ami peut en tenir quatre sur vous. C'est pour cela que nous faisons essayer avant d'acheter, et que nous glissons un échantillon dans chaque commande.",
-      },
+      { p: "La tenue d’un parfum varie selon la formule, la peau, la météo et les habitudes d’application. Une fragrance discrète sur une personne peut être plus présente sur une autre. Il est donc plus utile d’observer son évolution que de se fier à une durée annoncée comme universelle." },
+      { h: "Préparer la peau" }, { p: "Une peau propre et hydratée offre une base régulière. Une crème non parfumée peut éviter que ses propres notes ne se mélangent à celles du parfum. Laissez-la pénétrer avant de vaporiser." },
+      { h: "Appliquer sans saturer" }, { p: "Vaporisez sur une ou deux zones, puis laissez sécher. Évitez de frotter les poignets : ce geste modifie surtout la façon dont l’ouverture est perçue. Si vous parfumez un vêtement, testez d’abord une zone peu visible pour éviter une tache." },
+      { h: "Observer le fond" }, { p: "Les notes de tête s’estompent généralement avant les notes de fond. Revenez au parfum après plusieurs heures pour juger ce qui reste réellement. Notre guide des familles olfactives vous aide à reconnaître les accords qui vous plaisent." },
+      { h: "Conserver le flacon" }, { p: "Rangez-le fermé, à l’abri de la lumière directe et des fortes variations de température. Pour comparer plusieurs concentrations ou formats, consultez les fiches des parfums disponibles dans la boutique." },
     ],
   },
   {
-    slug: "comprendre-familles-olfactives",
-    category: "Guides",
-    title: "Les familles olfactives, expliquées simplement",
-    excerpt:
-      "Boisé, chypré, fougère, oriental : le vocabulaire de la parfumerie n'est pas fait pour vous exclure. Voici la carte.",
-    date: "2026-06-24",
-    readTime: 8,
-    cover: "/img/products/ateeq/hero.jpg",
-    author: "L'équipe Achraf Parfum",
+    slug: "comprendre-familles-olfactives" as const, category: "Guides", title: "Comprendre les familles olfactives pour choisir un parfum",
+    excerpt: "Florales, boisées, ambrées, fraîches : un vocabulaire simple pour lire les fiches parfum et comparer les compositions.",
+    date: "2026-06-24", modified: "2026-11-29", readTime: 5, cover: "/img/products/ateeq/hero.jpg", author: "Achraf Parfum",
     body: [
-      {
-        p: "Comprendre les familles olfactives, c'est passer de « j'aime bien celui-là » à « je sais ce que j'aime ». C'est aussi le meilleur moyen d'éviter les achats regrettés.",
-      },
-      { h: "Les florales" },
-      {
-        p: "La famille la plus vaste. Une florale peut être solaire (fleur d'oranger, tubéreuse), verte (muguet, jacinthe) ou poudrée (iris, violette). Si l'on vous dit qu'un parfum sent « la fleur », demandez laquelle : l'écart entre une rose et une tubéreuse est immense.",
-      },
-      { h: "Les boisées" },
-      {
-        p: "Cèdre, santal, vétiver, patchouli. Longtemps considérées comme masculines, elles sont aujourd'hui parmi les plus portées par tous. Le bois apporte de la structure : c'est souvent lui qui reste en fin de journée.",
-      },
-      { h: "Les orientales ou ambrées" },
-      {
-        p: "Vanille, benjoin, encens, épices, résines. C'est la signature de la parfumerie du Golfe — chaleureuse, enveloppante, faite pour durer. La plupart des parfums de nos maisons appartiennent à cette famille ou la croisent.",
-      },
-      { h: "Les chyprées" },
-      {
-        p: "Une structure inventée par Coty en 1917 : agrumes en tête, fleurs au cœur, mousse de chêne et patchouli au fond. C'est l'élégance un peu sévère, celle qui ne cherche pas à plaire immédiatement.",
-      },
-      { h: "Les fougères" },
-      {
-        p: "Lavande, coumarine, mousse. Le socle de la parfumerie masculine classique. Curieusement, la fougère ne sent pas la fougère : la plante est inodore.",
-      },
-      { h: "Les gourmandes" },
-      {
-        p: "Apparues dans les années 1990. Vanille, caramel, praline, café. Le risque est l'écœurement — les meilleures gourmandes gardent toujours une amertume ou un bois en contrepoint.",
-      },
-      { h: "Les aquatiques et aromatiques" },
-      {
-        p: "Notes marines, agrumes, menthe, romarin. Les parfums de l'été et du quotidien. Leur défaut : ils tiennent rarement plus de quatre heures sans un fond boisé pour les ancrer.",
-      },
-      {
-        quote:
-          "Personne n'aime une famille entière. On aime des accords précis, à l'intérieur de familles différentes.",
-      },
-      {
-        p: "Notre conseil : notez les trois parfums que vous avez le plus aimés dans votre vie, regardez leur famille sur leur fiche. Le motif apparaît presque toujours.",
-      },
+      { p: "Une famille olfactive décrit le caractère dominant d’un parfum. Ce n’est pas une règle stricte : une même fragrance peut associer des fleurs, des bois et des épices. Ces familles servent de point de départ pour explorer le catalogue." },
+      { h: "Florales et fruitées" }, { p: "Rose, jasmin, fleur d’oranger ou fruits peuvent être lumineux, poudrés, frais ou gourmands selon les notes qui les entourent. Regardez le cœur et le fond avant de conclure qu’un parfum floral ressemble à un autre." },
+      { h: "Boisées et aromatiques" }, { p: "Cèdre, santal, vétiver, herbes et épices apportent des impressions très différentes. Un bois sec peut rester discret ; un accord boisé ambré peut paraître plus enveloppant." },
+      { h: "Ambrées, musquées et gourmandes" }, { p: "Vanille, résines, muscs ou notes sucrées donnent souvent une sensation de chaleur ou de douceur. La présence d’agrumes ou de fleurs peut alléger l’ensemble." },
+      { h: "Comparer concrètement" }, { p: "Choisissez deux parfums d’une même famille dans la boutique et lisez leurs notes de tête, de cœur et de fond. Vous verrez vite ce qui les rapproche et ce qui change sur la peau." },
     ],
   },
   {
-    slug: "parfum-alternatif-ce-qu-il-faut-savoir",
-    category: "Guides",
-    title: "Parfums alternatifs : ce qu'il faut savoir avant d'acheter",
-    excerpt:
-      "Contrefaçon, dupe, inspiration, création originale : quatre choses très différentes que le marché confond volontiers.",
-    date: "2026-05-30",
-    readTime: 7,
-    cover: "/img/products/areebah/hero.jpg",
-    author: "L'équipe Achraf Parfum",
+    slug: "parfum-alternatif-ce-qu-il-faut-savoir" as const, category: "Guides", title: "Parfum alternatif : comprendre la marque et la référence olfactive",
+    excerpt: "Comment distinguer le produit vendu d’une comparaison de senteur et lire une fiche parfum sans confusion.",
+    date: "2026-05-30", modified: "2026-11-29", readTime: 4, cover: "/img/products/areebah/hero.jpg", author: "Achraf Parfum",
     body: [
-      {
-        p: "Le marché marocain du parfum est plein de vocabulaire flou. Clarifions, parce que la différence est importante — pour votre argent comme pour votre peau.",
-      },
-      { h: "La contrefaçon" },
-      {
-        p: "Un flacon qui imite l'emballage, le logo et le nom d'une marque de créateur. C'est illégal, et souvent dangereux : les contrefacteurs n'ont aucune obligation de respecter les normes IFRA sur les allergènes. Nous n'en vendons pas, et nous vous déconseillons formellement d'en acheter.",
-      },
-      { h: "Le dupe" },
-      {
-        p: "Un parfum qui cherche à reproduire une formule existante, souvent vendu sous une référence numérotée sans nom propre. Ce n'est pas illégal — une formule de parfum n'est pas brevetable — mais la qualité est très variable et la marque n'a généralement aucune identité.",
-      },
-      { h: "La création originale à référence olfactive" },
-      {
-        p: "C'est ce que nous vendons. Des maisons comme RiiFFS ou Nusuk créent leurs propres parfums, avec leurs propres noms, flacons et formules. Certains accords évoquent des créations connues — c'est assumé et c'est ce que nous indiquons sur chaque fiche.",
-      },
-      { h: "La création originale sans référence" },
-      {
-        p: "Des parfums qui ne cherchent à ressembler à rien. Aswaad, Malika, Hulm : ils existent pour eux-mêmes. Ce sont souvent les plus intéressants pour un nez qui commence à savoir ce qu'il aime.",
-      },
-      {
-        quote:
-          "Une formule de parfum n'est pas protégeable. C'est le nom, le flacon et l'emballage qui le sont — et c'est là que passe la ligne entre l'inspiration et la contrefaçon.",
-      },
-      { h: "Comment reconnaître un vendeur sérieux" },
-      {
-        list: [
-          "Il nomme la maison qui a créé le parfum, pas seulement la référence dont il s'inspire.",
-          "Il ne prétend jamais vendre l'original à prix cassé.",
-          "Il vous laisse sentir avant d'acheter, ou vous envoie un échantillon.",
-          "Il accepte les retours sur les flacons scellés.",
-          "Il peut vous montrer une facture d'achat auprès du distributeur.",
-        ],
-      },
-      {
-        p: "Si un vendeur coche ces cinq cases, vous pouvez lui faire confiance. Sinon, passez votre chemin — le parfum est un produit qui touche la peau, ce n'est pas le domaine où faire des économies douteuses.",
-      },
+      { p: "Certaines fiches mentionnent une création connue pour aider à situer un accord olfactif. Cette comparaison ne désigne pas le fabricant du produit proposé. La marque, le nom du parfum et son flacon sont indiqués séparément." },
+      { h: "Commencer par la marque du produit" }, { p: "Vérifiez le nom de la maison, la contenance et les photos de la référence que vous recevrez. Ces informations sont plus utiles qu’une comparaison approximative pour identifier le produit." },
+      { h: "Lire les notes comme des repères" }, { p: "Deux parfums peuvent partager une famille ambrée ou boisée sans évoluer de la même façon. La concentration, les matières, la peau et l’intensité modifient l’expérience. Une mention « dans l’esprit de » ne promet donc pas une copie exacte." },
+      { h: "Demander avant de commander" }, { p: "Si le nom d’une marque ou l’origine d’une référence n’est pas clair, écrivez à Achraf Parfum avec le lien de la fiche. Nous pouvons vous orienter vers les produits actuellement disponibles." },
     ],
   },
   {
-    slug: "offrir-un-parfum-sans-se-tromper",
-    category: "Conseils",
-    title: "Offrir un parfum sans se tromper",
-    excerpt:
-      "Le cadeau le plus personnel qui soit — et le plus risqué. Notre méthode en cinq questions.",
-    date: "2026-07-02",
-    readTime: 5,
-    cover: "/img/products/warda/hero.jpg",
-    author: "L'équipe Achraf Parfum",
+    slug: "offrir-un-parfum-sans-se-tromper" as const, category: "Conseils", title: "Comment choisir un parfum à offrir ?",
+    excerpt: "Un guide pratique pour choisir un parfum cadeau à partir des goûts de la personne, de l’occasion et du format souhaité.",
+    date: "2026-07-02", modified: "2026-11-29", readTime: 4, cover: "/img/products/warda/hero.jpg", author: "Achraf Parfum",
     body: [
-      {
-        p: "Offrir un parfum, c'est offrir une idée de quelqu'un. C'est précisément ce qui rend le geste beau — et périlleux. Voici comment nous procédons en boutique quand quelqu'un arrive sans idée.",
-      },
-      { h: "1. Que porte-t-elle ou porte-t-il déjà ?" },
-      {
-        p: "La question la plus utile. Prenez une photo du flacon, ou notez le nom. Nous retrouvons la famille olfactive et proposons quelque chose de la même veine — ou son opposé assumé si la personne aime changer.",
-      },
-      { h: "2. Comment s'habille cette personne ?" },
-      {
-        p: "Les préférences vestimentaires et olfactives se recoupent plus souvent qu'on ne croit. Quelqu'un qui porte du lin beige et des coupes simples ira rarement vers une tubéreuse opulente.",
-      },
-      { h: "3. Quel moment de la journée ?" },
-      {
-        p: "Un parfum de bureau et un parfum de soirée ne se choisissent pas de la même manière. Si vous ne savez pas, prenez quelque chose de portable en journée : le risque est plus faible.",
-      },
-      { h: "4. Quel niveau de risque acceptez-vous ?" },
-      {
-        p: "Un coffret découverte ou un pack de plusieurs contenances réduit le risque : la personne trouvera au moins un flacon qui lui plaît. Un flacon unique, c'est plus beau à offrir, mais plus engageant.",
-      },
-      { h: "5. La personne pourra-t-elle échanger ?" },
-      {
-        p: "Chez nous, oui, tant que le flacon est scellé — et nous ne facturons pas l'échange. Précisez-le à la personne : cela enlève toute gêne.",
-      },
-      {
-        quote:
-          "Le meilleur cadeau parfum n'est pas celui qui surprend le plus. C'est celui que la personne finit son flacon.",
-      },
-      {
-        p: "Nous emballons gratuitement, masquons le prix sur le bon de livraison et joignons un mot écrit à la main si vous le souhaitez. Il suffit de le préciser au moment de la commande.",
-      },
+      { p: "Offrir un parfum est plus simple lorsqu’on part d’un indice concret. Une photo d’un flacon déjà aimé, le nom d’une note appréciée ou une préférence entre frais et chaleureux donnent une direction plus fiable qu’une catégorie « homme » ou « femme » seule." },
+      { h: "Identifier un favori" }, { p: "Relevez le nom de la marque et du parfum que la personne porte souvent. Comparez ensuite sa famille olfactive à celles des références disponibles. Un accord proche offre une découverte mesurée ; un accord contrasté sera plus audacieux." },
+      { h: "Penser à l’usage" }, { p: "Pour une utilisation quotidienne, demandez si la personne aime les sillages discrets ou marqués. Pour une occasion particulière, un accord plus enveloppant peut convenir, mais le goût personnel reste le meilleur guide." },
+      { h: "Vérifier le format" }, { p: "Consultez la contenance et la présentation sur la fiche. Ne supposez pas qu’un coffret ou un décant est disponible : seuls les produits publiés dans la boutique peuvent être commandés sur le site." },
+      { h: "Poser la question du retour" }, { p: "Avant d’acheter un cadeau, contactez la boutique pour connaître les conditions de retour ou d’échange applicables à la référence choisie." },
     ],
   },
   {
-    slug: "tendances-parfum-2026",
-    category: "Tendances",
-    title: "Ce que sentent les Marocains en 2026",
-    excerpt:
-      "Ce que nos ventes disent des goûts qui changent : le retour du oud chez les jeunes, la percée des gourmands salés, la fin du tout-frais.",
-    date: "2026-07-25",
-    readTime: 6,
-    cover: "/img/products/hulm/hero.jpg",
-    author: "L'équipe Achraf Parfum",
+    slug: "tendances-parfum-2026" as const, category: "Tendances", title: "Parfum en 2026 : comment explorer au-delà des étiquettes",
+    excerpt: "Parfums mixtes, muscs, bois et accords gourmands : des pistes de découverte sans chiffres de vente inventés.",
+    date: "2026-07-25", modified: "2026-11-29", readTime: 4, cover: "/img/products/hulm/hero.jpg", author: "Achraf Parfum",
     body: [
-      {
-        p: "Nous vendons du parfum à Casablanca depuis assez longtemps pour voir les cycles. Voici ce que nos chiffres et nos conversations en boutique racontent de cette année.",
-      },
-      { h: "Le oud revient — mais pas comme avant" },
-      {
-        p: "Pendant quinze ans, le oud était le parfum des générations précédentes : dense, fumé, réservé aux grandes occasions. Il revient chez les vingt-cinq / trente-cinq ans, mais dans des versions allégées, croisées avec de la rose ou du fruit. C'est notre catégorie qui progresse le plus vite.",
-      },
-      { h: "Le gourmand salé s'installe" },
-      {
-        p: "Vanille + sel, caramel + amande amère, pistache. Ce que la parfumerie de niche a lancé il y a trois ans arrive maintenant en volume. Les clientes de moins de trente ans le demandent nommément.",
-      },
-      { h: "Le tout-frais recule" },
-      {
-        p: "Les aquatiques purs se vendent moins qu'il y a cinq ans, sauf en plein été. La clientèle veut de la tenue — et un aquatique sans fond boisé ne tient pas.",
-      },
-      { h: "L'unisexe devient la norme" },
-      {
-        p: "Un tiers de nos ventes concerne des références que nous classons unisexe. Les clients ne demandent presque plus « un parfum pour homme » : ils demandent un parfum qui leur plaît.",
-      },
-      { h: "La transparence devient un argument d'achat" },
-      {
-        p: "C'est le changement le plus net. Il y a trois ans, les clients ne posaient pas de questions sur l'origine. Aujourd'hui, ils demandent qui a fabriqué le parfum, où, et par rapport à quoi il se situe. C'est une bonne nouvelle pour tout le monde.",
-      },
-      {
-        quote:
-          "Un client informé achète moins souvent, mais il revient. C'est exactement ce que nous voulons.",
-      },
+      { p: "Les goûts changent et les catégories traditionnelles disent peu de choses sur l’odeur réelle. Pour choisir en 2026, il est plus utile de regarder les notes et la concentration que de suivre une tendance annoncée sans contexte." },
+      { h: "Les parfums mixtes" }, { p: "Le catalogue Achraf Parfum comprend des références classées mixtes. Cela signifie simplement qu’elles peuvent être découvertes sans se limiter à une étiquette de genre. Comparez leurs notes : certaines sont fraîches, d’autres boisées ou ambrées." },
+      { h: "Musc, bois et gourmand" }, { p: "Ces mots recouvrent des styles variés. Un musc peut paraître propre ou poudré ; un bois, sec ou crémeux ; un gourmand, léger ou intense. Les accords associés comptent autant que la note mise en avant." },
+      { h: "Faire son propre choix" }, { p: "Utilisez les filtres de la boutique pour sélectionner une marque ou une famille, puis lisez plusieurs fiches. Demandez conseil si vous souhaitez comparer deux références précises." },
     ],
   },
   {
-    slug: "conserver-ses-parfums",
-    category: "Conseils",
-    title: "Conserver ses parfums : la salle de bain est votre ennemie",
-    excerpt:
-      "Un flacon bien conservé tient dix ans. Mal conservé, il tourne en six mois. Cinq règles simples.",
-    date: "2026-06-11",
-    readTime: 4,
-    cover: "/img/products/elyssia-scarlet/hero.jpg",
-    author: "L'équipe Achraf Parfum",
+    slug: "conserver-ses-parfums" as const, category: "Conseils", title: "Comment conserver ses parfums ?",
+    excerpt: "Lumière, chaleur et fermeture du flacon : les principaux réflexes pour préserver une fragrance.",
+    date: "2026-06-11", modified: "2026-11-29", readTime: 3, cover: "/img/products/elyssia-scarlet/hero.jpg", author: "Achraf Parfum",
     body: [
-      {
-        p: "Le parfum est une solution alcoolique instable. Trois facteurs le dégradent : la lumière, la chaleur et l'oxygène. Voici comment les tenir à distance.",
-      },
-      { h: "La lumière" },
-      {
-        p: "Les UV cassent les molécules aromatiques. Un flacon posé sur un rebord de fenêtre perd sa tête en quelques semaines et vire au brun. Rangez vos parfums dans un placard fermé — ou gardez la boîte d'origine, elle est faite pour ça.",
-      },
-      { h: "La chaleur" },
-      {
-        p: "L'idéal se situe entre quinze et vingt degrés, avec le moins de variation possible. C'est exactement ce que la salle de bain n'offre pas : douches chaudes, humidité, écarts de vingt degrés par jour.",
-      },
-      { h: "L'oxygène" },
-      {
-        p: "Chaque ouverture fait entrer de l'air. Les flacons à vaporisateur sont bien mieux protégés que les flacons à bouchon. Évitez surtout de transvaser dans un contenant de voyage non hermétique — vous oxydez le parfum en quelques jours.",
-      },
-      { h: "Le mouvement" },
-      {
-        p: "Un flacon secoué en permanence — dans un sac, une voiture — vieillit plus vite. Si vous emportez un parfum, prenez un vaporisateur de voyage rempli à ras bord et utilisé rapidement.",
-      },
-      { h: "Le réfrigérateur ?" },
-      {
-        p: "L'idée circule beaucoup. En pratique, c'est inutile et parfois contre-productif : les variations de température à chaque ouverture de porte annulent le bénéfice. Un placard sombre à température stable fait mieux.",
-      },
-      {
-        quote:
-          "Si votre parfum a changé de couleur ou sent le vernis à l'ouverture, il a tourné. Ce n'est pas récupérable.",
-      },
+      { p: "Un parfum évolue au fil du temps. La lumière directe, la chaleur et les variations répétées de température peuvent accélérer cette évolution. Quelques habitudes simples permettent de limiter ces facteurs." },
+      { h: "Choisir un endroit stable" }, { p: "Un placard fermé dans une pièce tempérée est généralement préférable à une fenêtre ou à une salle de bain chaude. Garder la boîte d’origine peut aussi protéger le flacon de la lumière." },
+      { h: "Bien refermer" }, { p: "Replacez le capuchon et évitez de laisser le flacon ouvert. Si vous utilisez un petit format de voyage, choisissez un contenant propre et adapté au parfum." },
+      { h: "Surveiller les changements" }, { p: "Une modification marquée de couleur ou d’odeur mérite d’être vérifiée avant application. La durée de conservation varie selon la formule et les conditions de stockage ; aucun nombre d’années ne vaut pour tous les parfums." },
     ],
   },
-];
+  {
+    slug: "parfum-mixte-comment-choisir" as const, category: "Guides", title: "Parfum mixte : comment choisir selon les notes ?",
+    excerpt: "Un parfum mixte ne décrit pas une seule odeur. Découvrez comment comparer son ouverture, son cœur et son fond.",
+    date: "2026-11-29", readTime: 4, cover: "/img/products/ateeq/hero.jpg", author: "Achraf Parfum",
+    body: [
+      { p: "Le mot « mixte » décrit une façon de classer le parfum, pas sa senteur. Deux références mixtes peuvent être très différentes : l’une fraîche et aromatique, l’autre ambrée et douce. La bonne question est donc : quelles notes avez-vous envie de porter ?" },
+      { h: "Lire les trois temps" }, { p: "La tête donne la première impression, le cœur développe le caractère, et le fond reste souvent le plus longtemps perceptible. Si vous aimez l’ouverture mais pas le fond, la fragrance risque de moins vous convenir au quotidien." },
+      { h: "Comparer des accords" }, { p: "Dans la collection mixte d’Achraf Parfum, comparez deux références par leurs notes dominantes, leur concentration et leur format. Les photos et la marque de chaque produit sont indiquées sur sa fiche." },
+      { h: "Tester ou demander conseil" }, { p: "Si vous avez déjà un favori, transmettez son nom sur WhatsApp. Une comparaison par notes permet de trouver une piste parmi les références disponibles, sans promettre une équivalence parfaite." },
+    ],
+  },
+  {
+    slug: "eau-de-parfum-ou-extrait" as const, category: "Guides", title: "Eau de parfum ou extrait : que signifie l’étiquette ?",
+    excerpt: "Concentration, volume et notes : trois informations différentes à lire avant de choisir un parfum.",
+    date: "2026-11-29", readTime: 4, cover: "/img/products/prive-blue/hero.jpg", author: "Achraf Parfum",
+    body: [
+      { p: "Les termes eau de parfum et extrait renvoient à des catégories de concentration. Ils ne donnent pas, à eux seuls, le pourcentage exact de chaque flacon ni une durée de tenue garantie. La formule complète compte autant que l’étiquette." },
+      { h: "La concentration n’est pas le volume" }, { p: "Une indication en millilitres précise la quantité dans le flacon. Une mention EDP ou extrait décrit plutôt le type de composition. Comparez ces informations séparément pour éviter de confondre intensité et taille." },
+      { h: "Observer la composition" }, { p: "Les notes de tête, de cœur et de fond vous disent davantage sur le profil olfactif. Deux extraits peuvent sentir totalement différemment, et une eau de parfum peut être plus présente qu’un autre extrait selon la formule." },
+      { h: "Choisir selon l’usage" }, { p: "Lisez la fiche du produit et demandez une précision si la concentration n’y est pas indiquée. Pour une utilisation quotidienne, votre préférence personnelle reste plus importante qu’une catégorie seule." },
+    ],
+  },
+  {
+    slug: "tester-un-parfum-sur-peau" as const, category: "Conseils", title: "Tester un parfum sur papier puis sur peau",
+    excerpt: "Comment passer de la première impression à un choix plus sûr avant d’acheter une fragrance.",
+    date: "2026-11-29", readTime: 4, cover: "/img/products/majestic-rose/hero.jpg", author: "Achraf Parfum",
+    body: [
+      { p: "Une touche de papier permet de comparer plusieurs parfums rapidement. Elle ne remplace pas un essai sur peau, où la perception et l’évolution peuvent être différentes." },
+      { h: "Première sélection sur papier" }, { p: "Notez le nom de chaque parfum sur sa touche et sentez-les à quelques minutes d’intervalle. Écartez ceux dont l’ouverture ne vous plaît pas, puis revenez aux autres après un moment." },
+      { h: "Essai sur peau" }, { p: "Testez une ou deux références retenues sur des zones distinctes. Laissez sécher et observez le cœur puis le fond avant de décider. Évitez de superposer plusieurs parfums au même endroit." },
+      { h: "Comparer chez Achraf Parfum" }, { p: "Vérifiez les références disponibles dans la boutique et contactez-nous pour toute question sur un produit précis ou sur les possibilités d’essai en magasin." },
+    ],
+  },
+  {
+    slug: "lire-les-notes-d-un-parfum" as const, category: "Guides", title: "Comment lire les notes d’un parfum ?",
+    excerpt: "Agrumes au départ, fleurs au cœur, bois au fond : comprendre l’évolution d’une fragrance dans le temps.",
+    date: "2026-11-29", readTime: 4, cover: "/img/products/imperial-blue/hero.jpg", author: "Achraf Parfum",
+    body: [
+      { p: "Une pyramide olfactive organise les notes en tête, cœur et fond. Elle sert de guide pour anticiper le style d’un parfum, sans reproduire exactement l’expérience sur votre peau." },
+      { h: "Notes de tête" }, { p: "Elles forment souvent la première impression. Les agrumes, les herbes ou certaines épices y apportent de la vivacité. Leur présence ne signifie pas que le parfum restera frais tout au long de la journée." },
+      { h: "Notes de cœur" }, { p: "Elles donnent une grande partie du caractère de la fragrance après l’ouverture. Les fleurs, les fruits ou les épices peuvent y prendre une place plus nette." },
+      { h: "Notes de fond" }, { p: "Bois, résines, muscs ou vanille peuvent structurer la fin de l’évolution. Un parfum ouvert sur les agrumes peut donc devenir chaud ou doux ensuite. Comparez les trois niveaux sur les fiches des produits disponibles." },
+    ],
+  },
+] satisfies readonly Article[];
 
-export const journalCategories = [...new Set(articles.map((a) => a.category))];
+export const journalCategories = [...new Set(articles.map((article) => article.category))];
+export type ArticleSlug = (typeof articles)[number]["slug"];
 
-export const getArticle = (slug: string) => articles.find((a) => a.slug === slug);
+export function getArticle(slug: string, locale: Locale = "fr"): Article | undefined {
+  const article = articles.find((item) => item.slug === slug);
+  if (!article) return undefined;
+  return locale === "ar" ? { ...article, ...journalAr[article.slug], author: "أشرف بارفان" } : article;
+}
+
+export const articleCategory = (category: Article["category"], locale: Locale) =>
+  locale === "fr" ? category : ({
+    Conseils: "نصائح", Guides: "أدلة", Tendances: "اتجاهات", Coulisses: "من داخل المتجر",
+  })[category];

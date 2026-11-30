@@ -1,67 +1,16 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/misc";
-import { getLocaleFromPathname, localePath } from "@/lib/locale";
-import { translations } from "@/lib/translation";
+import type { Product } from "@/lib/types";
+import { localePath, type Locale } from "@/lib/locale";
 
-/** Les visuels viennent du catalogue ; libellés et liens sont localisés. */
-const CATEGORIES = [
-  { key: "men", href: "/collections/homme", image: "/img/products/inspiro-men/card.jpg" },
-  { key: "women", href: "/collections/femme", image: "/img/products/shanaya/card.jpg" },
-  { key: "unisex", href: "/collections/unisexe", image: "/img/products/ateeq/card.jpg" },
-  { key: "sets", href: "/coffrets", image: "/img/products/areebah/card.jpg" },
-  { key: "fresh", href: "/nouveautes", image: "/img/products/elyssia-aura/card.jpg" },
-  { key: "deals", href: "/promotions", image: "/img/products/celesto-intense/card.jpg" },
+const groups = [
+  { gender: "homme", href: "/collections/homme", fr: "Parfums homme", ar: "عطور رجالية" },
+  { gender: "femme", href: "/collections/femme", fr: "Parfums femme", ar: "عطور نسائية" },
+  { gender: "mixte", href: "/collections/unisexe", fr: "Parfums mixtes", ar: "عطور مشتركة" },
 ] as const;
 
-export function Categories() {
-  const locale = getLocaleFromPathname(usePathname());
-  const copy = translations.categories;
-
-  return (
-    <section className="section bg-ivory">
-      <div className="shell">
-        <Reveal>
-          <SectionHeading
-            kicker={copy.kicker[locale]}
-            title={
-              <>
-                {copy.lead[locale]}{" "}
-                <span className="display-italic text-gold-dark">{copy.accent[locale]}</span>
-              </>
-            }
-            intro={copy.intro[locale]}
-          />
-        </Reveal>
-
-        <Stagger className="mt-16 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
-          {CATEGORIES.map((c) => (
-            <StaggerItem key={c.href}>
-              <Link href={localePath(locale, c.href)} className="group block">
-                <div className="relative overflow-hidden bg-cream">
-                  <Image
-                    src={c.image}
-                    alt=""
-                    width={400}
-                    height={500}
-                    sizes="(max-width: 768px) 45vw, 16vw"
-                    className="ratio-editorial w-full object-cover transition-transform duration-[1.6s] ease-[var(--ease-expo)] group-hover:scale-[1.07]"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-forest-deep/0 transition-colors duration-700 group-hover:bg-forest-deep/12" />
-                </div>
-                <p className="mt-4 font-display text-[1.2rem] font-light leading-tight text-forest-deep transition-colors duration-500 group-hover:text-gold-dark">
-                  {copy[c.key].label[locale]}
-                </p>
-                <p className="mt-0.5 text-2xs text-faint">{copy[c.key].hint[locale]}</p>
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      </div>
-    </section>
-  );
+export function Categories({ locale, products }: { locale: Locale; products: Product[] }) {
+  const available = groups.map((group) => ({ ...group, matches: products.filter((product) => product.gender === group.gender) })).filter((group) => group.matches.length);
+  if (!available.length) return null;
+  return <section className="bg-ivory py-14 sm:py-20"><div className="shell"><p className="eyebrow">{locale === "ar" ? "تصفح حسب الفئة" : "Explorer"}</p><h2 className="mt-3 text-d3">{locale === "ar" ? "فئات العطور" : "Choisissez votre univers"}</h2><div className="mt-8 grid gap-4 sm:grid-cols-3 sm:gap-6">{available.map((group) => <Link key={group.gender} href={localePath(locale, group.href)} className="group relative block overflow-hidden bg-cream"><div className="relative aspect-[4/3] sm:aspect-[3/4]"><Image src={group.matches[0].images.card} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-contain p-4 transition-transform duration-500 group-hover:scale-105" /></div><div className="flex items-end justify-between gap-3 bg-forest-deep px-5 py-4 text-ivory"><div><h3 className="font-display text-2xl text-ivory">{locale === "ar" ? group.ar : group.fr}</h3><p className="mt-1 text-xs text-cream/70">{group.matches.length} {locale === "ar" ? "عطر" : "parfums"}</p></div><span aria-hidden className="text-gold-light">↗</span></div></Link>)}</div></div></section>;
 }

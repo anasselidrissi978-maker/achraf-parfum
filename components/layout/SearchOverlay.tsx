@@ -20,22 +20,13 @@ import { IconClose, IconSearch } from "@/components/ui/Icons";
 
 const EASE = [0.19, 1, 0.22, 1] as const;
 
-const SUGGESTIONS = [
-  "IBRAQ",
-  "Gissah",
-  "RiiFFS",
-  "Nusuk",
-  "Riviera de Milán",
-  "Gulf Orchid",
-  "Maison Asrar",
-];
-
 export function SearchOverlay({
   products,
 }: {
   products: Product[];
 }) {
   const locale = getLocaleFromPathname(usePathname());
+  const suggestions = Array.from(new Set(products.map((product) => product.brandName).filter(Boolean))).slice(0, 7);
   const l = translations.search;
 
   const open = useUI((s) => s.searchOpen);
@@ -403,7 +394,7 @@ export function SearchOverlay({
                     </p>
 
                     <ul className="mt-4 flex flex-wrap gap-2">
-                      {SUGGESTIONS.map(
+                      {suggestions.map(
                         (suggestion) => (
                           <li key={suggestion}>
                             <button

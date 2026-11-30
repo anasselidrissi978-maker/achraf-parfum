@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { crossSell } from "@/lib/catalog";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
-import { CONTACT, SITE } from "@/lib/nav";
+import { CONTACT } from "@/lib/nav";
 import { useCart, useUI } from "@/lib/store";
 import { PRICES_PUBLISHED, totalPendingLabel } from "@/lib/pricing";
 import { cx, formatPrice, formatProductPrice } from "@/lib/utils";
@@ -39,10 +39,7 @@ export default function PanierPage() {
     );
   }, [t.items]);
 
-  const progress = Math.min(
-    100,
-    ((SITE.freeShippingFrom - t.missingForFree) / SITE.freeShippingFrom) * 100,
-  );
+  const progress = t.freeFromItems ? Math.min(100, (t.eligibleCount / t.freeFromItems) * 100) : 0;
 
   return (
     <>
@@ -82,13 +79,9 @@ export default function PanierPage() {
                       Nous vous confirmons le montant total et les frais de livraison sur
                       WhatsApp.
                     </>
-                  ) : t.missingForFree > 0 ? (
+                  ) : t.eligibleCount < t.freeFromItems ? (
                     <>
-                      Plus que{" "}
-                      <strong className="tnum font-medium">
-                        {formatPrice(t.missingForFree)}
-                      </strong>{" "}
-                      pour bénéficier de la livraison offerte.
+                      Ajoutez encore {t.freeFromItems - t.eligibleCount} article(s) éligible(s) pour bénéficier de la livraison offerte.
                     </>
                   ) : (
                     <>✦ Livraison offerte — vous y êtes.</>
@@ -264,7 +257,7 @@ export default function PanierPage() {
                     <div className="flex justify-between">
                       <dt className="text-muted">Livraison</dt>
                       <dd className="tnum">
-                        {t.shipping === 0 ? (
+                        {t.shipping === null ? <span className="text-muted">Selon la ville</span> : t.shipping === 0 ? (
                           <span className="text-success">Offerte</span>
                         ) : (
                           formatPrice(t.shipping)
@@ -298,13 +291,13 @@ export default function PanierPage() {
                   <li className="flex items-start gap-2.5">
                     <IconTruck width={15} height={15} className="mt-0.5 shrink-0 text-gold-dark" />
                     <span className="text-muted">
-                      Expédition sous 24 h · livraison en 24 à 72 h selon la ville
+                      Livraison à domicile · frais indiqués avant validation
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <IconShield width={15} height={15} className="mt-0.5 shrink-0 text-gold-dark" />
                     <span className="text-muted">
-                      Paiement à la livraison accepté · retour sous 14 jours
+                      Paiement en espèces à la livraison
                     </span>
                   </li>
                 </ul>

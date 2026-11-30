@@ -1,27 +1,38 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/Hero";
-import { FeaturedHouses } from "@/components/home/FeaturedHouses";
-import { HowToOrder } from "@/components/home/HowToOrder";
 import { TrustBar } from "@/components/home/TrustBar";
+import { Categories } from "@/components/home/Categories";
+import { FeaturedHouses } from "@/components/home/FeaturedHouses";
+import { GoogleReviews } from "@/components/home/GoogleReviews";
+import { HowToOrder } from "@/components/home/HowToOrder";
 import { ProductGrid } from "@/components/product/ProductCard";
-import { IconArrowRight } from "@/components/ui/Icons";
+import { ProductRail } from "@/components/product/ProductRail";
+import { Accordion } from "@/components/ui/Accordion";
 import { getPublicCatalog } from "@/lib/public-catalog";
+import { faq } from "@/lib/data/faq";
 import { localePath } from "@/lib/locale";
 import { pageLocale } from "@/lib/server-locale";
 
-const categories = [["Parfums Designer", "/boutique?inspiration=1"], ["Parfums de Niche", "/collections/niche"], ["Dupes Original", "/collections/orientale"], ["Coffrets", "/coffrets"], ["IBRAQ", "/ibraq"]] as const;
-
 export default async function HomePage() {
   const locale = await pageLocale();
-  const { products } = await getPublicCatalog();
+  const { products, brands } = await getPublicCatalog();
+  const heroProducts = [...new Map(products.map((product) => [product.house, product])).values()].slice(0, 3);
+  const rail = products.filter((product) => product.gender === "mixte").slice(0, 8);
+  const grid = products.filter((product) => !rail.some((item) => item.slug === product.slug)).slice(0, 8);
+  const ibraq = products.find((p) => p.house === "ibraq");
+  const asrar = products.find((p) => p.house === "asrar");
+  const homeFaq = faq.filter((item) => ["types", "choix", "decants", "authenticite", "livraison", "paiement", "erreur", "dommage", "retours", "retour-decant"].includes(item.id));
   return <>
-    <Hero /><TrustBar />
-    <FeaturedHouses locale={locale} />
-    <nav className="border-b border-forest/10 bg-ivory" aria-label="Catégories principales"><ul className="shell flex gap-2 overflow-x-auto py-5 no-scrollbar">{categories.map(([label, href]) => <li key={href} className="shrink-0"><Link href={localePath(locale, href)} className="inline-flex min-h-11 items-center border border-forest/15 bg-white px-5 text-xs font-medium text-forest-deep hover:bg-forest hover:text-cream">{label}</Link></li>)}</ul></nav>
-    <section className="section bg-ivory"><div className="shell">
-      <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div className="max-w-2xl"><p className="eyebrow">La boutique</p><h2 className="mt-4 text-d3">Choisissez votre parfum, <span className="display-italic text-gold-dark">simplement</span></h2><p className="mt-5 max-w-xl text-base leading-relaxed text-muted">Une photo, un nom, une marque et un bouton pour commander. Besoin d’aide&nbsp;? Nous répondons directement sur WhatsApp.</p></div><Link href={localePath(locale, "/boutique")} className="inline-flex min-h-12 items-center justify-center gap-3 border border-forest/20 px-6 text-xs font-medium uppercase tracking-[0.15em] text-forest hover:bg-forest hover:text-cream">Voir tous les parfums<IconArrowRight width={16} height={16} /></Link></div>
-      <ProductGrid products={products.slice(0, 8)} className="mt-12" />
-    </div></section>
-    <HowToOrder />
+    <Hero locale={locale} products={heroProducts} />
+    <TrustBar locale={locale} />
+    <Categories locale={locale} products={products} />
+    <FeaturedHouses locale={locale} brands={brands} />
+    {(ibraq || asrar) && <section className="bg-forest-deep text-ivory"><div className="shell py-12 sm:py-16"><p className="text-xs uppercase tracking-[0.2em] text-gold-light">{locale === "ar" ? "اكتشفوا مجموعاتنا" : "Deux maisons à découvrir"}</p><h2 className="mt-4 text-d3 text-ivory">{locale === "ar" ? "IBRAQ و Maison Asrar" : "IBRAQ & Maison Asrar"}</h2><div className="mt-8 grid gap-6 md:grid-cols-2">{([{ slug: "ibraq", product: ibraq, label: "IBRAQ" }, { slug: "asrar", product: asrar, label: "Maison Asrar" }]).map(({ slug, product, label }) => product ? <Link key={slug} href={localePath(locale, `/maisons/${slug}`)} className="group grid grid-cols-[7rem_1fr] items-center gap-5 bg-ivory/10 p-4 transition hover:bg-ivory/20"><div className="relative aspect-square bg-ivory"><Image src={product.images.card} alt={product.name} fill sizes="112px" className="object-contain p-2" /></div><div><p className="text-lg text-gold-light">{label}</p><p className="mt-1 text-sm text-cream/70">{product.name}</p><span className="mt-4 inline-block text-xs uppercase tracking-[0.15em] text-cream underline underline-offset-4">{locale === "ar" ? "اكتشفوا المجموعة" : "Voir la collection"}</span></div></Link> : null)}</div></div></section>}
+    {rail.length > 0 && <section className="bg-ivory py-14 sm:py-20"><div className="shell"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">{locale === "ar" ? "المجموعة" : "La sélection"}</p><h2 className="mt-3 text-d3">{locale === "ar" ? "عطور مشتركة" : "Parfums mixtes"}</h2></div><Link href={localePath(locale, "/collections/unisexe")} className="text-sm text-gold-dark underline underline-offset-4">{locale === "ar" ? "كل المنتجات" : "Voir la collection"}</Link></div><ProductRail products={rail} className="mt-8" /></div></section>}
+    {grid.length > 0 && <section className="bg-cream/40 py-14 sm:py-20"><div className="shell"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">{locale === "ar" ? "اكتشف" : "À découvrir"}</p><h2 className="mt-3 text-d3">{locale === "ar" ? "المزيد من العطور" : "Encore plus de parfums"}</h2></div><Link href={localePath(locale, "/boutique")} className="text-sm text-gold-dark underline underline-offset-4">{locale === "ar" ? "كل العطور" : "Toute la boutique"}</Link></div><ProductGrid products={grid} className="mt-8" /></div></section>}
+    <GoogleReviews locale={locale} />
+    <HowToOrder locale={locale} />
+    <section className="bg-ivory py-14 sm:py-20"><div className="shell max-w-4xl"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">FAQ</p><h2 className="mt-3 text-d3">{locale === "ar" ? "أسئلة شائعة" : "Vos questions fréquentes"}</h2></div><Link href={localePath(locale, "/faq")} className="text-sm text-gold-dark underline underline-offset-4">{locale === "ar" ? "كل الأسئلة" : "Toutes les réponses"}</Link></div><div className="mt-7"><Accordion items={homeFaq.map((item) => ({ id: item.id, title: locale === "ar" ? item.qAr : item.q, content: <p>{locale === "ar" ? item.aAr : item.a}</p> }))} /></div></div></section>
   </>;
 }

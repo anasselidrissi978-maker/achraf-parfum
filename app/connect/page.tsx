@@ -4,9 +4,8 @@ import { CONTACT, SITE } from "@/lib/nav";
 import { ConnectLinks, ConnectPrivacyButton } from "./ConnectLinks";
 
 const connectUrl = `${SITE.url}/connect`;
-const reviewUrl = "https://g.page/r/Cf2uKzKFmGiMEAE/review";
 // Place ID extrait de la redirection du lien d'avis Google fourni par le client.
-const directionsUrl = "https://www.google.com/maps/dir/?api=1&destination=Achraf+Parfum&destination_place_id=ChIJD8be9YYtpg0R_a4rMoWYaIw";
+const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=Achraf+Parfum&destination_place_id=${CONTACT.googlePlaceId}`;
 
 export const metadata: Metadata = {
   title: { absolute: "Achraf Parfum — Restons connectés" },
@@ -23,7 +22,7 @@ export default function ConnectPage() {
 
       <div className="relative w-full max-w-[36rem] sm:border sm:border-gold/20 sm:bg-forest/25 sm:px-12 sm:py-12 sm:shadow-[0_30px_100px_rgba(0,0,0,0.18)]">
         <header className="flex flex-col items-center text-center">
-          <Logo href={null} className="text-[1.05rem] text-cream sm:text-[1.18rem]" markClassName="text-gold-light" plateClassName="fill-forest-deep" />
+          <Logo href={null} className="h-auto w-48 sm:w-56" />
           <div aria-hidden="true" className="mt-9 flex items-center gap-3 text-gold/65">
             <span className="h-px w-10 bg-current" />
             <span className="size-1 rotate-45 bg-current" />
@@ -39,7 +38,7 @@ export default function ConnectPage() {
         </header>
 
         <ConnectLinks
-          reviewUrl={reviewUrl}
+          reviewUrl={CONTACT.googleReviewUrl}
           instagramUrl={CONTACT.instagram}
           shopUrl="/fr/boutique"
           whatsappUrl={CONTACT.whatsapp}

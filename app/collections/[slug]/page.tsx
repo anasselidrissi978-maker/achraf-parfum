@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { collections, getCollection } from "@/lib/catalog";
 import { getPublicCatalog } from "@/lib/public-catalog";
@@ -14,11 +14,12 @@ import { formatPrice } from "@/lib/utils";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { Breadcrumbs } from "@/components/ui/misc";
-import { Reveal } from "@/components/ui/Reveal";
 
 export function generateStaticParams() {
   return collections.map((c) => ({ slug: c.slug }));
 }
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -48,6 +49,7 @@ export default async function CollectionPage({
 
   const { products } = await getPublicCatalog();
   const items = products.filter(c.filter);
+  if (items.length === 0) redirect(localePath(locale, "/collections"));
   const min = items.length ? Math.min(...items.map((p) => p.price)) : 0;
   const others = collections.filter((x) => x.slug !== slug);
 
@@ -93,7 +95,7 @@ export default async function CollectionPage({
             ]}
           />
 
-          <Reveal className="mt-12">
+          <div className="mt-12">
             <p className="eyebrow text-gold-light">{c.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-d1 leading-[0.95] text-cream">
               {c.title.replace("Collection ", "")}
@@ -114,7 +116,7 @@ export default async function CollectionPage({
                 {new Set(items.map((p) => p.house)).size} maisons
               </span>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 

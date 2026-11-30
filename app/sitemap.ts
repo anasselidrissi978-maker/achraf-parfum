@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { collections, designers, houses } from "@/lib/catalog";
+import { collections, designers } from "@/lib/catalog";
 import { getPublicCatalog } from "@/lib/public-catalog";
 import { articles } from "@/lib/data/journal";
 import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
@@ -22,7 +22,7 @@ function localizedEntries(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { products } = await getPublicCatalog();
+  const { products, brands } = await getPublicCatalog();
 
   const statics: [string, number, ChangeFrequency][] = [
     ["", 1, "daily"],
@@ -32,7 +32,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ["/nouveautes", 0.9, "weekly"],
     ["/bientot-disponible", 0.7, "weekly"],
     ["/ibraq", 0.9, "weekly"],
-    ["/journal", 0.7, "weekly"],
     ["/quiz", 0.7, "monthly"],
     ["/a-propos", 0.6, "yearly"],
     ["/contact", 0.6, "yearly"],
@@ -43,20 +42,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...statics.flatMap(([path, priority, changeFrequency]) =>
       localizedEntries(path || "/", priority, changeFrequency),
     ),
+    ...localizedEntries("/journal", 0.7, "weekly"),
     ...products.flatMap((p) =>
       localizedEntries(`/parfum/${p.slug}`, p.isBestSeller ? 0.9 : 0.75, "weekly"),
     ),
-    ...houses.flatMap((h) =>
-      localizedEntries(`/maisons/${h.slug}`, 0.8, "monthly"),
+    ...brands.filter((brand) => brand.count > 0 && brand.slug !== "ibraq").flatMap((brand) =>
+      localizedEntries(`/maisons/${brand.slug}`, 0.8, "monthly"),
     ),
     ...designers.flatMap((d) =>
       localizedEntries(`/inspirations/${d.slug}`, 0.8, "weekly"),
     ),
-    ...collections.flatMap((c) =>
+    ...collections.filter((collection) => products.some(collection.filter)).flatMap((c) =>
       localizedEntries(`/collections/${c.slug}`, 0.8, "weekly"),
     ),
-    ...articles.flatMap((a) =>
-      localizedEntries(`/journal/${a.slug}`, 0.6, "yearly", new Date(a.date)),
+    ...articles.flatMap((article) =>
+      localizedEntries(`/journal/${article.slug}`, 0.6, "yearly", new Date(article.modified ?? article.date)),
     ),
   ];
 }

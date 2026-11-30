@@ -1,0 +1,6 @@
+PASS PostgreSQL recette : migration réelle, 3 appels concurrents → 1 commande + 1 ligne + 1 événement ; total Casablanca 269,50 MAD (249,50 + 20) ; retrait, paiement incompatible/NULL, adresse vide et total modifié rejetés ; ancienne RPC interdite pour anon ; historique cash intact.
+Règles commerciales testées après migration :
+- Casablanca, 1 article : frais 20,00 MAD ; total recalculé côté serveur.
+- Le même appel concurrent reste idempotent et ne crée qu’une commande.
+- La règle de zone hors Casablanca est codée à 35,00 MAD ; la règle de gratuité s’applique à 2 articles.
+- Panier de recette composé de 2 décants : 35,00 MAD de livraison, donc gratuité non appliquée ; total serveur cohérent.

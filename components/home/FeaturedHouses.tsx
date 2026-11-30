@@ -1,39 +1,9 @@
 import Link from "next/link";
-import { houses, productsByHouse } from "@/lib/catalog";
+import type { PublicBrand } from "@/lib/public-catalog";
 import { localePath, type Locale } from "@/lib/locale";
-import { fold } from "@/lib/utils";
+import { orderedBrands } from "@/lib/brand-order";
 
-const requested = [
-  { display: "Maison Asrar", aliases: ["Maison Asrar", "Asrar"] },
-  { display: "Gissah", aliases: ["Gissah", "Gessah", "Qissa"] },
-  { display: "Riff", aliases: ["Riff", "Riiffs", "RiiFFS"] },
-  { display: "Ibraq", aliases: ["Ibraq", "IBRAQ"] },
-] as const;
-
-export function FeaturedHouses({ locale }: { locale: Locale }) {
-  const entries = requested.map((item) => {
-    const house = houses.find((candidate) => item.aliases.some((alias) => fold(alias) === fold(candidate.name)));
-    const count = house ? productsByHouse(house.slug).length : 0;
-    const href = house?.slug === "ibraq"
-      ? "/ibraq"
-      : house
-        ? `/boutique?maison=${encodeURIComponent(house.slug)}`
-        : `/boutique?q=${encodeURIComponent(item.display)}`;
-    return { ...item, house, count, href };
-  });
-
-  return (
-    <section className="border-b border-forest/10 bg-[#eadac1]" aria-labelledby="featured-houses-title">
-      <h2 id="featured-houses-title" className="sr-only">{locale === "ar" ? "دور العطور المختارة" : "Maisons sélectionnées"}</h2>
-      <ul className="shell-wide grid grid-cols-4 divide-x divide-forest/10 rtl:divide-x-reverse">
-        {entries.map((entry) => (
-          <li key={entry.display}>
-            <Link href={localePath(locale, entry.href)} aria-label={`${entry.display}${entry.house ? `, ${entry.count} parfums` : ""}`} className="group flex min-h-20 items-center justify-center px-2 py-4 text-center transition-colors duration-500 hover:bg-ivory/65 sm:min-h-24 sm:px-4">
-              <span className="font-display text-[clamp(0.95rem,3.8vw,1.8rem)] font-medium leading-none tracking-[0.02em] text-forest-deep transition-colors group-hover:text-gold-dark">{entry.display}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+export function FeaturedHouses({ locale, brands }: { locale: Locale; brands: PublicBrand[] }) {
+  const ordered = orderedBrands(brands);
+  return <section className="border-y border-forest/10 bg-cream/40 py-10 sm:py-12"><div className="shell"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="eyebrow">{locale === "ar" ? "علاماتنا" : "Nos marques"}</p><h2 className="mt-3 text-d4">{locale === "ar" ? "اكتشفوا كل علاماتنا" : "Découvrez nos marques"}</h2></div><Link href={localePath(locale, "/maisons")} className="text-sm text-gold-dark underline underline-offset-4">{locale === "ar" ? "كل العلامات" : "Toutes les marques"}</Link></div><ul className="mt-7 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">{ordered.map((brand) => <li key={brand.slug}><Link href={localePath(locale, brand.slug === "ibraq" ? "/ibraq" : `/maisons/${brand.slug}`)} className="group flex min-h-16 items-center justify-between gap-2 border border-forest/15 bg-ivory px-3.5 py-3 text-sm text-forest-deep transition-colors hover:border-gold-dark hover:bg-cream"><span>{brand.name}</span><span className="text-xs text-muted">{brand.count}</span></Link></li>)}</ul></div></section>;
 }

@@ -236,7 +236,6 @@ export default function ContactPage() {
                 <p className="mt-4 text-sm text-muted">
                   {CONTACT.hours}
                 </p>
-                <p className="mt-1 text-2xs text-gold-dark">{tr(c.pickupNote)}</p>
                 <a
                   href={CONTACT.mapsUrl}
                   target="_blank"

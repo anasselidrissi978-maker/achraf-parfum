@@ -16,17 +16,15 @@ const EASE = [0.19, 1, 0.22, 1] as const;
 const shopLinks = [
   { href: "/collections/homme", fr: "Parfums Homme", ar: "عطور رجالية" },
   { href: "/collections/femme", fr: "Parfums Femme", ar: "عطور نسائية" },
-  { href: "/boutique?inspiration=1", fr: "Parfums Designer", ar: "عطور المصممين" },
-  { href: "/collections/niche", fr: "Parfums de Niche", ar: "عطور النيش" },
-  { href: "/collections/orientale", fr: "Dupes Original", ar: "بدائل أصلية" },
-  { href: "/coffrets", fr: "Coffrets", ar: "صناديق الهدايا" },
+  { href: "/collections/unisexe", fr: "Parfums mixtes", ar: "عطور مشتركة" },
+  { href: "/maisons", fr: "Toutes les marques", ar: "كل العلامات" },
   { href: "/ibraq", fr: "IBRAQ", ar: "إبراق" },
 ] as const;
 
 const houseLinks = [
-  { href: "/boutique?q=Gissah", fr: "Gissah", ar: "جيساه" },
-  { href: "/boutique?maison=asrar", fr: "Maison Asrar", ar: "دار أسرار" },
-  { href: "/boutique?maison=riiffs", fr: "Riff", ar: "ريف" },
+  { href: "/boutique?maison=gissah", fr: "Gissah", ar: "جيساه" },
+  { href: "/boutique?maison=maison-asrar", fr: "Maison Asrar", ar: "دار أسرار" },
+  { href: "/boutique?maison=riiffs-perfumes", fr: "Riiffs Perfumes", ar: "ريفس" },
 ] as const;
 
 export function MobileNav() {

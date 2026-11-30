@@ -113,9 +113,6 @@ export function StoreLocation() {
               </ButtonLink>
             </div>
 
-            <p className="mt-6 text-2xs uppercase tracking-[0.18em] text-gold-dark">
-              ✦ {copy.pickup[locale]}
-            </p>
           </Reveal>
 
           <Reveal delay={0.08}>

@@ -30,6 +30,10 @@ export const translations = {
       "Parfums de Niche": { fr: "Parfums de Niche", ar: "عطور النيش" },
       "Dupes Original": { fr: "Dupes Original", ar: "بدائل أصلية" },
       Coffrets: { fr: "Coffrets", ar: "صناديق الهدايا" },
+      "Parfums homme": { fr: "Parfums homme", ar: "عطور رجالية" },
+      "Parfums femme": { fr: "Parfums femme", ar: "عطور نسائية" },
+      "Parfums mixtes": { fr: "Parfums mixtes", ar: "عطور مشتركة" },
+      "Nos marques": { fr: "Nos marques", ar: "علاماتنا" },
       Marques: { fr: "Marques", ar: "العلامات" },
       IBRAQ: { fr: "IBRAQ", ar: "IBRAQ" },
     },
@@ -240,7 +244,6 @@ export const translations = {
     hours: { fr: "Tous les jours · 10h30 – 23h00", ar: "كل يوم · من 10:30 إلى 23:00" },
     contactTitle: { fr: "Contact", ar: "اتصل بنا" },
     maps: { fr: "Ouvrir dans Google Maps", ar: "افتح في خرائط جوجل" },
-    pickup: { fr: "Retrait en magasin possible", ar: "إمكانية الاستلام من المتجر" },
   },
 
   /** Commande, livraison et règlement. */
@@ -263,11 +266,6 @@ export const translations = {
     codHint: {
       fr: "Vous réglez au livreur, à réception du colis.",
       ar: "تدفع لعامل التوصيل عند استلام الطلب.",
-    },
-    pickup: { fr: "Retrait en magasin", ar: "الاستلام من المتجر" },
-    pickupHint: {
-      fr: "Casablanca, Oulfa — à côté de Cucina Napoli.",
-      ar: "الدار البيضاء، أولفا — بجانب Cucina Napoli.",
     },
   },
 
@@ -362,6 +360,10 @@ export const linkLabels: Record<string, LocalizedText> = {
 
   // Boutique
   "Tous les parfums": { fr: "Tous les parfums", ar: "كل العطور" },
+  "Parfums homme": { fr: "Parfums homme", ar: "عطور رجالية" },
+  "Parfums femme": { fr: "Parfums femme", ar: "عطور نسائية" },
+  "Parfums mixtes": { fr: "Parfums mixtes", ar: "عطور مشتركة" },
+  "Nos marques": { fr: "Nos marques", ar: "علاماتنا" },
   Nouveautés: { fr: "Nouveautés", ar: "الجديد" },
   "Meilleures ventes": { fr: "Meilleures ventes", ar: "الأكثر مبيعًا" },
   Promotions: { fr: "Promotions", ar: "عروض" },
@@ -373,6 +375,7 @@ export const linkLabels: Record<string, LocalizedText> = {
   "Les inspirations": { fr: "Les inspirations", ar: "مصادر الإلهام" },
   "Le quiz olfactif": { fr: "Le quiz olfactif", ar: "اختبار العطر" },
   "Journal du parfum": { fr: "Journal du parfum", ar: "مجلة العطور" },
+  "Guides parfum": { fr: "Guides parfum", ar: "دليل العطور" },
   Comparateur: { fr: "Comparateur", ar: "المقارنة" },
 
   // Maison
@@ -386,6 +389,11 @@ export const linkLabels: Record<string, LocalizedText> = {
   "Livraison & délais": { fr: "Livraison & délais", ar: "التوصيل والآجال" },
   "Retours & échanges": { fr: "Retours & échanges", ar: "الإرجاع والاستبدال" },
   "Paiement sécurisé": { fr: "Paiement sécurisé", ar: "دفع آمن" },
+  "Politique de livraison": { fr: "Politique de livraison", ar: "سياسة التوصيل" },
+  "Politique de retour": { fr: "Politique de retour", ar: "سياسة الإرجاع" },
+  Remboursements: { fr: "Remboursements", ar: "استرداد المبالغ" },
+  "Moyens de paiement": { fr: "Moyens de paiement", ar: "طرق الدفع" },
+  "Garantie et authenticité": { fr: "Garantie et authenticité", ar: "الضمان والأصالة" },
   "Conditions générales": { fr: "Conditions générales", ar: "الشروط العامة" },
   Confidentialité: { fr: "Confidentialité", ar: "الخصوصية" },
 };
@@ -425,8 +433,8 @@ export const contactCopy = {
   },
   sentTitle: { fr: "Message bien reçu", ar: "تم استلام رسالتك" },
   sentBody: {
-    fr: "Nous vous répondons sous 24 heures ouvrées. Pour une réponse immédiate, WhatsApp reste le plus rapide.",
-    ar: "سنرد عليك خلال 24 ساعة عمل. للرد الفوري، واتساب هو الأسرع.",
+    fr: "Nous avons reçu votre message. Vous pouvez aussi nous écrire sur WhatsApp.",
+    ar: "وصلتنا رسالتك. يمكنك أيضاً التواصل معنا عبر واتساب.",
   },
   openWhatsapp: { fr: "Ouvrir WhatsApp", ar: "فتح واتساب" },
   writeAnother: { fr: "Écrire un autre message", ar: "إرسال رسالة أخرى" },
@@ -436,16 +444,15 @@ export const contactCopy = {
   phoneLabel: { fr: "Téléphone", ar: "الهاتف" },
   emailContactLabel: { fr: "E-mail", ar: "البريد الإلكتروني" },
   writeWhatsapp: { fr: "Écrire sur WhatsApp", ar: "راسلنا على واتساب" },
-  replyTime: { fr: "Réponse sous une heure en journée", ar: "رد خلال ساعة خلال النهار" },
+  replyTime: { fr: "Écrivez-nous sur WhatsApp", ar: "راسلنا عبر واتساب" },
   findUs: { fr: "Nous trouver", ar: "أين تجدنا" },
   openMaps: { fr: "Ouvrir dans Google Maps →", ar: "افتح في خرائط جوجل ←" },
-  pickupNote: { fr: "✦ Retrait de commande possible en magasin", ar: "✦ إمكانية الاستلام من المتجر" },
   errName: { fr: "Votre nom, s'il vous plaît", ar: "اسمك من فضلك" },
   errEmail: { fr: "E-mail invalide", ar: "بريد إلكتروني غير صالح" },
   errMessage: { fr: "Quelques mots de plus nous aideraient", ar: "بضع كلمات إضافية ستساعدنا" },
   toastError: { fr: "Vérifiez le formulaire", ar: "تحقق من النموذج" },
   toastSuccess: { fr: "Message envoyé", ar: "تم إرسال الرسالة" },
-  toastSuccessBody: { fr: "Nous répondons sous 24 h ouvrées.", ar: "سنرد خلال 24 ساعة عمل." },
+  toastSuccessBody: { fr: "Votre message a bien été transmis.", ar: "تم إرسال رسالتك بنجاح." },
 } as const;
 
 /** Page FAQ. */
@@ -460,8 +467,8 @@ export const faqCopy = {
   tableOfContents: { fr: "Sommaire", ar: "الفهرس" },
   notFound: { fr: "Vous ne trouvez pas ?", ar: "لم تجد ما تبحث عنه؟" },
   notFoundBody: {
-    fr: "Notre équipe répond tous les jours, sous une heure en journée.",
-    ar: "فريقنا يجيب كل يوم، خلال ساعة في النهار.",
+    fr: "Écrivez à la boutique pour toute question sur une commande ou un produit.",
+    ar: "راسل المتجر بشأن أي سؤال عن طلب أو منتج.",
   },
   groups: {
     "Nos produits": { fr: "Nos produits", ar: "منتجاتنا" },
@@ -539,136 +546,10 @@ export const shopCopy = {
 } as const;
 
 /** Page À propos. */
-export const aboutCopy = {
-  since: { fr: "Depuis 2019 · Casablanca", ar: "منذ 2019 · الدار البيضاء" },
-  manifestLead: { fr: "Le parfum ne se vend pas.", ar: "العطر لا يُباع." },
-  manifestAccent: { fr: "Il se transmet.", ar: "بل يُنقل." },
-  manifestBody: {
-    fr: "Nous avons commencé avec dix flacons et un carnet de notes. Aujourd'hui,",
-    ar: "بدأنا بعشرة فلاكون ودفتر ملاحظات. اليوم،",
-  },
-  manifestBodyEnd: {
-    fr: "références et cinq maisons partenaires — mais la méthode n'a pas changé : on sent, on discute, on conseille. Le reste suit.",
-    ar: "مرجعًا وخمس دور شريكة — لكن المنهج لم يتغير: نشم، نناقش، ننصح. والباقي يتبع.",
-  },
-  counters: {
-    refs: { fr: "références au catalogue", ar: "مرجعًا في الكتالوج" },
-    houses: { fr: "maisons partenaires", ar: "دور شريكة" },
-    orders: { fr: "commandes livrées", ar: "طلب تم توصيله" },
-    years: { fr: "de sélection", ar: "من الاختيار" },
-  },
-  historyKicker: { fr: "Notre histoire", ar: "قصتنا" },
-  historyLead: { fr: "Sept ans, cinq", ar: "سبع سنوات، خمس" },
-  historyAccent: { fr: "étapes", ar: "مراحل" },
-  historyBody: {
-    fr: "Rien de spectaculaire — juste une accumulation lente d'essais, de conversations et de flacons qu'on a refusé de référencer.",
-    ar: "لا شيء مذهل — مجرد تراكم بطيء من التجارب والمحادثات والفلاكون التي رفضنا إدراجها.",
-  },
-  timeline: [
-    {
-      year: "2019",
-      title: { fr: "Une passion, un carnet", ar: "شغف ودفتر" },
-      body: {
-        fr: "Achraf commence à importer quelques flacons pour ses proches. Le carnet de notes olfactives qui deviendra notre base de données existe déjà.",
-        ar: "يبدأ أشرف في استيراد بعض الفلاكون لأقاربه. دفتر الملاحظات العطرية الذي سيصبح قاعدة بياناتنا موجود بالفعل.",
-      },
-    },
-    {
-      year: "2021",
-      title: { fr: "La première boutique", ar: "المتجر الأول" },
-      body: {
-        fr: "Ouverture de notre boutique à Oulfa, Casablanca. On y sent avant d'acheter — c'était l'idée fondatrice, elle n'a pas bougé.",
-        ar: "افتتاح متجرنا بأولفا، الدار البيضاء. يُجرَّب العطر قبل الشراء — كانت هذه الفكرة الأساسية، ولم تتغير.",
-      },
-    },
-    {
-      year: "2023",
-      title: { fr: "Cinq maisons partenaires", ar: "خمس دور شريكة" },
-      body: {
-        fr: "Accords directs avec RiiFFS, Nusuk et Riviera de Milán. Fin des intermédiaires, début de la traçabilité complète.",
-        ar: "اتفاقيات مباشرة مع RiiFFS و Nusuk و Riviera de Milán. نهاية الوسطاء، وبداية التتبع الكامل.",
-      },
-    },
-    {
-      year: "2025",
-      title: { fr: "La livraison partout au Maroc", ar: "التوصيل في جميع أنحاء المغرب" },
-      body: {
-        fr: "Casablanca, Rabat, Marrakech, Tanger, Fès… le catalogue devient accessible dans tout le pays sous 72 heures.",
-        ar: "الدار البيضاء، الرباط، مراكش، طنجة، فاس… أصبح الكتالوج متاحًا في جميع أنحاء البلاد خلال 72 ساعة.",
-      },
-    },
-    {
-      year: "2026",
-      title: { fr: "Le catalogue en ligne", ar: "الكتالوج الرقمي" },
-      body: {
-        fr: "Ce site. Toutes les fiches, toutes les références olfactives, tous les avis — la boutique, sans les murs.",
-        ar: "هذا الموقع. جميع الفيش، جميع المراجع العطرية، جميع الآراء — المتجر، بدون جدران.",
-      },
-    },
-  ],
-  valuesKicker: { fr: "Nos valeurs", ar: "قيمنا" },
-  valuesLead: { fr: "Trois règles qu'on ne", ar: "ثلاث قواعد لا" },
-  valuesAccent: { fr: "négocie pas", ar: "نتنازل عنها" },
-  values: [
-    {
-      title: { fr: "La transparence avant la vente", ar: "الشفافية قبل البيع" },
-      body: {
-        fr: "Nous indiquons qui a créé chaque parfum et à quoi il se rapproche. Nous ne laissons jamais croire qu'un flacon est ce qu'il n'est pas. C'est plus lent à vendre, mais on ne le vend qu'une fois pour de mauvaises raisons.",
-        ar: "نوضح من صنع كل عطر وما يشبهه. لا ندع أحدًا يعتقد أن الفلاكون شيء لا يكونه. البيع يكون أبطأ، لكننا لا نبيع لأسباب خاطئة.",
-      },
-    },
-    {
-      title: { fr: "Testé, pas seulement acheté", ar: "مجرَّب، لا مجرد مشترى" },
-      body: {
-        fr: "Chaque référence est portée une semaine complète par un membre de l'équipe avant d'entrer au catalogue. Les notes de tenue et de projection que vous lisez sont les nôtres, pas celles du fournisseur.",
-        ar: "يُلبَس كل مرجع أسبوعًا كاملًا من قِبل أحد أفراد الفريق قبل إدراجه في الكتالوج. ملاحظات الثبات والانتشار التي تقرأها هي ملاحظاتنا، لا ملاحظات المورد.",
-      },
-    },
-    {
-      title: { fr: "Le conseil plutôt que le volume", ar: "النصيحة فوق الكمية" },
-      body: {
-        fr: "Si un parfum ne vous correspond pas, nous vous le disons — quitte à ne rien vendre ce jour-là. Notre chiffre d'affaires vient des clients qui reviennent, pas de ceux qui passent une fois.",
-        ar: "إن لم يناسبك العطر، نخبرك بذلك — حتى لو لم نبع شيئًا في ذلك اليوم. رقم أعمالنا يأتي من الزبناء العائدين، لا المارين.",
-      },
-    },
-  ],
-  missionKicker: { fr: "Notre mission", ar: "مهمتنا" },
-  missionTitle: {
-    fr: "Rendre la belle parfumerie accessible — sans mentir sur ce qu'elle est",
-    ar: "جعل العطور الراقية في متناول الجميع — دون الكذب على ما هي عليه",
-  },
-  missionBody: {
-    fr: "Un parfum de créateur coûte entre 1 500 et 4 000 dirhams au Maroc. Pour beaucoup, c'est un budget qu'on ne met pas dans un flacon. Les maisons orientales proposent des compositions d'une qualité réelle à un cinquième du prix. Notre travail, c'est de trier — et de le dire honnêtement.",
-    ar: "يكلف عطر المصمم بين 1500 و4000 درهم بالمغرب. للكثيرين، هذا مبلغ لا يُوضع في فلاكون. الدور الشرقية تقدم تركيبات ذات جودة حقيقية بخمس الثمن. عملنا هو الانتقاء — وقول ذلك بصدق.",
-  },
-  visionKicker: { fr: "Notre vision", ar: "رؤيتنا" },
-  visionTitle: {
-    fr: "Que « parfum oriental » cesse d'être un second choix",
-    ar: "أن يتوقف «العطر الشرقي» عن كونه خيارًا ثانيًا",
-  },
-  visionBody: {
-    fr: "La parfumerie du Golfe a mille ans d'avance sur l'Occident en matière d'oud, d'ambre et de résines. Elle mérite d'être présentée comme telle : pas comme une alternative bon marché, mais comme une tradition qui a ses propres chefs-d'œuvre.",
-    ar: "عطور الخليج لها ألف عام من التقدم على الغرب في العود والعنبر والراتنجات. تستحق أن تُقدَّم على هذا النحو: لا كبديل رخيص، بل كتقليد له روائعه الخاصة.",
-  },
-  partnersKicker: { fr: "Nos partenaires", ar: "شركاؤنا" },
-  partnersLead: { fr: "Les maisons que nous", ar: "الدور التي" },
-  partnersAccent: { fr: "représentons", ar: "نمثّلها" },
-  storeKicker: { fr: "La boutique", ar: "المتجر" },
-  storeLead: { fr: "Venez", ar: "تعال" },
-  storeAccent: { fr: "sentir", ar: "وشمّ" },
-  storeBody: {
-    fr: "Tout notre catalogue est disponible à l'essai. Prenez le temps : le parfum change en trente minutes, et c'est à ce moment-là qu'on sait vraiment. Nous n'avons jamais pressé personne.",
-    ar: "الكتالوج كاملًا متاح للتجربة. خذ وقتك: يتغير العطر في ثلاثين دقيقة، وهذه هي اللحظة التي نعرف فيها حقًا. لم نستعجل أحدًا قط.",
-  },
-  visitUs: { fr: "Nous rendre visite", ar: "زيارتنا" },
-  seeCatalog: { fr: "Voir le catalogue", ar: "مشاهدة الكتالوج" },
-} as const;
-
-/** Pied de page — bloc lettre d'information, mentions, réassurance. */
 export const footerCopy = {
   about: {
-    fr: "Maison de parfums à Casablanca. Nous sélectionnons, éprouvons et défendons des fragrances de haute tenue issues des meilleures maisons orientales.",
-    ar: "دار عطور بالدار البيضاء. نختار ونختبر وندافع عن عطريات عالية الثبات من أفضل الدور الشرقية.",
+    fr: "Parfumerie indépendante à Casablanca. Découvrez plusieurs maisons et trouvez le parfum qui vous ressemble.",
+    ar: "متجر عطور مستقل في الدار البيضاء. اكتشف علامات متعددة واعثر على عطرك المناسب.",
   },
   circleTitle: { fr: "Le cercle", ar: "دائرة" },
   circleAccent: { fr: "Achraf", ar: "أشرف" },
