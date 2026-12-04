@@ -6,13 +6,20 @@ import { localePath } from "@/lib/locale";
 import { normalizeGender } from "@/lib/perfume";
 import { CONTACT } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
+import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { IconWhatsapp } from "@/components/ui/Icons";
 
-export const metadata: Metadata = {
-  title: "IBRAQ",
-  description: "Découvrez la sélection IBRAQ Homme, Femme et Mixte chez Achraf Parfum.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await pageLocale();
+  return {
+    title: locale === "ar" ? "عطور IBRAQ في المغرب" : "Parfums IBRAQ au Maroc",
+    description: locale === "ar"
+      ? "تصفح عطور IBRAQ الأصلية المدرجة لدى أشرف بارفان في المغرب. اكتشف الأحجام والأسعار المتوفرة لكل عطر وزر متجرنا في أولفا، الدار البيضاء."
+      : "Découvrez les parfums IBRAQ du catalogue Achraf Parfum au Maroc. Comparez les contenances et les prix publiés, puis rendez-vous à notre parfumerie à Oulfa, Casablanca.",
+    alternates: { canonical: localizedPageUrl(locale, "/ibraq"), languages: localizedAlternates("/ibraq") },
+  };
+}
 
 const genders = [
   { value: "homme", productGender: "homme", fr: "Homme", ar: "رجال" },
@@ -53,7 +60,7 @@ export default async function IbraqPage({
             priority
             className="h-16 w-auto object-contain"
           />
-          <p className="mt-5 font-display text-[2.6rem] font-medium leading-none tracking-[0.2em] text-forest-deep sm:text-[3.4rem]">IBRAQ</p>
+          <h1 className="mt-5 font-display text-[2.6rem] font-medium leading-none tracking-[0.2em] text-forest-deep sm:text-[3.4rem]">IBRAQ</h1>
           <p className="mt-2 text-xl text-gold-dark" lang="ar" dir="rtl">إبراق</p>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
             {locale === "ar"
@@ -89,7 +96,7 @@ export default async function IbraqPage({
           <ProductGrid products={visibleProducts} className="mt-12" />
         ) : (
           <div className="mx-auto mt-12 max-w-xl border border-forest/10 bg-white p-7 text-center sm:p-10">
-            <h1 className="font-display text-[1.8rem] font-normal text-forest-deep">IBRAQ{selected ? ` · ${selected[locale]}` : ""}</h1>
+            <h2 className="font-display text-[1.8rem] font-normal text-forest-deep">IBRAQ{selected ? ` · ${selected[locale]}` : ""}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
               {locale === "ar"
                 ? "لم يتم نشر منتجات هذه الفئة في الكتالوج بعد. تواصل معنا لمعرفة المنتجات المتوفرة."
