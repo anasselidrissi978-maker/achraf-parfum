@@ -12,6 +12,14 @@ function productIdentity(product: Product) {
     : name;
 }
 
+function sizeSuffix(product: Product, identity: string) {
+  if (!(product.size > 0)) return "";
+  const compact = identity.toLocaleLowerCase().replace(/\s+/g, "");
+  return new RegExp("(^|[^0-9])" + product.size + "ml", "i").test(compact)
+    ? ""
+    : ` ${product.size} ml`;
+}
+
 export function productSeoTitle(product: Product, locale: Locale) {
   if (locale === "fr" && product.seoTitle?.trim()) {
     const withoutSite = product.seoTitle.trim().replace(/(?:\s*[|–—-]\s*Achraf Parfum)+\s*$/i, "").trim();
@@ -25,7 +33,7 @@ export function productSeoTitle(product: Product, locale: Locale) {
   }
 
   const identity = productIdentity(product);
-  const size = product.size > 0 ? ` ${product.size} ml` : "";
+  const size = sizeSuffix(product, identity);
   return locale === "ar"
     ? `${identity}${size} | اشترِ في المغرب | ${SITE_NAME}`
     : `${identity}${size} – Acheter au Maroc | ${SITE_NAME}`;
@@ -33,7 +41,7 @@ export function productSeoTitle(product: Product, locale: Locale) {
 
 export function productFallbackDescription(product: Product, locale: Locale) {
   const identity = productIdentity(product);
-  const size = product.size > 0
+  const size = sizeSuffix(product, identity)
     ? locale === "ar" ? `، ${product.size} مل` : `, ${product.size} ml`
     : "";
   return locale === "ar"
@@ -47,7 +55,18 @@ export function productVisibleDescription(product: Product, locale: Locale) {
 }
 
 export function productMetaDescription(product: Product, locale: Locale) {
-  return locale === "fr" && product.seoDescription?.trim()
-    ? product.seoDescription.trim()
-    : productFallbackDescription(product, locale);
+  if (locale === "fr" && product.seoDescription?.trim()) return product.seoDescription.trim();
+
+  const editorial = (locale === "ar" ? product.descriptionAr : product.familyDesc)?.replace(/\s+/g, " ").trim();
+  if (!editorial) return productFallbackDescription(product, locale);
+
+  const identity = productIdentity(product);
+  const prefix = editorial.toLocaleLowerCase().startsWith(product.name.toLocaleLowerCase())
+    ? ""
+    : identity + (locale === "ar" ? ": " : " : ");
+  const limit = Math.max(40, 155 - prefix.length);
+  if (editorial.length <= limit) return prefix + editorial;
+  const excerpt = editorial.slice(0, limit - 1);
+  const lastSpace = excerpt.lastIndexOf(" ");
+  return prefix + excerpt.slice(0, lastSpace > limit * 0.65 ? lastSpace : excerpt.length).trimEnd() + "…";
 }
