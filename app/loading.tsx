@@ -4,7 +4,7 @@ import { Crown } from "@/components/ui/Logo";
 export default function Loading() {
   return (
     <div
-      className="flex min-h-[60vh] flex-col items-center justify-center gap-6"
+      className="flex min-h-[100svh] flex-col items-center justify-center gap-6"
       role="status"
       aria-live="polite"
     >
