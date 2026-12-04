@@ -7,7 +7,7 @@ import { collections, getCollection } from "@/lib/catalog";
 import { getPublicCatalog } from "@/lib/public-catalog";
 import { COLLECTION_COVER } from "@/lib/covers";
 import { localePath } from "@/lib/locale";
-import { SITE } from "@/lib/nav";
+import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
 import { PRICES_PUBLISHED } from "@/lib/pricing";
 import { pageLocale } from "@/lib/server-locale";
 import { formatPrice } from "@/lib/utils";
@@ -21,6 +21,15 @@ export function generateStaticParams() {
 
 export const dynamic = "force-dynamic";
 
+const arabicCollections: Record<string, { title: string; kicker: string; description: string }> = {
+  homme: { title: "عطور رجالية", kicker: "له", description: "تصفح العطور المصنفة للرجال وقارن العلامات والنوتات والأحجام المذكورة في بطاقات المنتجات." },
+  femme: { title: "عطور نسائية", kicker: "لها", description: "استكشف العطور المصنفة للنساء واختر وفق النوتات والسعة والتركيز الموضح لكل عطر." },
+  unisexe: { title: "عطور للجميع", kicker: "لكل الأذواق", description: "اكتشف العطور المصنفة للجميع وقارن بين الروائح والتفاصيل المتاحة في المتجر." },
+  orientale: { title: "عطور شرقية", kicker: "اكتشف المجموعة", description: "قارن العطور الشرقية المنشورة في المتجر من خلال النوتات والعائلة العطرية المسجلة لكل منتج." },
+  niche: { title: "عطور نادرة", kicker: "اكتشف المجموعة", description: "تصفح هذه المجموعة وقارن معلومات كل عطر قبل الطلب." },
+  luxe: { title: "مستخلصات العطور", kicker: "اكتشف المجموعة", description: "تصفح العطور المصنفة كمستخلصات وراجع الحجم والنوتات والسعر في بطاقة كل منتج." },
+};
+
 export async function generateMetadata({
   params,
 }: {
@@ -31,9 +40,25 @@ export async function generateMetadata({
   if (!c) return {};
   const { products } = await getPublicCatalog();
   const n = products.filter(c.filter).length;
+  const locale = await pageLocale();
+  const labels: Record<string, { fr: string; ar: string }> = {
+    homme: { fr: "Parfums homme", ar: "عطور رجالية" },
+    femme: { fr: "Parfums femme", ar: "عطور نسائية" },
+    unisexe: { fr: "Parfums mixtes", ar: "عطور للجميع" },
+    orientale: { fr: "Parfums orientaux", ar: "عطور شرقية" },
+    niche: { fr: "Parfums de niche", ar: "عطور نادرة" },
+    luxe: { fr: "Extraits de parfum", ar: "مستخلصات العطور" },
+  };
+  const label = labels[slug]?.[locale] ?? c.title;
   return {
-    title: c.title,
-    description: `${c.longDescription} ${n} parfums disponibles chez Achraf Parfum, livrés partout au Maroc.`,
+    title: locale === "ar" ? label + " في المغرب" : label + " au Maroc",
+    description: locale === "ar"
+      ? "تصفح " + n + " عطراً في مجموعة " + label + " لدى أشرف بارفان. راجع بطاقة كل عطر لمعرفة السعر والتوفر."
+      : "Découvrez " + n + " parfums dans la collection " + label + " chez Achraf Parfum. Consultez les fiches pour les prix et disponibilités.",
+    alternates: {
+      canonical: localizedPageUrl(locale, "/collections/" + slug),
+      languages: localizedAlternates("/collections/" + slug),
+    },
   };
 }
 
@@ -50,15 +75,19 @@ export default async function CollectionPage({
   const { products } = await getPublicCatalog();
   const items = products.filter(c.filter);
   if (items.length === 0) redirect(localePath(locale, "/collections"));
-  const min = items.length ? Math.min(...items.map((p) => p.price)) : 0;
+  const priced = items.filter((product) => product.price > 0);
+  const min = priced.length ? Math.min(...priced.map((product) => product.price)) : 0;
   const others = collections.filter((x) => x.slug !== slug);
+  const copy = locale === "ar"
+    ? arabicCollections[slug] ?? { title: c.title, kicker: "مجموعة العطور", description: "تصفح العطور المتاحة في هذه المجموعة." }
+    : { title: c.title.replace("Collection ", ""), kicker: c.kicker, description: c.longDescription };
 
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: c.title,
-    description: c.longDescription,
-    url: `${SITE.url}/collections/${c.slug}`,
+    name: copy.title,
+    description: copy.description,
+    url: localizedPageUrl(locale, "/collections/" + c.slug),
   };
 
   return (
@@ -89,31 +118,31 @@ export default async function CollectionPage({
           <Breadcrumbs
             tone="light"
             items={[
-              { label: "Accueil", href: "/" },
-              { label: "Collections", href: "/collections" },
-              { label: c.title.replace("Collection ", "") },
+              { label: locale === "ar" ? "الرئيسية" : "Accueil", href: "/" },
+              { label: locale === "ar" ? "المجموعات" : "Collections", href: "/collections" },
+              { label: copy.title },
             ]}
           />
 
           <div className="mt-12">
-            <p className="eyebrow text-gold-light">{c.kicker}</p>
+            <p className="eyebrow text-gold-light">{copy.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-d1 leading-[0.95] text-cream">
-              {c.title.replace("Collection ", "")}
+              {copy.title}
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-relaxed text-cream/68">
-              {c.longDescription}
+              {copy.description}
             </p>
             <div className="mt-9 flex flex-wrap gap-x-10 gap-y-3 text-2xs uppercase tracking-[0.18em] text-cream/45">
-              <span>{items.length} parfums</span>
+              <span>{items.length} {locale === "ar" ? "عطر" : "parfums"}</span>
               <span className="text-gold">◆</span>
-              {PRICES_PUBLISHED && (
+              {PRICES_PUBLISHED && priced.length > 0 && (
                 <>
-                  <span>dès {formatPrice(min)}</span>
+                  <span>{locale === "ar" ? "ابتداءً من" : "dès"} {formatPrice(min, locale)}</span>
                   <span className="text-gold">◆</span>
                 </>
               )}
               <span>
-                {new Set(items.map((p) => p.house)).size} maisons
+                {new Set(items.map((p) => p.house)).size} {locale === "ar" ? "علامات" : "maisons"}
               </span>
             </div>
           </div>
@@ -129,14 +158,14 @@ export default async function CollectionPage({
           </div>
         }
       >
-        <ShopClient allProducts={items} />
+        <ShopClient allProducts={items} locale={locale} />
       </Suspense>
 
       {/* Autres collections */}
       <section className="border-t border-forest/10 bg-cream/45 py-16">
         <div className="shell">
-          <p className="eyebrow">Poursuivre</p>
-          <h2 className="mt-3 text-d4">Les autres collections</h2>
+          <p className="eyebrow">{locale === "ar" ? "تابع التصفح" : "Poursuivre"}</p>
+          <h2 className="mt-3 text-d4">{locale === "ar" ? "مجموعات أخرى" : "Les autres collections"}</h2>
           <ul className="mt-8 flex flex-wrap gap-2.5">
             {others.map((o) => (
               <li key={o.slug}>
@@ -144,7 +173,7 @@ export default async function CollectionPage({
                   href={localePath(locale, `/collections/${o.slug}`)}
                   className="inline-flex h-10 items-center rounded-pill border border-forest/15 px-5 text-sm text-ink-soft transition-colors duration-400 hover:border-forest hover:bg-forest hover:text-cream"
                 >
-                  {o.title.replace("Collection ", "")}
+                  {locale === "ar" ? arabicCollections[o.slug]?.title ?? o.title : o.title.replace("Collection ", "")}
                 </Link>
               </li>
             ))}

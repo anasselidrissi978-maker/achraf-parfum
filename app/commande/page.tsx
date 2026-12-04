@@ -4,7 +4,7 @@ import { specLine } from "@/lib/perfume";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getLocaleFromPathname, localePath } from "@/lib/locale";
 import { checkoutErrors, emailPattern, normalizePhone, phonePattern } from "@/lib/checkout";
 import { useCart, useUI } from "@/lib/store";
@@ -18,6 +18,7 @@ import { IconArrowLeft, IconBag, IconShield } from "@/components/ui/Icons";
 import { EmptyState } from "@/components/ui/misc";
 import { Crown } from "@/components/ui/Logo";
 import { quoteDelivery } from "@/lib/delivery";
+import { trackEcommerce } from "@/lib/ecommerce";
 
 
 type Form = {
@@ -46,6 +47,17 @@ export default function CommandePage() {
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!t.items.length) return;
+    let sent = false;
+    const send = () => {
+      if (!sent) sent = trackEcommerce("begin_checkout", t.items.map(({ product, line }) => ({ product, quantity: line.qty })));
+    };
+    send();
+    window.addEventListener("achraf:analytics-ready", send);
+    return () => window.removeEventListener("achraf:analytics-ready", send);
+  }, [t.items]);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setF((current) => ({ ...current, [key]: value }));
@@ -94,6 +106,10 @@ export default function CommandePage() {
         toast({ title: tr("Commande non enregistrée", "تعذر تسجيل الطلب"), body: checkoutErrors[result.error][locale], tone: "danger" });
         return;
       }
+      trackEcommerce("purchase", t.items.map(({ product, line }) => ({ product, quantity: line.qty })), {
+        transaction_id: result.orderNumber,
+        value: result.total,
+      });
       try {
         sessionStorage.setItem("ap-order", JSON.stringify({
           ref: result.orderNumber, total: result.total,
