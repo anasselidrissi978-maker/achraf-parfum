@@ -139,7 +139,7 @@ const globalSchema = {
         areaServed: "MA",
         availableLanguage: ["French", "Arabic"],
       },
-      sameAs: [CONTACT.instagram, CONTACT.tiktok, CONTACT.facebook],
+      sameAs: [CONTACT.instagram, CONTACT.tiktok, CONTACT.facebook].filter(Boolean),
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
         merchantReturnLink: SITE.url + "/fr/politiques/retours",
