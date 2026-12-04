@@ -102,7 +102,7 @@ export const CONTACT = {
 
   instagram: "https://www.instagram.com/achraf_parfum7/",
   tiktok: "https://www.tiktok.com/@achraf.parfum.7",
-  facebook: "",
+  facebook: "https://web.facebook.com/people/Achraf-Perfum/pfbid0yJw3rTLsEja2C8mVt6ifnarxfS8L56k7bSGFFUhYF55D6AivzhMJa2hcZ9hLQPtCl/",
 };
 
 export const SITE = {

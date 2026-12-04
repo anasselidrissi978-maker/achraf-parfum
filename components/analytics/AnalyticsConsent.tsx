@@ -44,10 +44,14 @@ function ensureConsentDefault() {
 }
 
 function loadAnalyticsScript(id: string, onLoad: () => void) {
+  const ready = () => {
+    onLoad();
+    window.dispatchEvent(new Event("achraf:analytics-ready"));
+  };
   const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
   if (existing) {
-    if (existing.dataset.loaded === "true") onLoad();
-    else existing.addEventListener("load", onLoad, { once: true });
+    if (existing.dataset.loaded === "true") ready();
+    else existing.addEventListener("load", ready, { once: true });
     return;
   }
   const script = document.createElement("script");
@@ -56,7 +60,7 @@ function loadAnalyticsScript(id: string, onLoad: () => void) {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
   script.addEventListener("load", () => {
     script.dataset.loaded = "true";
-    onLoad();
+    ready();
   }, { once: true });
   document.head.appendChild(script);
 }

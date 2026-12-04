@@ -118,6 +118,16 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // Les filtres saisonniers ne sont pas alimentés par le catalogue public.
+  // Ces anciennes URL, absentes du sitemap, ne doivent pas répondre 200
+  // avec une redirection HTML différée.
+  if (/^\/(?:fr|ar)\/collections\/(?:ete|hiver)\/?$/.test(pathname)) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = pathname.startsWith("/ar/") ? "/ar/collections" : "/fr/collections";
+    destination.search = "";
+    return NextResponse.redirect(destination, 301);
+  }
+
   // Une 404 déclenchée dans la page peut être streamée après les en-têtes HTTP
   // et répondre 200. Valider la pagination ici donne un vrai statut 404.
   const shopMatch = pathname.match(/^\/(fr|ar)\/boutique\/?$/);

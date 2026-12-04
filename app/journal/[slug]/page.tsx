@@ -57,7 +57,24 @@ export default async function ArticlePage({
   if (!a) notFound();
 
   const { products } = await getPublicCatalog();
-  const related = a.slug.includes("mixte") ? products.filter((product) => product.gender === "mixte") : products;
+  const related = a.slug === "choisir-parfum-arabe-maroc"
+    ? products.filter((product) => ["ibraq", "maison-asrar", "riiffs-perfumes", "gissah", "gulf-orchid"].includes(product.house))
+    : a.slug.includes("mixte") ? products.filter((product) => product.gender === "mixte") : products;
+  const guideLinks = a.slug === "choisir-parfum-arabe-maroc"
+    ? [
+        { path: "/ibraq", brand: "ibraq", fr: "Parfums IBRAQ", ar: "عطور IBRAQ" },
+        { path: "/maisons/maison-asrar", brand: "maison-asrar", fr: "Maison Asrar", ar: "Maison Asrar" },
+        { path: "/maisons/riiffs-perfumes", brand: "riiffs-perfumes", fr: "Riiffs", ar: "Riiffs" },
+        { path: "/maisons/gissah", brand: "gissah", fr: "GISSAH", ar: "GISSAH" },
+        { path: "/maisons/gulf-orchid", brand: "gulf-orchid", fr: "Gulf Orchid", ar: "Gulf Orchid" },
+      ].filter((link) => products.some((product) => product.house === link.brand))
+    : a.slug === "reconnaitre-parfum-original-maroc"
+      ? [
+          { path: "/politiques/retours", fr: "Politique de retour", ar: "سياسة الإرجاع" },
+          { path: "/politiques/authenticite", fr: "Authenticité et garantie", ar: "الأصالة والضمان" },
+          { path: "/contact", fr: "Contacter la boutique", ar: "تواصل مع المتجر" },
+        ]
+      : [];
   const others = articles.filter((x) => x.slug !== slug).sort((x, y) => Number(y.category === a.category) - Number(x.category === a.category)).slice(0, 3).map((item) => getArticle(item.slug, locale)!);
 
   const schema = {
@@ -182,6 +199,17 @@ export default async function ArticlePage({
               </Reveal>
             );
           })}
+
+          {guideLinks.length > 0 && <nav aria-label={tr("Liens utiles", "روابط مفيدة")} className="mt-10 border-t border-forest/10 pt-6">
+            <h2 className="text-d4">{tr("Pour aller plus loin", "لمزيد من المعلومات")}</h2>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+              {guideLinks.map((link) => <li key={link.path}>
+                <Link href={localePath(locale, link.path)} className="text-sm text-gold-dark underline underline-offset-4">
+                  {locale === "ar" ? link.ar : link.fr}
+                </Link>
+              </li>)}
+            </ul>
+          </nav>}
 
           <div className="mt-16 flex justify-center">
             <Crown className="h-4" />

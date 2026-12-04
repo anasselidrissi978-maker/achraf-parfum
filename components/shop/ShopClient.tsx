@@ -23,6 +23,7 @@ import {
 import { Drawer } from "@/components/ui/Overlay";
 import { EmptyState } from "@/components/ui/misc";
 import { ProductCard, ProductGrid } from "@/components/product/ProductCard";
+import { trackEcommerce } from "@/lib/ecommerce";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const SORT_IDS = ["pertinence", "nouveau", "prix-asc", "prix-desc"] as const;
@@ -233,10 +234,23 @@ export function ShopClient({
     (filters.nouveau ? 1 : 0) + (filters.dispo ? 1 : 0);
   const showSeoPages = seoPagination && activeCount === 0 && !filters.q && sort === "pertinence";
   const pageCount = Math.max(1, Math.ceil(filtered.length / CATALOG_PAGE_SIZE));
-  const visible = showSeoPages
+  const visible = useMemo(() => showSeoPages
     ? filtered.slice((currentPage - 1) * CATALOG_PAGE_SIZE, currentPage * CATALOG_PAGE_SIZE)
-    : filtered.slice(0, loadMorePage * CATALOG_PAGE_SIZE);
+    : filtered.slice(0, loadMorePage * CATALOG_PAGE_SIZE),
+  [showSeoPages, filtered, currentPage, loadMorePage]);
   const hasMore = !showSeoPages && visible.length < filtered.length;
+
+  useEffect(() => {
+    const shownNow = showSeoPages ? visible : visible.slice((loadMorePage - 1) * CATALOG_PAGE_SIZE);
+    if (!shownNow.length) return;
+    let sent = false;
+    const send = () => {
+      if (!sent) sent = trackEcommerce("view_item_list", shownNow.map((product) => ({ product, quantity: 1 })));
+    };
+    send();
+    window.addEventListener("achraf:analytics-ready", send);
+    return () => window.removeEventListener("achraf:analytics-ready", send);
+  }, [visible, showSeoPages, loadMorePage]);
 
   const reset = () => {
     setFilters({ ...EMPTY });

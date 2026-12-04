@@ -127,8 +127,9 @@ const globalSchema = {
       email: CONTACT.email,
       address: {
         "@type": "PostalAddress",
-        streetAddress: `${CONTACT.district} — ${CONTACT.landmark}`,
+        streetAddress: CONTACT.addressLines[0] + ", " + CONTACT.district,
         addressLocality: CONTACT.city,
+        postalCode: CONTACT.postalCode,
         addressCountry: "MA",
       },
       contactPoint: {
@@ -139,6 +140,26 @@ const globalSchema = {
         availableLanguage: ["French", "Arabic"],
       },
       sameAs: [CONTACT.instagram, CONTACT.tiktok, CONTACT.facebook].filter(Boolean),
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        merchantReturnLink: SITE.url + "/fr/politiques/retours",
+      },
+    },
+    {
+      "@type": "Store",
+      "@id": SITE.url + "/#store",
+      name: SITE.name,
+      url: SITE.url,
+      telephone: CONTACT.phone,
+      hasMap: CONTACT.mapsUrl,
+      parentOrganization: { "@id": SITE.url + "/#organization" },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: CONTACT.addressLines[0] + ", " + CONTACT.district,
+        addressLocality: CONTACT.city,
+        postalCode: CONTACT.postalCode,
+        addressCountry: "MA",
+      },
     },
     {
       "@type": "WebSite",

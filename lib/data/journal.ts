@@ -17,6 +17,30 @@ export interface Article {
 /** Original guides. Commercial claims are limited to the current public catalog. */
 export const articles = [
   {
+    slug: "choisir-parfum-arabe-maroc" as const, category: "Guides", title: "Comment choisir un parfum arabe au Maroc ?",
+    excerpt: "Notes, format, prix et disponibilité : une méthode concrète pour comparer les parfums arabes avant de commander au Maroc.",
+    date: "2026-12-04", readTime: 5, cover: "/img/products/ateeq/hero.jpg", author: "Achraf Parfum",
+    body: [
+      { p: "Un parfum arabe ne correspond pas à une seule odeur. Le catalogue réunit des compositions fraîches, florales, boisées, ambrées ou gourmandes. Commencez par ce que vous aimez porter, puis comparez des références précises au lieu de choisir uniquement selon une étiquette." },
+      { h: "Partir de vos habitudes" }, { p: "Notez deux parfums que vous appréciez et ce qui vous plaît en eux : une ouverture fraîche, un cœur floral, un fond boisé ou une douceur vanillée. Sur les fiches des produits, regardez les notes réellement renseignées. Si elles manquent, demandez conseil plutôt que de supposer la composition." },
+      { h: "Comparer marque, format et concentration" }, { p: "Vérifiez le nom exact du produit et de sa marque, puis la contenance indiquée en millilitres. Eau de parfum et extrait désignent des catégories de concentration, mais ne garantissent pas une durée de tenue identique sur toutes les peaux." },
+      { h: "Vérifier les conditions de commande" }, { p: "Consultez le prix et la disponibilité affichés sur chaque fiche avant de commander. Chez Achraf Parfum, le paiement se fait à la livraison. Les frais et délais dépendent de la destination et du nombre d'articles éligibles ; le récapitulatif de commande affiche les frais applicables." },
+      { h: "Comparer plusieurs maisons" }, { p: "Parcourez les collections IBRAQ, Maison Asrar, Riiffs, GISSAH et Gulf Orchid présentes dans la boutique. Ouvrez deux ou trois fiches, comparez leurs informations et contactez l'équipe si une caractéristique essentielle n'est pas renseignée." },
+    ],
+  },
+  {
+    slug: "reconnaitre-parfum-original-maroc" as const, category: "Guides", title: "Reconnaître un parfum original au Maroc : les vérifications utiles",
+    excerpt: "Identité de la marque, flacon, fiche produit et vendeur : les points à vérifier sans se fier à un seul détail.",
+    date: "2026-12-04", readTime: 5, cover: "/img/products/areebah/hero.jpg", author: "Achraf Parfum",
+    body: [
+      { p: "Aucun signe isolé ne prouve à lui seul l'authenticité d'un parfum. Un emballage différent ou une variation de couleur peut avoir plusieurs explications. Pour acheter avec plus de confiance, comparez les informations du vendeur et celles de la référence réellement proposée." },
+      { h: "Identifier la référence exacte" }, { p: "Relevez le nom du parfum, sa marque, sa contenance et sa concentration. Vérifiez que ces informations correspondent à la fiche et aux photos du flacon. Une mention de ressemblance olfactive ne signifie pas que le produit est fabriqué par la marque citée en comparaison." },
+      { h: "Examiner les informations commerciales" }, { p: "Un vendeur doit pouvoir préciser le prix, la disponibilité, les conditions de livraison et la procédure à suivre en cas de produit incorrect ou défectueux. Avant de commander, lisez aussi les conditions de retour publiées sur le site." },
+      { h: "Ne pas surinterpréter un code" }, { p: "Un code-barres ou un numéro de lot peut aider à identifier une référence, mais son absence sur une photo ou sa présence sur un emballage ne constitue pas une preuve suffisante. Si vous avez un doute, demandez des photos complémentaires du produit proposé." },
+      { h: "Conserver les preuves de commande" }, { p: "Gardez la confirmation de commande et photographiez le produit reçu avant de l'ouvrir si vous constatez une anomalie. Contactez rapidement la boutique avec la référence et des images pour que le cas soit examiné." },
+    ],
+  },
+  {
     slug: "faire-tenir-son-parfum" as const, category: "Conseils", title: "Comment faire tenir son parfum plus longtemps ?",
     excerpt: "Peau, application et conservation : des gestes simples pour mieux profiter d’une fragrance, sans promesse de durée universelle.",
     date: "2026-07-18", modified: "2026-11-29", readTime: 4, cover: "/img/products/prive-noir/hero.jpg", author: "Achraf Parfum",
