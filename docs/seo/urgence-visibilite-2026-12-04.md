@@ -14,6 +14,8 @@ Une demande d'indexation place l'URL dans une file d'exploration ; elle ne confi
 
 La page d'accueil, déjà indexée, ajoute des liens visibles en français et en arabe vers trois produits publiés et non marqués « bientôt » dans le catalogue : Brazilian Tobacco, AKOYA et Rey. La section renvoie aussi vers les pages IBRAQ, GISSAH, Maison Asrar et l'adresse de la boutique à Oulfa. Les liens ne s'affichent que lorsque le produit correspondant est toujours publié et disponible selon le catalogue chargé par le site. Le Header et le Hero ne sont pas modifiés.
 
+La page IBRAQ déjà indexée reçoit un vrai H1 dans son état courant, un titre et une description FR/AR plus précis pour la recherche « parfums IBRAQ Maroc ». La page Contact déjà indexée reçoit des métadonnées FR/AR ciblant « parfumerie Oulfa Casablanca » avec l'adresse officielle. Les canonical et hreflang pointent vers les deux variantes linguistiques.
+
 ## Fiche Google Business Profile
 
 La fiche vérifiée indique **Achraf Parfum**, catégorie **Parfumerie**, **Lotissement Essafa, 19/3, Oulfa, Casablanca 20260**, **07 66 13 17 91**, le site officiel et les profils sociaux officiels. Sa description mentionne déjà Oulfa, les parfums arabes et orientaux, IBRAQ, Maison Asrar, GISSAH, Riiffs et Gulf Orchid. Aucun changement de nom, catégorie, adresse ou description n'a donc été fait. Google indique 10 h–23 h et le site 10 h 30–23 h ; l'horaire réel doit être confirmé avant de modifier l'un des deux.
