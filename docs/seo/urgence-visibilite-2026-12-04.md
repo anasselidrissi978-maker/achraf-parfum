@@ -18,6 +18,8 @@ La page d'accueil, déjà indexée, ajoute des liens visibles en français et en
 
 La fiche vérifiée indique **Achraf Parfum**, catégorie **Parfumerie**, **Lotissement Essafa, 19/3, Oulfa, Casablanca 20260**, **07 66 13 17 91**, le site officiel et les profils sociaux officiels. Sa description mentionne déjà Oulfa, les parfums arabes et orientaux, IBRAQ, Maison Asrar, GISSAH, Riiffs et Gulf Orchid. Aucun changement de nom, catégorie, adresse ou description n'a donc été fait. Google indique 10 h–23 h et le site 10 h 30–23 h ; l'horaire réel doit être confirmé avant de modifier l'un des deux.
 
+Le service **« Conseil personnalisé en parfumerie »**, déjà décrit sur la fiche et le site, a été ajouté dans la catégorie Parfumerie. Google l'affiche dans les services avec le message **« Votre modification est en attente d'examen. Sa publication peut prendre jusqu'à un jour. »** La fiche possède un logo et cinq photos ajoutées il y a deux semaines ; Google indique encore qu'aucune photo de couverture ni photo de l'établissement n'est définie. Aucun visuel nouveau n'a été téléversé sans preuve de son origine et de sa qualité.
+
 ### Publication commerciale préparée dans l'éditeur GBP
 
 Type : **Actualité**. Bouton : **En savoir plus** vers `https://www.achrafparfum.ma/fr/maisons`.
