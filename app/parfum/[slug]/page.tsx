@@ -143,6 +143,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const productUrl = localizedPageUrl(locale, `/parfum/${product.slug}`);
   const description = productVisibleDescription(product, locale);
   const brandHref = brandPath(product.house);
+  const collectionHref = product.gender === "mixte" ? "/collections/unisexe" : "/collections/" + product.gender;
+  const arabicHouse = ["ibraq", "maison-asrar", "riiffs-perfumes", "gissah", "gulf-orchid", "nusuk"].includes(product.house);
   const availability =
     product.status === "in"
       ? "https://schema.org/InStock"
@@ -260,6 +262,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 {locale === "ar" ? `اكتشف عطور ${product.brandName}` : `Découvrir les parfums ${product.brandName}`} →
               </Link>
             )}
+            <nav aria-label={locale === "ar" ? "روابط مفيدة" : "Liens utiles"} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <Link href={localePath(locale, collectionHref)} className="text-gold-dark underline underline-offset-4">
+                {locale === "ar" ? "عطور من الفئة نفسها" : "Parfums de la même catégorie"}
+              </Link>
+              {arabicHouse && <Link href={localePath(locale, "/journal/choisir-parfum-arabe-maroc")} className="text-gold-dark underline underline-offset-4">
+                {locale === "ar" ? "دليل اختيار العطر العربي" : "Guide du parfum arabe"}
+              </Link>}
+              <Link href={localePath(locale, "/journal/reconnaitre-parfum-original-maroc")} className="text-gold-dark underline underline-offset-4">
+                {locale === "ar" ? "التحقق من أصالة العطر" : "Vérifier l'authenticité d'un parfum"}
+              </Link>
+            </nav>
           </div>
         </section>
 
