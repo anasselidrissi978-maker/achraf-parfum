@@ -8,6 +8,7 @@ import { genderLabel } from "@/lib/utils";
 import { localizedAlternates, localizedPageUrl } from "@/lib/seo";
 import { productMetaDescription, productSeoTitle, productVisibleDescription } from "@/lib/product-seo";
 import { localePath } from "@/lib/locale";
+import { SITE } from "@/lib/nav";
 import { pageLocale } from "@/lib/server-locale";
 import { BuyBox } from "@/components/product/BuyBox";
 import { Gallery } from "@/components/product/Gallery";
@@ -197,6 +198,37 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             price: product.price,
             availability,
             itemCondition: "https://schema.org/NewCondition",
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              applicableCountry: "MA",
+              returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+              merchantReturnDays: 2,
+              returnMethod: "https://schema.org/ReturnByMail",
+              returnFees: "https://schema.org/FreeReturn",
+              merchantReturnLink: `${SITE.url}${localePath(locale, "/politiques/retours")}`,
+            },
+            shippingDetails: [
+              {
+                "@type": "OfferShippingDetails",
+                shippingRate: { "@type": "MonetaryAmount", value: 20, currency: "MAD" },
+                shippingDestination: { "@type": "DefinedRegion", addressCountry: "MA", addressRegion: "Casablanca" },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+                  transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+                },
+              },
+              {
+                "@type": "OfferShippingDetails",
+                shippingRate: { "@type": "MonetaryAmount", value: 35, currency: "MAD" },
+                shippingDestination: { "@type": "DefinedRegion", addressCountry: "MA" },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+                  transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 1, unitCode: "DAY" },
+                },
+              },
+            ],
           },
         }
       : {}),
