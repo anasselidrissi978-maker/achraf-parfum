@@ -43,3 +43,7 @@ Les résultats dépendent de la localisation, du compte et de la personnalisatio
 - [Achraf Parfum Oulfa sur Maps](https://www.google.com/maps/search/Achraf+Parfum+Oulfa+Casablanca)
 
 Ne pas interpréter une absence demain matin comme un échec de déploiement : Google décide du crawl, de l'indexation et du classement à son rythme.
+
+## Contrôle témoin du 5 décembre
+
+Depuis Chrome connecté au compte Achraf et avec la zone de recherche indiquée « Maroc », les premières pages affichées pour « GISSAH AKOYA Maroc » et « parfumerie Oulfa » ne montrent pas Achraf Parfum. La première requête affiche notamment d'autres parfumeries marocaines. Ce contrôle confirme qu'aucune visibilité sur ces deux recherches n'est encore observée dans ce contexte ; il ne mesure pas toutes les zones, tous les appareils ou la navigation privée. Les demandes d'indexation de la veille restent distinctes d'un classement obtenu.
