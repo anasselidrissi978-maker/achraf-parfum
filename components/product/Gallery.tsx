@@ -59,7 +59,7 @@ export function Gallery({ product }: { product: Product }) {
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className="group relative flex max-h-[70vh] w-full items-center justify-center overflow-hidden bg-transparent"
+          className="group relative flex aspect-[7/8] max-h-[70vh] w-full items-center justify-center overflow-hidden bg-transparent"
           aria-label={`Agrandir ${product.name}`}
         >
           <AnimatePresence mode="wait">
@@ -69,11 +69,10 @@ export function Gallery({ product }: { product: Product }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="flex items-center justify-center"
+              className="flex h-full w-full items-center justify-center"
             >
-              {/* Pas de ratio ni de hauteur fixes : l'image garde ses
-                  proportions réelles (carrée, portrait ou paysage), bornée
-                  uniquement en hauteur pour ne pas déborder de l'écran. */}
+              {/* Le cadre réserve sa place avant le chargement ; l'image
+                  conserve ses proportions à l'intérieur. */}
               <Image
                 src={currentImage}
                 alt={`${product.name} — photo ${activeIndex + 1}`}
@@ -82,7 +81,7 @@ export function Gallery({ product }: { product: Product }) {
                 priority={activeIndex === 0}
                 quality={100}
                 sizes="(max-width:1024px)100vw,45vw"
-                className="h-auto max-h-[70vh] w-auto max-w-full object-contain drop-shadow-2xl"
+                className="h-full w-full object-contain drop-shadow-2xl"
               />
             </motion.div>
           </AnimatePresence>
@@ -94,28 +93,28 @@ export function Gallery({ product }: { product: Product }) {
 
         {/* MINIATURES */}
         {images.length > 1 && (
-          <div className="mt-8 flex justify-center gap-5">
+          <div className="mt-8 flex justify-center gap-5 overflow-x-auto py-1">
             {images.map((image, index) => (
               <button
                 key={`${image}-${index}`}
                 type="button"
                 onClick={() => setActiveIndex(index)}
                 aria-label={`Afficher la photo ${index + 1}`}
-                className={`flex h-[90px] w-[90px] items-center justify-center overflow-hidden rounded-lg border p-1 transition-all duration-300 ${
+                className={`flex size-[90px] shrink-0 items-center justify-center overflow-hidden rounded-lg border p-1 transition-all duration-300 ${
                   activeIndex === index
                     ? "border-gold scale-105"
                     : "border-neutral-200 hover:border-gold"
                 }`}
               >
-                {/* Hauteur fixe pour l'alignement de la rangée, largeur
-                    libre : chaque miniature garde son ratio réel. */}
+                {/* Le cadre fixe évite le déplacement des miniatures ;
+                    object-contain garde le ratio de chaque photo. */}
                 <Image
                   src={image}
                   alt=""
                   width={90}
                   height={90}
                   sizes="90px"
-                  className="h-full max-h-full w-auto max-w-full object-contain"
+                  className="size-[80px] object-contain"
                 />
               </button>
             ))}
