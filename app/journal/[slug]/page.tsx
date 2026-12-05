@@ -57,10 +57,18 @@ export default async function ArticlePage({
   if (!a) notFound();
 
   const { products } = await getPublicCatalog();
-  const related = a.slug === "choisir-parfum-arabe-maroc"
+  const related = a.slug === "choisir-parfum-gissah-maroc"
+    ? products.filter((product) => product.house === "gissah")
+    : a.slug === "choisir-parfum-arabe-maroc"
     ? products.filter((product) => ["ibraq", "maison-asrar", "riiffs-perfumes", "gissah", "gulf-orchid"].includes(product.house))
     : a.slug.includes("mixte") ? products.filter((product) => product.gender === "mixte") : products;
-  const guideLinks = a.slug === "choisir-parfum-arabe-maroc"
+  const guideLinks: { path: string; fr: string; ar: string; brand?: string; productSlug?: string }[] = a.slug === "choisir-parfum-gissah-maroc"
+    ? [
+        { path: "/maisons/gissah", brand: "gissah", fr: "Tous les parfums GISSAH", ar: "جميع عطور GISSAH" },
+        { path: "/parfum/akoya", productSlug: "akoya", fr: "Fiche AKOYA", ar: "صفحة AKOYA" },
+        { path: "/contact", fr: "Demander conseil à Oulfa", ar: "اطلب المشورة في أولفا" },
+      ]
+    : a.slug === "choisir-parfum-arabe-maroc"
     ? [
         { path: "/ibraq", brand: "ibraq", fr: "Parfums IBRAQ", ar: "عطور IBRAQ" },
         { path: "/maisons/maison-asrar", brand: "maison-asrar", fr: "Maison Asrar", ar: "Maison Asrar" },
@@ -75,6 +83,10 @@ export default async function ArticlePage({
           { path: "/contact", fr: "Contacter la boutique", ar: "تواصل مع المتجر" },
         ]
       : [];
+  const visibleGuideLinks = guideLinks.filter((link) =>
+    (!link.brand || products.some((product) => product.house === link.brand)) &&
+    (!link.productSlug || products.some((product) => product.slug === link.productSlug))
+  );
   const others = articles.filter((x) => x.slug !== slug).sort((x, y) => Number(y.category === a.category) - Number(x.category === a.category)).slice(0, 3).map((item) => getArticle(item.slug, locale)!);
 
   const schema = {
@@ -84,7 +96,7 @@ export default async function ArticlePage({
     inLanguage: locale,
     headline: a.title,
     description: a.excerpt,
-    image: `${SITE.url}${a.cover}`,
+    image: new URL(a.cover, SITE.url).href,
     datePublished: a.date,
     dateModified: a.modified ?? a.date,
     author: { "@type": "Organization", name: a.author },
@@ -200,10 +212,10 @@ export default async function ArticlePage({
             );
           })}
 
-          {guideLinks.length > 0 && <nav aria-label={tr("Liens utiles", "روابط مفيدة")} className="mt-10 border-t border-forest/10 pt-6">
+          {visibleGuideLinks.length > 0 && <nav aria-label={tr("Liens utiles", "روابط مفيدة")} className="mt-10 border-t border-forest/10 pt-6">
             <h2 className="text-d4">{tr("Pour aller plus loin", "لمزيد من المعلومات")}</h2>
             <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-              {guideLinks.map((link) => <li key={link.path}>
+              {visibleGuideLinks.map((link) => <li key={link.path}>
                 <Link href={localePath(locale, link.path)} className="text-sm text-gold-dark underline underline-offset-4">
                   {locale === "ar" ? link.ar : link.fr}
                 </Link>
