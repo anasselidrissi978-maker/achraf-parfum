@@ -121,6 +121,9 @@ export default async function HousePage({ params }: { params: Promise<{ slug: st
       <p className="mt-3 text-sm text-muted">
         {locale === "ar" ? items.length + " عطر مدرج في المتجر." : items.length + " référence" + (items.length > 1 ? "s" : "") + " au catalogue."}
       </p>
+      {slug === "gissah" && <Link href={localePath(locale, "/journal/choisir-parfum-gissah-maroc")} className="mt-4 inline-block text-sm font-semibold text-gold-dark underline underline-offset-4">
+        {locale === "ar" ? "دليل اختيار عطر GISSAH" : "Guide pour choisir un parfum GISSAH"}
+      </Link>}
       <ProductGrid products={items} className="mt-10" />
       <nav aria-label={locale === "ar" ? "استكشف المجموعة" : "Explorer la collection"} className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-forest">
         {genders.map((gender) => (

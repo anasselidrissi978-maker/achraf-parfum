@@ -17,6 +17,18 @@ export interface Article {
 /** Original guides. Commercial claims are limited to the current public catalog. */
 export const articles = [
   {
+    slug: "choisir-parfum-gissah-maroc" as const, category: "Guides", title: "Parfums GISSAH au Maroc : comment comparer les références ?",
+    excerpt: "Un guide pour choisir un parfum GISSAH selon ses notes, son format et les informations de sa fiche avant de commander au Maroc.",
+    date: "2026-12-05", readTime: 4, cover: "https://mvcmlaxgzbabueakbdga.supabase.co/storage/v1/object/public/product-images/akoya/78b84555-a545-4b8e-857e-48882707008f.webp", author: "Achraf Parfum",
+    body: [
+      { p: "Pour choisir un parfum GISSAH, partez d'une référence précise plutôt que du seul nom de la maison. Les fiches publiées chez Achraf Parfum permettent de comparer les informations disponibles pour chaque flacon. La sélection, les formats et les prix peuvent évoluer : vérifiez toujours la fiche actuelle avant de commander." },
+      { h: "Commencer par les notes que vous aimez" }, { p: "L'ouverture donne la première impression, le cœur révèle le caractère et le fond accompagne la fin de l'évolution. Sur la fiche d'AKOYA, par exemple, la framboise, l'orange et la bergamote apparaissent en tête ; le caramel, la lavande et le jasmin au cœur ; le patchouli, le santal et le cuir au fond. Cette combinaison peut vous servir de repère pour comparer une autre référence GISSAH, sans supposer que deux parfums de la même maison sentent pareil." },
+      { h: "Comparer le produit réellement proposé" }, { p: "Lisez le nom complet, la contenance et les photos de chaque fiche. Un même nom peut exister en plusieurs formats chez différents vendeurs : comparez le volume affiché avant de comparer les prix. Si une donnée manque, demandez une précision à la boutique au lieu de déduire la contenance ou la concentration d'une autre offre." },
+      { h: "Vérifier le prix et la commande au Maroc" }, { p: "Le prix à retenir est celui de la fiche au moment de la commande. Vérifiez aussi la disponibilité et les frais indiqués dans le récapitulatif. Achraf Parfum propose le paiement à la livraison ; les modalités détaillées figurent sur les pages de livraison et de retour du site." },
+      { h: "Choisir avec un conseil personnalisé" }, { p: "Si vous hésitez entre deux GISSAH, envoyez leurs noms ou leurs liens à la boutique et précisez les notes que vous aimez, votre usage et le format recherché. Vous pouvez également demander conseil à la parfumerie Achraf Parfum à Oulfa, Casablanca, avant votre visite." },
+    ],
+  },
+  {
     slug: "choisir-parfum-arabe-maroc" as const, category: "Guides", title: "Comment choisir un parfum arabe au Maroc ?",
     excerpt: "Notes, format, prix et disponibilité : une méthode concrète pour comparer les parfums arabes avant de commander au Maroc.",
     date: "2026-12-04", readTime: 5, cover: "/img/products/ateeq/hero.jpg", author: "Achraf Parfum",
