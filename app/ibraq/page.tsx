@@ -13,10 +13,10 @@ import { IconWhatsapp } from "@/components/ui/Icons";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await pageLocale();
   return {
-    title: locale === "ar" ? "عطور IBRAQ في المغرب" : "Parfums IBRAQ au Maroc",
+    title: locale === "ar" ? "عطور إبراق IBRAQ في المغرب" : "IBRAQ Maroc | Parfums femme et mixtes",
     description: locale === "ar"
-      ? "تصفح عطور IBRAQ الأصلية المدرجة لدى أشرف بارفان في المغرب. اكتشف الأحجام والأسعار المتوفرة لكل عطر وزر متجرنا في أولفا، الدار البيضاء."
-      : "Découvrez les parfums IBRAQ du catalogue Achraf Parfum au Maroc. Comparez les contenances et les prix publiés, puis rendez-vous à notre parfumerie à Oulfa, Casablanca.",
+      ? "اكتشف عطور إبراق IBRAQ المدرجة لدى أشرف بارفان في المغرب، ومنها العطور النسائية والمشتركة. راجع تفاصيل كل منتج أو زر متجرنا بأولفا، الدار البيضاء."
+      : "Découvrez les parfums IBRAQ proposés par Achraf Parfum au Maroc, dont les références femme et mixtes. Consultez les fiches produits ou visitez notre parfumerie à Oulfa, Casablanca.",
     alternates: { canonical: localizedPageUrl(locale, "/ibraq"), languages: localizedAlternates("/ibraq") },
   };
 }
@@ -47,9 +47,29 @@ export default async function IbraqPage({
       ? `السلام عليكم، أريد معرفة عطور IBRAQ ${selected?.ar ?? "المتوفرة"}.`
       : `Bonjour, je souhaite connaître les parfums IBRAQ ${selected?.fr ?? "disponibles"}.`,
   );
+  const pageUrl = localizedPageUrl(locale, "/ibraq");
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${pageUrl}#collection`,
+    name: locale === "ar" ? "عطور إبراق IBRAQ في المغرب" : "Parfums IBRAQ au Maroc",
+    url: pageUrl,
+    inLanguage: locale === "ar" ? "ar-MA" : "fr-MA",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: ibraqProducts.length,
+      itemListElement: ibraqProducts.map((product, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: product.name,
+        url: localizedPageUrl(locale, `/parfum/${product.slug}`),
+      })),
+    },
+  };
 
   return (
     <div className="pb-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
       <section className="border-b border-forest/10 bg-cream py-10 sm:py-14">
         <div className="shell flex flex-col items-center text-center">
           <Image
@@ -60,12 +80,12 @@ export default async function IbraqPage({
             priority
             className="h-16 w-auto object-contain"
           />
-          <h1 className="mt-5 font-display text-[2.6rem] font-medium leading-none tracking-[0.2em] text-forest-deep sm:text-[3.4rem]">IBRAQ</h1>
+          <h1 className="mt-5 font-display text-[2.6rem] font-medium leading-none tracking-[0.2em] text-forest-deep sm:text-[3.4rem]">{locale === "ar" ? "عطور إبراق IBRAQ" : "Parfums IBRAQ"}</h1>
           <p className="mt-2 text-xl text-gold-dark" lang="ar" dir="rtl">إبراق</p>
           <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
             {locale === "ar"
-              ? "اختر الفئة المناسبة لعرض عطور IBRAQ فقط."
-              : "Choisissez une catégorie pour afficher uniquement les parfums IBRAQ correspondants."}
+              ? "تصفح عطور إبراق الموجودة في كتالوج أشرف بارفان بالمغرب. اختر الفئة المناسبة، ثم افتح بطاقة العطر لمعرفة تفاصيله. يمكنكم زيارة متجرنا في أولفا، الدار البيضاء."
+              : "Retrouvez les références IBRAQ de notre catalogue au Maroc. Filtrez par catégorie, puis consultez chaque fiche pour connaître les détails publiés. Notre parfumerie se trouve à Oulfa, Casablanca."}
           </p>
         </div>
       </section>
@@ -84,7 +104,7 @@ export default async function IbraqPage({
                       ? "grid min-h-12 place-items-center bg-forest px-2 text-xs font-semibold text-white sm:text-sm"
                       : "grid min-h-12 place-items-center border border-forest/15 bg-white px-2 text-xs font-semibold text-forest transition-colors duration-300 hover:border-forest hover:bg-forest hover:text-white sm:text-sm"}
                   >
-                    {gender[locale]}
+                    {locale === "ar" ? `عطور إبراق ${gender.ar}` : `IBRAQ ${gender.fr.toLowerCase()}`}
                   </Link>
                 </li>
               );
