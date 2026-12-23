@@ -7,22 +7,18 @@ Next.js 15 · TypeScript · Tailwind CSS v4 · Motion · Zustand.
 
 ## Lancer le projet
 
-**Première étape obligatoire.** Deux liens symboliques créés pendant le développement pointent vers
-un dossier temporaire qui n'existe pas sur votre machine. Supprimez-les avant tout :
+Après avoir cloné le dépôt :
 
 ```bash
-cd achraf-parfum-v2
-rm -f node_modules package-lock.json
-```
-
-Ensuite :
-
-```bash
-npm install
+cp .env.example .env.local
+npm ci
 npm run dev
 ```
 
 Le site est disponible sur **http://localhost:3000**.
+Renseigner l'URL et la clé publique Supabase dans `.env.local` pour voir le catalogue réel.
+Utiliser un projet Supabase de test pour essayer les commandes ou l'administration.
+Voir [le guide de reprise](docs/developer-handoff.md) pour les branches et les ressources.
 
 Pour une version de production :
 
